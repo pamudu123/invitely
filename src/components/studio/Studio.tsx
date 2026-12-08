@@ -61,9 +61,11 @@ export interface StudioProps {
   occasion?: OccasionId;
   /** Start in this colour, for example from a design card on the home page */
   paletteId?: string;
+  /** Whether the card is on a plan with the Signature features. New drafts are not. */
+  signature?: boolean;
 }
 
-export function Studio({ saved, templateId, occasion, paletteId }: StudioProps) {
+export function Studio({ saved, templateId, occasion, paletteId, signature = false }: StudioProps) {
   const router = useRouter();
   const [id, setId] = useState<string | null>(saved?.id ?? null);
   const [data, setData] = useState<InvitationData>(() => saved?.data ?? createFromTemplate(templateId ?? "pahana", occasion));
@@ -188,6 +190,7 @@ export function Studio({ saved, templateId, occasion, paletteId }: StudioProps) 
 
   const panelProps: PanelProps = {
     data,
+    signature,
     set: (patch) => change((d) => ({ ...d, ...patch })),
     setTheme: (patch: Partial<ThemeConfig>) => change((d) => ({ ...d, theme: { ...d.theme, ...patch } })),
     replay: () => {
@@ -357,7 +360,14 @@ export function Studio({ saved, templateId, occasion, paletteId }: StudioProps) 
             )}
           </div>
           {/* Preview tools */}
-          <div className={`relative z-10 shrink-0 px-3 py-2.5 ${tab ? "hidden lg:block" : ""}`}>{previewTools}</div>
+          <div className={`relative z-10 shrink-0 px-3 py-2.5 ${tab ? "hidden lg:block" : ""}`}>
+            {previewTools}
+            {phase !== "before" && !signature ? (
+              <p className="mt-2 text-center text-[0.75rem] text-fg/85">
+                Preview only. Guests see the {phase === "today" ? "day-of" : "thank you"} view with the Signature plan.
+              </p>
+            ) : null}
+          </div>
         </main>
       </div>
 

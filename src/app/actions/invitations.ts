@@ -5,7 +5,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { CardKind } from "@/lib/invitation/cardDesign";
 import type { InvitationData } from "@/lib/invitation/types";
-import { paymentsMode } from "@/lib/plans";
+import { getPlan } from "@/lib/plans";
+import { couponPlan } from "@/lib/server/coupons";
 import { slugify } from "@/lib/server/ids";
 import { allow, callerKey } from "@/lib/server/ratelimit";
 import {
@@ -19,6 +20,7 @@ import {
   saveCardDesign,
   setInvitationOwner,
   setInvitationPin,
+  setInvitationPlan,
   setInvitationSlug,
   setInvitationStatus,
   updateInvitationData,
@@ -87,12 +89,24 @@ export async function saveCardDesignAction(token: string, kind: CardKind, design
 export async function publishAction(token: string): Promise<{ ok: boolean; error?: string }> {
   const inv = await getInvitationByToken(token);
   if (!inv) return { ok: false, error: "Invitation not found." };
-  if (paymentsMode() === "manual" && inv.plan === "free") {
-    return { ok: false, error: "payment" };
-  }
-  await setInvitationStatus(inv.id, "published", inv.plan === "free" ? "signature" : undefined);
+  // Publishing is free while payments are not built. A coupon is what changes the plan.
+  await setInvitationStatus(inv.id, "published");
   refresh();
   return { ok: true };
+}
+
+/** Put a card on the plan a coupon unlocks. */
+export async function applyCouponAction(token: string, code: string): Promise<{ ok: boolean; plan?: string; error?: string }> {
+  const inv = await getInvitationByToken(token);
+  if (!inv) return { ok: false, error: "Invitation not found." };
+  if (!(await allow(`coupon:${callerKey(await headers())}`, 20, HOUR))) {
+    return { ok: false, error: "Too many tries. Please wait an hour and try again." };
+  }
+  const plan = couponPlan(code);
+  if (!plan) return { ok: false, error: "That coupon is not valid." };
+  await setInvitationPlan(inv.id, plan);
+  refresh();
+  return { ok: true, plan: getPlan(plan).name };
 }
 
 export async function unpublishAction(token: string): Promise<{ ok: boolean }> {

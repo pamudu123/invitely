@@ -36,7 +36,7 @@ export function GiftRitual({ data, guestName, onOpen, onDone }: RitualProps) {
         className="absolute inset-0"
         style={{ background: "radial-gradient(80% 50% at 50% 68%, color-mix(in srgb, var(--inv-accent) 24%, transparent), transparent 70%)" }}
       />
-      <div className="relative z-10 flex h-full flex-col items-center justify-between px-6 pb-[11%] pt-[13%]">
+      <div className="relative z-10 flex h-full flex-col items-center justify-between px-6 pb-[min(11%,8cqh)] pt-[min(13%,7cqh)]">
         <CoverTitle data={data} guestName={guestName} />
 
         <div className="flex flex-col items-center">

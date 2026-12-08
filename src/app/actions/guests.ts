@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { hasSignature } from "@/lib/plans";
 import {
   addGuests,
   deleteGuest,
@@ -18,12 +19,19 @@ async function owned(token: string) {
   return inv;
 }
 
+/** Personal links and check-in belong to the Signature plan. */
+async function ownedSignature(token: string) {
+  const inv = await owned(token);
+  if (!hasSignature(inv.plan)) throw new Error("This needs the Signature plan");
+  return inv;
+}
+
 /**
  * Add guests from pasted text. One guest per line.
  * Optional seat count and phone after commas: "Uncle Sunil & family, 4, 0771234567"
  */
 export async function addGuestsAction(token: string, text: string): Promise<{ ok: boolean; added: number }> {
-  const invitationId = (await owned(token)).id;
+  const invitationId = (await ownedSignature(token)).id;
   const list = text
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -60,7 +68,7 @@ export async function deleteGuestAction(token: string, guestId: string): Promise
 }
 
 export async function checkInAction(token: string, guestId: string, checkedIn: boolean): Promise<void> {
-  const invitationId = (await owned(token)).id;
+  const invitationId = (await ownedSignature(token)).id;
   await setGuestCheckedIn(invitationId, guestId, checkedIn);
   refresh();
 }

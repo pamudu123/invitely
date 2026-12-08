@@ -31,7 +31,7 @@ export function LampRitual({ data, guestName, onOpen, onDone }: RitualProps) {
         }}
       />
 
-      <div className="relative z-10 flex h-full flex-col items-center justify-between px-6 pb-[14%] pt-[13%]">
+      <div className="relative z-10 flex h-full flex-col items-center justify-between px-6 pb-[min(14%,8cqh)] pt-[min(13%,7cqh)]">
         <div
           className="transition-opacity duration-[1400ms]"
           style={{ opacity: lit ? 1 : 0.42 }}
@@ -57,7 +57,7 @@ export function LampRitual({ data, guestName, onOpen, onDone }: RitualProps) {
               transition: "transform 1.2s ease-out, opacity 0.8s ease-out",
             }}
           />
-          <svg viewBox="0 0 200 250" className="relative w-auto" style={{ height: "min(42cqh, 20rem)" }} aria-hidden="true">
+          <svg viewBox="0 0 200 250" className="relative w-auto" style={{ height: "min(42cqh, 20rem, 87cqh - 21rem)" }} aria-hidden="true">
             <defs>
               <linearGradient id="lamp-brass" x1="0" x2="1" y1="0" y2="0">
                 <stop offset="0" stopColor="#6f5220" />

@@ -6,7 +6,7 @@ Nothing here blocked the build. Each item has a working default in place. They a
 
 1. **Brand name.** I used the repository name, Invitely. Check the domain and trademark before launch. The name appears in `src/components/ui/kit.tsx` (logo), `src/app/layout.tsx` (titles) and the footer.
 2. **Prices.** The plans in `src/lib/plans.ts` are my proposal from the market research (LKR 3,900 / 6,900 / 9,900 and from 20,000). Change the numbers there and every page follows. The reasoning is in `docs/PLAN.md`, section 4.
-3. **Free publishing during testing.** With no payment gateway yet, publishing is free and unlocks every feature (`PAYMENTS_MODE` unset). Set `PAYMENTS_MODE=manual` to hold invitations until payment is confirmed. That mode shows a message to the host, but the admin screen to confirm a payment is not built yet.
+3. **Free publishing during testing.** Payments are not built yet, so publishing is free and never blocked. A coupon puts a card on a paid plan: `pamudu` gives Signature. Coupons are listed in `src/lib/server/coupons.ts` and entered in the Publishing box on the manage page. Features are not locked by plan yet, so today a coupon only changes the plan shown on the card.
 4. **Refund and hosting promises.** The pricing page says "full refund within 7 days if the link has not been shared", "Essential lives 12 months" and "Signature never expires". These are placeholders for your policy. Edit them in `src/app/pricing/page.tsx`, `src/components/site/Faq.tsx` and `src/lib/plans.ts`.
 
 ## Services to set up

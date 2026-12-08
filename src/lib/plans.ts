@@ -119,10 +119,18 @@ export function formatPrice(plan: PlanDef): string {
   return plan.from ? `From $${plan.usd}` : `$${plan.usd}`;
 }
 
+/** Payments are not built yet, so a card reaches a paid plan with a coupon. See src/lib/server/coupons.ts. */
+export function isPaidPlan(id: string): boolean {
+  return id !== "free" && plans.some((p) => p.id === id);
+}
+
+/** Plans that include the Signature features. */
+const signaturePlans: readonly string[] = ["signature", "duo", "atelier"];
+
 /**
- * off: publishing is free (launch and testing mode).
- * manual: a published invitation waits for an admin to confirm payment.
+ * Personal guest links, door check-in, the wishes wall and the day-of and after views.
+ * Locked on the free plan. Payments are not built yet, so a coupon is the way in.
  */
-export function paymentsMode(): "off" | "manual" {
-  return process.env.PAYMENTS_MODE === "manual" ? "manual" : "off";
+export function hasSignature(plan: string): boolean {
+  return signaturePlans.includes(plan);
 }

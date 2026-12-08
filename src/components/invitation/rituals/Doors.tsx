@@ -77,7 +77,7 @@ export function DoorsRitual({ data, guestName, onOpen, onDone }: RitualProps) {
       ))}
 
       <div
-        className="relative z-10 flex h-full flex-col items-center justify-between px-8 pb-[12%] pt-[14%] transition-opacity duration-500"
+        className="relative z-10 flex h-full flex-col items-center justify-between px-8 pb-[min(12%,8cqh)] pt-[min(14%,7cqh)] transition-opacity duration-500"
         style={{ opacity: open ? 0 : 1, textShadow: "0 2px 12px rgba(0,0,0,0.6)" }}
       >
         <CoverTitle data={data} guestName={guestName} />

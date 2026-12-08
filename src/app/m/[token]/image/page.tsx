@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { CardStudio } from "@/components/cards/CardStudio";
 import { cleanCardDesign } from "@/lib/invitation/cardDesign";
@@ -12,6 +13,8 @@ export const metadata: Metadata = { title: "Image card" };
 type Props = PageProps<"/m/[token]/image">;
 
 async function Content({ params }: { params: Props["params"] }) {
+  // Saved cards are read at request time, never while prerendering.
+  await connection();
   const { token } = await params;
   const inv = await getInvitationByToken(token);
   if (!inv) notFound();

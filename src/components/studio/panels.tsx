@@ -30,6 +30,8 @@ export interface PanelProps {
   setTheme: (patch: Partial<ThemeConfig>) => void;
   /** Replay the opening in the preview */
   replay: () => void;
+  /** Whether the card has the Signature features */
+  signature?: boolean;
 }
 
 const newId = () => Math.random().toString(36).slice(2, 9);
@@ -599,7 +601,7 @@ function SectionBody({ id, data, set }: { id: SectionId } & Pick<PanelProps, "da
 
 const editable: SectionId[] = ["story", "gallery", "details", "gift"];
 
-export function SectionsPanel({ data, set }: PanelProps) {
+export function SectionsPanel({ data, set, signature = false }: PanelProps) {
   const [open, setOpen] = useState<SectionId | null>(null);
   const hidden = allSections.filter((s) => !data.sections.includes(s));
 
@@ -623,7 +625,9 @@ export function SectionsPanel({ data, set }: PanelProps) {
         >
           <span className={`block text-[0.9rem] ${on ? "text-fg" : "text-fg/85"}`}>{sectionLabels[id].label}</span>
           <span className="block truncate text-[0.75rem] text-fg/85">
-            {editable.includes(id) ? (open === id ? "Tap to close" : "Tap to edit") : sectionLabels[id].hint}
+            {id === "wishes" && !signature
+              ? "Signature feature. Guests see it once a coupon is applied."
+              : editable.includes(id) ? (open === id ? "Tap to close" : "Tap to edit") : sectionLabels[id].hint}
           </span>
         </button>
         {on ? (

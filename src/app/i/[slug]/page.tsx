@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { after } from "next/server";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { submitRsvpAction } from "@/app/actions/rsvp";
 import { InvitationView } from "@/components/invitation/InvitationView";
+import { ViewBeacon } from "@/components/invitation/ViewBeacon";
 import { getOccasion } from "@/lib/invitation/occasions";
+import { hasSignature } from "@/lib/plans";
 import { displayNames } from "@/lib/invitation/templates";
 import { formatLongDate } from "@/lib/invitation/time";
 import {
@@ -13,13 +15,12 @@ import {
   getInvitationBySlug,
   getRsvpForGuest,
   listWishes,
-  markGuestOpened,
-  recordView,
 } from "@/lib/server/invitations";
 
 type Props = PageProps<"/i/[slug]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await connection();
   const { slug } = await params;
   const inv = await getInvitationBySlug(slug);
   if (!inv || inv.status !== "published") return { title: "Invitation", robots: { index: false } };
@@ -35,6 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 async function Invitation({ params, searchParams }: Props) {
+  // Cards are read at request time, never while prerendering.
+  await connection();
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const inv = await getInvitationBySlug(slug);
   if (!inv) notFound();
@@ -43,19 +46,15 @@ async function Invitation({ params, searchParams }: Props) {
   const isDraft = inv.status !== "published";
   if (isDraft && (typeof sp.k !== "string" || sp.k !== inv.manageToken)) notFound();
 
-  const token = typeof sp.g === "string" ? sp.g : "";
+  // Personal links, the wishes wall and the day-of and after views are Signature features.
+  const signature = hasSignature(inv.plan);
+  const data = signature ? inv.data : { ...inv.data, sections: inv.data.sections.filter((s) => s !== "wishes") };
+  const token = signature && typeof sp.g === "string" ? sp.g : "";
   const guest = token ? await getGuestByToken(inv.id, token) : null;
   const [prior, wishes] = await Promise.all([
     guest ? getRsvpForGuest(guest.id) : null,
-    inv.data.sections.includes("wishes") ? listWishes(inv.id) : [],
+    data.sections.includes("wishes") ? listWishes(inv.id) : [],
   ]);
-
-  if (!isDraft) {
-    after(async () => {
-      await recordView(inv.id);
-      if (guest) await markGuestOpened(guest.id);
-    });
-  }
 
   return (
     <>
@@ -64,9 +63,12 @@ async function Invitation({ params, searchParams }: Props) {
           <span>Preview. Only you can see this until you publish.</span>
           <Link href={`/m/${inv.manageToken}`} className="font-semibold underline underline-offset-2">Manage</Link>
         </div>
-      ) : null}
+      ) : (
+        <ViewBeacon slug={inv.slug} guestToken={guest?.token ?? null} />
+      )}
       <InvitationView
-        data={{ ...inv.data, cards: undefined }}
+        data={{ ...data, cards: undefined }}
+        phaseOverride={signature ? undefined : "before"}
         guest={guest ? { name: guest.name, seats: guest.seats, token: guest.token, table: guest.table || undefined } : undefined}
         wishes={wishes}
         priorRsvp={prior ? { attending: prior.attending, partySize: prior.partySize } : null}

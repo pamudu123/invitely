@@ -49,7 +49,6 @@ Copy `.env.example` to `.env.local` and fill in what you need. Everything is opt
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Photo storage. `SUPABASE_SERVICE_ROLE_KEY` works too. Defaults to local files |
 | `NEXT_PUBLIC_SITE_URL` | Public address of the site, used in share links |
 | `ADMIN_PASSWORD` | Password for `/admin` and `npm run card`. Required in production |
-| `PAYMENTS_MODE` | `off` (default, publishing is free) or `manual` (hold until payment is confirmed) |
 
 ## Scripts
 

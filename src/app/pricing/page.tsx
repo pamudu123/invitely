@@ -17,7 +17,7 @@ const pricingFaq: FaqItem[] = [
   },
   {
     q: "How do I pay?",
-    a: "You can pay by card or by bank transfer. Your invitation goes live as soon as the payment is confirmed.",
+    a: "Payments are not switched on yet, so publishing is free for now. If you were given a coupon, enter it on your card's manage page to unlock the paid features.",
   },
   {
     q: "Can I upgrade later?",

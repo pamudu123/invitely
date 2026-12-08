@@ -48,7 +48,7 @@ export function PlayRitual({ data, guestName, onOpen, onDone }: RitualProps) {
         style={{ background: "radial-gradient(85% 48% at 50% 60%, color-mix(in srgb, var(--inv-accent) 42%, var(--inv-deep)), transparent 74%)" }}
       />
       <SceneBackdrop scene={scene} plane="wall" />
-      <div className="flex h-full flex-col items-center px-6 pb-[16%] pt-[13%]">
+      <div className="flex h-full flex-col items-center px-6 pb-[min(16%,8cqh)] pt-[min(13%,7cqh)]">
         <div className={`transition-opacity duration-500 ${started ? "opacity-40" : ""}`}><CoverTitle data={data} guestName={guestName} /></div>
         <div className="flex min-h-0 w-full flex-1 items-center justify-center">
           <div ref={frameRef} className="pointer-events-none shrink-0" style={{ width: "min(112cqw, 58cqh)", aspectRatio: "1", margin: "-6% -20%" }}>

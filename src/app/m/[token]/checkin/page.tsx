@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { CheckinBoard } from "@/components/dashboard/CheckinBoard";
+import { SignatureLock } from "@/components/dashboard/SignatureLock";
+import { hasSignature } from "@/lib/plans";
 import { ButtonLink, Card } from "@/components/ui/kit";
 import { getInvitationByToken, listGuests } from "@/lib/server/invitations";
 
@@ -31,7 +33,15 @@ async function Checkin({ params }: { params: Props["params"] }) {
       <p className="label mt-3 text-brand">Door check-in</p>
       <h1 className="display mb-4 mt-3 break-words text-4xl sm:text-5xl">{inv.title}</h1>
 
-      {guests.length ? (
+      {!hasSignature(inv.plan) ? (
+        <div className="mt-6">
+          <SignatureLock
+            token={inv.manageToken}
+            title="Check guests in at the door"
+            text="Hand an usher a phone, search a name and tap once to check a party in. Door check-in works from your guest list, which comes with the Signature plan."
+          />
+        </div>
+      ) : guests.length ? (
         <CheckinBoard
           invitationId={inv.manageToken}
           guests={guests.map((g) => ({

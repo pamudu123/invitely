@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { ReviewBoard } from "@/components/review/ReviewBoard";
 import { getInvitationByToken } from "@/lib/server/invitations";
@@ -12,6 +13,8 @@ export const metadata: Metadata = { title: "Send for review" };
 type Props = PageProps<"/m/[token]/review">;
 
 async function Content({ params }: { params: Props["params"] }) {
+  // Saved cards are read at request time, never while prerendering.
+  await connection();
   const { token } = await params;
   const inv = await getInvitationByToken(token);
   if (!inv) notFound();
