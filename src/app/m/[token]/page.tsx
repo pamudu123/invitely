@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { daysUntil, formatEventDate, formatWhen, plural } from "@/components/dashboard/format";
 import { GuestsPanel, type GuestRow } from "@/components/dashboard/GuestsPanel";
 import { ManageAccess, RememberCard } from "@/components/dashboard/ManageAccess";
-import { PublishPanel } from "@/components/dashboard/PublishPanel";
+import { PublishPanel, type CheckoutOffer } from "@/components/dashboard/PublishPanel";
 import { RepliesPanel } from "@/components/dashboard/RepliesPanel";
 import { SettingsPanel } from "@/components/dashboard/SettingsPanel";
 import { SharePanel } from "@/components/dashboard/SharePanel";
@@ -16,8 +16,8 @@ import { TabBar, type TabItem } from "@/components/dashboard/TabBar";
 import { InvitationView } from "@/components/invitation/InvitationView";
 import { Badge, ButtonLink, Card, PhoneFrame, buttonClass } from "@/components/ui/kit";
 import { getOccasion } from "@/lib/invitation/occasions";
-import { hasSignature } from "@/lib/plans";
 import { formatTime } from "@/lib/invitation/time";
+import { checkoutPlanIds, formatMoney, getPlan, hasSignature, paymentsMode, planCharge } from "@/lib/plans";
 import {
   getInvitationByToken,
   listGuests,
@@ -26,6 +26,7 @@ import {
   type InvitationRecord,
   type RsvpRecord,
 } from "@/lib/server/invitations";
+import { activeProvider } from "@/lib/server/payments";
 
 export const metadata: Metadata = { title: "Manage invitation" };
 
@@ -35,6 +36,19 @@ type TabId = (typeof tabIds)[number];
 type Props = PageProps<"/m/[token]">;
 
 /* ------------------------------ Overview ------------------------------ */
+
+/** What to offer a host who must pay before publishing, or null when publishing is free or already paid for. */
+function checkoutOffer(inv: InvitationRecord): CheckoutOffer | null {
+  if (paymentsMode() !== "online" || inv.plan !== "free" || inv.status === "published") return null;
+  return {
+    test: activeProvider().test,
+    plans: checkoutPlanIds.map((id) => {
+      const { amount, currency } = planCharge(id);
+      const plan = getPlan(id);
+      return { id, name: plan.name, tagline: plan.tagline, price: formatMoney(amount, currency) };
+    }),
+  };
+}
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
@@ -155,7 +169,7 @@ function Overview({ inv, guests, rsvps, now }: { inv: InvitationRecord; guests: 
           />
         </dl>
 
-        <PublishPanel id={inv.manageToken} slug={inv.slug} published={published} plan={inv.plan} />
+        <PublishPanel id={inv.manageToken} slug={inv.slug} published={published} plan={inv.plan} checkout={checkoutOffer(inv)} />
         <MealBreakdown rsvps={rsvps} />
         <LatestReplies inv={inv} rsvps={rsvps} />
       </div>

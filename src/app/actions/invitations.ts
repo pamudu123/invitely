@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { CardKind } from "@/lib/invitation/cardDesign";
 import type { InvitationData } from "@/lib/invitation/types";
-import { getPlan } from "@/lib/plans";
+import { getPlan, paymentsMode, plans } from "@/lib/plans";
 import { couponPlan } from "@/lib/server/coupons";
 import { slugify } from "@/lib/server/ids";
 import { allow, callerKey } from "@/lib/server/ratelimit";
@@ -89,7 +89,10 @@ export async function saveCardDesignAction(token: string, kind: CardKind, design
 export async function publishAction(token: string): Promise<{ ok: boolean; error?: string }> {
   const inv = await getInvitationByToken(token);
   if (!inv) return { ok: false, error: "Invitation not found." };
-  // Publishing is free while payments are not built. A coupon is what changes the plan.
+  // With payments on, a card on the free plan goes live once it is paid for or a coupon moves it to a paid plan.
+  if (paymentsMode() !== "off" && inv.plan === "free") {
+    return { ok: false, error: "payment" };
+  }
   await setInvitationStatus(inv.id, "published");
   refresh();
   return { ok: true };
@@ -104,6 +107,9 @@ export async function applyCouponAction(token: string, code: string): Promise<{ 
   }
   const plan = couponPlan(code);
   if (!plan) return { ok: false, error: "That coupon is not valid." };
+  // A coupon only ever moves a card up, so it never undoes a plan that was paid for.
+  const rank = (id: string) => plans.findIndex((p) => p.id === id);
+  if (rank(plan) <= rank(inv.plan)) return { ok: false, error: `This card is already on ${getPlan(inv.plan).name}.` };
   await setInvitationPlan(inv.id, plan);
   refresh();
   return { ok: true, plan: getPlan(plan).name };

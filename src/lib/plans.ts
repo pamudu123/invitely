@@ -119,7 +119,34 @@ export function formatPrice(plan: PlanDef): string {
   return plan.from ? `From $${plan.usd}` : `$${plan.usd}`;
 }
 
-/** Payments are not built yet, so a card reaches a paid plan with a coupon. See src/lib/server/coupons.ts. */
+export type PaymentsMode = "off" | "manual" | "online";
+
+/**
+ * off: publishing is free (launch and testing mode).
+ * manual: a published invitation waits for an admin to confirm payment.
+ * online: the host pays through the gateway named by PAYMENTS_PROVIDER, and the card goes live once it confirms.
+ */
+export function paymentsMode(): PaymentsMode {
+  const mode = process.env.PAYMENTS_MODE;
+  return mode === "manual" || mode === "online" ? mode : "off";
+}
+
+/** Plans a host can buy when publishing a single card. */
+export const checkoutPlanIds = ["essential", "signature"] as const;
+export type CheckoutPlanId = (typeof checkoutPlanIds)[number];
+
+export const isCheckoutPlan = (id: unknown): id is CheckoutPlanId => checkoutPlanIds.includes(id as CheckoutPlanId);
+
+/** Price to charge for a plan, in the currency's smallest unit. */
+export function planCharge(id: CheckoutPlanId): { amount: number; currency: "USD" } {
+  return { amount: Math.round((getPlan(id).usd ?? 0) * 100), currency: "USD" };
+}
+
+export function formatMoney(amount: number, currency: string): string {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount / 100);
+}
+
+/** A card reaches a paid plan by paying at publish time, or with a coupon. See src/lib/server/coupons.ts. */
 export function isPaidPlan(id: string): boolean {
   return id !== "free" && plans.some((p) => p.id === id);
 }
@@ -129,7 +156,7 @@ const signaturePlans: readonly string[] = ["signature", "duo", "atelier"];
 
 /**
  * Personal guest links, door check-in, the wishes wall and the day-of and after views.
- * Locked on the free plan. Payments are not built yet, so a coupon is the way in.
+ * Locked on the free and Essential plans. Paying for Signature or a coupon unlocks them.
  */
 export function hasSignature(plan: string): boolean {
   return signaturePlans.includes(plan);
