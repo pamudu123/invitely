@@ -87,7 +87,8 @@ export async function saveCardDesignAction(token: string, kind: CardKind, design
 export async function publishAction(token: string): Promise<{ ok: boolean; error?: string }> {
   const inv = await getInvitationByToken(token);
   if (!inv) return { ok: false, error: "Invitation not found." };
-  if (paymentsMode() === "manual" && inv.plan === "free") {
+  // A card on the free plan goes live only once it is paid for, either confirmed by the team or by the gateway's webhook.
+  if (paymentsMode() !== "off" && inv.plan === "free") {
     return { ok: false, error: "payment" };
   }
   await setInvitationStatus(inv.id, "published", inv.plan === "free" ? "signature" : undefined);

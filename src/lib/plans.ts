@@ -119,10 +119,29 @@ export function formatPrice(plan: PlanDef): string {
   return plan.from ? `From $${plan.usd}` : `$${plan.usd}`;
 }
 
+export type PaymentsMode = "off" | "manual" | "online";
+
 /**
  * off: publishing is free (launch and testing mode).
  * manual: a published invitation waits for an admin to confirm payment.
+ * online: the host pays through the gateway named by PAYMENTS_PROVIDER, and the card goes live once it confirms.
  */
-export function paymentsMode(): "off" | "manual" {
-  return process.env.PAYMENTS_MODE === "manual" ? "manual" : "off";
+export function paymentsMode(): PaymentsMode {
+  const mode = process.env.PAYMENTS_MODE;
+  return mode === "manual" || mode === "online" ? mode : "off";
+}
+
+/** Plans a host can buy when publishing a single card. */
+export const checkoutPlanIds = ["essential", "signature"] as const;
+export type CheckoutPlanId = (typeof checkoutPlanIds)[number];
+
+export const isCheckoutPlan = (id: unknown): id is CheckoutPlanId => checkoutPlanIds.includes(id as CheckoutPlanId);
+
+/** Price to charge for a plan, in the currency's smallest unit. */
+export function planCharge(id: CheckoutPlanId): { amount: number; currency: "USD" } {
+  return { amount: Math.round((getPlan(id).usd ?? 0) * 100), currency: "USD" };
+}
+
+export function formatMoney(amount: number, currency: string): string {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount / 100);
 }
