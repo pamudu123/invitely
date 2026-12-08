@@ -6,14 +6,14 @@ Nothing here blocked the build. Each item has a working default in place. They a
 
 1. **Brand name.** I used the repository name, Invitely. Check the domain and trademark before launch. The name appears in `src/components/ui/kit.tsx` (logo), `src/app/layout.tsx` (titles) and the footer.
 2. **Prices.** The plans in `src/lib/plans.ts` are my proposal from the market research (LKR 3,900 / 6,900 / 9,900 and from 20,000). Change the numbers there and every page follows. The reasoning is in `docs/PLAN.md`, section 4.
-3. **Free publishing during testing.** With no payment gateway yet, publishing is free and unlocks every feature (`PAYMENTS_MODE` unset). Set `PAYMENTS_MODE=manual` to hold invitations until payment is confirmed. That mode shows a message to the host, but the admin screen to confirm a payment is not built yet.
+3. **Free publishing during testing.** Publishing is free and unlocks every feature while `PAYMENTS_MODE` is unset. Set `PAYMENTS_MODE=online` to make hosts pay through the mock gateway before publishing (see `docs/PAYMENTS.md`). `PAYMENTS_MODE=manual` holds invitations until payment is confirmed, but the admin screen to confirm a payment is not built yet.
 4. **Refund and hosting promises.** The pricing page says "full refund within 7 days if the link has not been shared", "Essential lives 12 months" and "Signature never expires". These are placeholders for your policy. Edit them in `src/app/pricing/page.tsx`, `src/components/site/Faq.tsx` and `src/lib/plans.ts`.
 
 ## Services to set up
 
 5. **Production database.** The app uses Supabase Postgres. Set the variables in `.env.example` and run `npm run db:migrate`. On Vercel the app refuses to start without a database.
 6. **Hosting.** The project builds cleanly for Vercel. I did not deploy anything, because that creates resources on your account. Say the word and I will deploy a preview. Set `NEXT_PUBLIC_SITE_URL` to the public address so share links and previews use it.
-7. **Payment gateway.** PayHere for LKR and Stripe (or similar) for USD. I need merchant accounts and API keys to wire these in.
+7. **Payment gateway.** The checkout flow is built and runs against a mock gateway. PayHere for LKR and Stripe (or similar) for USD each need one adapter file, plus merchant accounts and API keys. The steps are in `docs/PAYMENTS.md`.
 8. **Email or WhatsApp provider.** Needed for RSVP notifications and for sending a host their manage link if they lose it. Hosts have no accounts or passwords. They get back into a card with its private manage link, or with the invitation link plus the edit PIN they chose. A host who loses the link and set no PIN can only be helped by you, using the contact they left when creating the card.
 9. **Photo storage.** Photos are compressed on the phone and uploaded straight to the Supabase `photos` bucket. Anyone with a photo's address can open it. Deleting a card does not delete its photos yet.
 
