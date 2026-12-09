@@ -51,7 +51,7 @@ Copy `.env.example` to `.env.local` and fill in what you need. Everything is opt
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Photo storage. `SUPABASE_SERVICE_ROLE_KEY` works too. Defaults to local files |
 | `NEXT_PUBLIC_SITE_URL` | Public address of the site, used in share links |
 | `ADMIN_PASSWORD` | Password for `/admin` and `npm run card`. Required in production |
-| `PAYMENTS_MODE` | `off` (default, publishing is free), `manual` (hold until payment is confirmed) or `online` (pay through a gateway) |
+| `PAYMENTS_MODE` | `off` (default, publishing is free), `manual` (hold until payment is confirmed) or `online` (pay through a gateway). In every mode a coupon moves a card to a paid plan |
 | `PAYMENTS_PROVIDER` | Gateway for `online`. Defaults to `mock`, a test gateway that moves no money. See `docs/PAYMENTS.md` |
 
 ## Scripts

@@ -1,8 +1,9 @@
 "use client";
 
 import { Check, Minus, Plus } from "lucide-react";
-import { useState } from "react";
-import { formatLongDate } from "@/lib/invitation/time";
+import { useEffect, useState } from "react";
+import { formatLongDate, zonedToUtc } from "@/lib/invitation/time";
+import { useNow } from "./hooks";
 import { Divider } from "./ornaments";
 import { Reveal } from "./Reveal";
 import type { SectionProps } from "./sections";
@@ -15,14 +16,26 @@ export interface RsvpPayload {
   meal: string;
   answer: string;
   message: string;
+  /** Id of the reply this browser sent before, so sending again changes it */
+  replyId?: string;
 }
 
-export type RsvpHandler = (payload: RsvpPayload) => Promise<{ ok: boolean; error?: string }>;
+export type RsvpHandler = (payload: RsvpPayload) => Promise<{ ok: boolean; error?: string; id?: string }>;
 
 export interface PriorRsvp {
   attending: boolean;
   partySize: number;
 }
+
+interface SavedReply {
+  id: string;
+  name: string;
+  attending: boolean;
+  partySize: number;
+}
+
+/** One saved reply per invitation link on this device. */
+const replyKey = () => `invitely:reply:v1:${window.location.pathname}`;
 
 export function RsvpSection({
   data,
@@ -44,8 +57,32 @@ export function RsvpSection({
   const [message, setMessage] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done">(prior ? "done" : "idle");
   const [error, setError] = useState("");
+  const [replyId, setReplyId] = useState<string | undefined>(undefined);
+  const now = useNow(60_000);
+
+  // Without a personal link the reply is remembered on this device, so changing it does not add a second one.
+  const personal = Boolean(guest);
+  useEffect(() => {
+    if (personal) return;
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(replyKey()) ?? "null") as SavedReply | null;
+      if (!saved || typeof saved.id !== "string") return;
+      /* eslint-disable react-hooks/set-state-in-effect -- localStorage can only be read after hydration */
+      setReplyId(saved.id);
+      if (typeof saved.name === "string") setName(saved.name);
+      setAttending(Boolean(saved.attending));
+      setPartySize(Math.min(Math.max(1, Number(saved.partySize) || 1), maxSeats));
+      setState("done");
+      /* eslint-enable react-hooks/set-state-in-effect */
+    } catch {
+      // Nothing saved, or storage is off.
+    }
+  }, [personal, maxSeats]);
 
   if (!cfg.enabled || phase === "after") return null;
+
+  // The reply-by date runs to the end of that day where the event is held.
+  const closed = Boolean(cfg.deadline) && now !== null && now > zonedToUtc(cfg.deadline!, "23:59", data.timezone) + 60_000;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,8 +101,20 @@ export function RsvpSection({
         meal: attending && cfg.askMeal ? meal : "",
         answer: answer.trim(),
         message: message.trim(),
+        replyId,
       });
-      if (res.ok) setState("done");
+      if (res.ok) {
+        if (res.id && !personal) {
+          setReplyId(res.id);
+          try {
+            const saved: SavedReply = { id: res.id, name: name.trim(), attending, partySize };
+            window.localStorage.setItem(replyKey(), JSON.stringify(saved));
+          } catch {
+            // Storage is off. The reply itself was saved.
+          }
+        }
+        setState("done");
+      }
       else {
         setError(res.error || "Something went wrong. Please try again.");
         setState("idle");
@@ -120,7 +169,12 @@ export function RsvpSection({
               <p className="mt-2" style={{ color: "var(--inv-muted)" }}>
                 {attending === false ? labels.replyDeclined : labels.replyReceived}
               </p>
-              <button type="button" className="inv-btn mt-6" onClick={() => setState("idle")}>{labels.changeReply}</button>
+              {closed ? null : <button type="button" className="inv-btn mt-6" onClick={() => setState("idle")}>{labels.changeReply}</button>}
+            </div>
+          ) : closed ? (
+            <div className="inv-card px-6 py-10 text-center">
+              <p className="inv-heading" style={{ fontSize: "1.7rem" }}>Replies are now closed</p>
+              <p className="mt-2" style={{ color: "var(--inv-muted)" }}>Please contact your host if you still need to reply.</p>
             </div>
           ) : (
             <form onSubmit={submit} className="inv-card grid gap-4 px-5 py-6" noValidate>

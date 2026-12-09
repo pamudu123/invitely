@@ -49,7 +49,7 @@ export function BalloonRitual({ data, guestName, onOpen, onDone }: RitualProps) 
           backgroundPosition: "12px 20px, 50px 70px",
         }}
       />
-      <div className="relative z-10 flex h-full flex-col items-center justify-between px-6 pb-[10%] pt-[12%]">
+      <div className="relative z-10 flex h-full flex-col items-center justify-between px-6 pb-[min(10%,8cqh)] pt-[min(12%,7cqh)]">
         <CoverTitle data={data} guestName={guestName} />
 
         <div className="relative flex items-end justify-center" style={{ height: "min(42cqh, 20rem)" }}>

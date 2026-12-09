@@ -6,13 +6,14 @@ import { setPinAction } from "@/app/actions/invitations";
 import { CopyButton } from "@/components/dashboard/CopyButton";
 import { useOrigin, whatsappUrl } from "@/components/dashboard/links";
 import { Button, Card, Input, buttonClass } from "@/components/ui/kit";
-import { rememberCard } from "@/lib/client/cards";
+import { rememberCard, rememberOwnCard } from "@/lib/client/cards";
 
 /** Remembers this card on the device, so it shows under My cards next time. */
-export function RememberCard({ token }: { token: string }) {
+export function RememberCard({ token, slug }: { token: string; slug: string }) {
   useEffect(() => {
     rememberCard(token);
-  }, [token]);
+    rememberOwnCard(slug);
+  }, [token, slug]);
   return null;
 }
 

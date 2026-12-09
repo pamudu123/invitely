@@ -9,6 +9,7 @@ import type { InvitationData, LanguageId, WishItem } from "@/lib/invitation/type
 import { db } from "./db";
 import { randomId, slugify } from "./ids";
 import { hashSecret, isManageToken, newManageToken, verifySecret } from "./secrets";
+import { deletePhotos, storedPhotoNames } from "./storage";
 
 export interface InvitationRecord {
   id: string;
@@ -428,9 +429,31 @@ export async function setInvitationSlug(id: string, desired: string): Promise<{ 
   return res.rowsAffected > 0 ? { ok: true, slug } : { ok: false, error: "Invitation not found." };
 }
 
+/** Delete a card with its guests and replies, then the photos no other card uses. */
 export async function deleteInvitation(id: string): Promise<boolean> {
   const c = await db();
+  const before = await c.execute({ sql: "SELECT data FROM invitations WHERE id = ?", args: [id] });
   const res = await c.execute({ sql: "DELETE FROM invitations WHERE id = ?", args: [id] });
+  if (!res.rowsAffected) return false;
+  try {
+    const unused: string[] = [];
+    for (const name of storedPhotoNames(String(before.rows[0]?.data ?? ""))) {
+      // Names are letters, digits and one dot, so they are safe inside LIKE.
+      const other = await c.execute({ sql: "SELECT id FROM invitations WHERE data LIKE ? LIMIT 1", args: [`%${name}%`] });
+      if (!other.rows.length) unused.push(name);
+    }
+    await deletePhotos(unused);
+  } catch (err) {
+    // The card is gone either way. Leftover photos only cost storage.
+    console.error("Could not delete the photos of a deleted card", err);
+  }
+  return true;
+}
+
+/** Set the plan a card is on, for example after a coupon. */
+export async function setInvitationPlan(id: string, plan: string): Promise<boolean> {
+  const c = await db();
+  const res = await c.execute({ sql: "UPDATE invitations SET plan = ?, updated_at = ? WHERE id = ?", args: [plan, Date.now(), id] });
   return res.rowsAffected > 0;
 }
 
@@ -550,9 +573,14 @@ export async function getRsvpForGuest(guestId: string): Promise<RsvpRecord | nul
   return res.rows[0] ? toRsvp(res.rows[0] as Row) : null;
 }
 
+/**
+ * Save a reply and return its id. A guest with a personal link has one reply, which is updated.
+ * Anyone else can change the reply they sent by handing its id back as `replyId`.
+ */
 export async function saveRsvp(input: {
   invitationId: string;
   guestId: string | null;
+  replyId?: string;
   name: string;
   phone: string;
   attending: boolean;
@@ -560,24 +588,38 @@ export async function saveRsvp(input: {
   meal: string;
   answer: string;
   message: string;
-}): Promise<void> {
+}): Promise<string> {
   const c = await db();
   const now = Date.now();
+  const update = async (id: string) =>
+    c.execute({
+      sql: "UPDATE rsvps SET name = ?, phone = ?, attending = ?, party_size = ?, meal = ?, answer = ?, message = ?, updated_at = ? WHERE id = ?",
+      args: [input.name, input.phone, input.attending ? 1 : 0, input.partySize, input.meal, input.answer, input.message, now, id],
+    });
   if (input.guestId) {
     const existing = await getRsvpForGuest(input.guestId);
     if (existing) {
-      await c.execute({
-        sql: "UPDATE rsvps SET name = ?, phone = ?, attending = ?, party_size = ?, meal = ?, answer = ?, message = ?, updated_at = ? WHERE id = ?",
-        args: [input.name, input.phone, input.attending ? 1 : 0, input.partySize, input.meal, input.answer, input.message, now, existing.id],
-      });
-      return;
+      await update(existing.id);
+      return existing.id;
+    }
+  } else if (input.replyId && /^[a-z0-9]{8,24}$/.test(input.replyId)) {
+    // Only a reply sent without a personal link, on this same card, can be changed this way.
+    const mine = await c.execute({
+      sql: "SELECT id FROM rsvps WHERE id = ? AND invitation_id = ? AND guest_id IS NULL",
+      args: [input.replyId, input.invitationId],
+    });
+    if (mine.rows.length) {
+      await update(input.replyId);
+      return input.replyId;
     }
   }
+  const id = randomId(12);
   await c.execute({
     sql: `INSERT INTO rsvps (id, invitation_id, guest_id, name, phone, attending, party_size, meal, answer, message, created_at, updated_at)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    args: [randomId(12), input.invitationId, input.guestId, input.name, input.phone, input.attending ? 1 : 0, input.partySize, input.meal, input.answer, input.message, now, now],
+    args: [id, input.invitationId, input.guestId, input.name, input.phone, input.attending ? 1 : 0, input.partySize, input.meal, input.answer, input.message, now, now],
   });
+  return id;
 }
 
 export async function countRecentRsvps(invitationId: string, sinceMs: number): Promise<number> {

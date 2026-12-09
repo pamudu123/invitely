@@ -2,6 +2,8 @@
 
 Hosts design for free and pay when they publish. Payment runs through a gateway adapter. A mock gateway is built in, so the whole flow works today. A real gateway such as PayHere or Stripe plugs into the same slot.
 
+A coupon is the other way to a paid plan. The Publishing box on the manage page takes a code, and `src/lib/server/coupons.ts` lists them: `pamudu` gives Signature. Once a card is on a paid plan it publishes without paying. A coupon only ever moves a card up, never below a plan that was paid for.
+
 ## Try it
 
 Add this to `.env.local`:

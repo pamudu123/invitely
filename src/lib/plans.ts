@@ -145,3 +145,19 @@ export function planCharge(id: CheckoutPlanId): { amount: number; currency: "USD
 export function formatMoney(amount: number, currency: string): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount / 100);
 }
+
+/** A card reaches a paid plan by paying at publish time, or with a coupon. See src/lib/server/coupons.ts. */
+export function isPaidPlan(id: string): boolean {
+  return id !== "free" && plans.some((p) => p.id === id);
+}
+
+/** Plans that include the Signature features. */
+const signaturePlans: readonly string[] = ["signature", "duo", "atelier"];
+
+/**
+ * Personal guest links, door check-in, the wishes wall and the day-of and after views.
+ * Locked on the free and Essential plans. Paying for Signature or a coupon unlocks them.
+ */
+export function hasSignature(plan: string): boolean {
+  return signaturePlans.includes(plan);
+}

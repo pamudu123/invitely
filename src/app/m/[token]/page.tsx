@@ -11,12 +11,13 @@ import { PublishPanel, type CheckoutOffer } from "@/components/dashboard/Publish
 import { RepliesPanel } from "@/components/dashboard/RepliesPanel";
 import { SettingsPanel } from "@/components/dashboard/SettingsPanel";
 import { SharePanel } from "@/components/dashboard/SharePanel";
+import { SignatureLock } from "@/components/dashboard/SignatureLock";
 import { TabBar, type TabItem } from "@/components/dashboard/TabBar";
 import { InvitationView } from "@/components/invitation/InvitationView";
 import { Badge, ButtonLink, Card, PhoneFrame, buttonClass } from "@/components/ui/kit";
 import { getOccasion } from "@/lib/invitation/occasions";
 import { formatTime } from "@/lib/invitation/time";
-import { checkoutPlanIds, formatMoney, getPlan, paymentsMode, planCharge } from "@/lib/plans";
+import { checkoutPlanIds, formatMoney, getPlan, hasSignature, paymentsMode, planCharge } from "@/lib/plans";
 import {
   getInvitationByToken,
   listGuests,
@@ -168,7 +169,7 @@ function Overview({ inv, guests, rsvps, now }: { inv: InvitationRecord; guests: 
           />
         </dl>
 
-        <PublishPanel id={inv.manageToken} slug={inv.slug} published={published} checkout={checkoutOffer(inv)} />
+        <PublishPanel id={inv.manageToken} slug={inv.slug} published={published} plan={inv.plan} checkout={checkoutOffer(inv)} />
         <MealBreakdown rsvps={rsvps} />
         <LatestReplies inv={inv} rsvps={rsvps} />
       </div>
@@ -238,7 +239,15 @@ async function Manage({ params, searchParams }: Props) {
       checkedIn: g.checkedInAt !== null,
       reply: replyByGuest.get(g.id) ?? null,
     }));
-    panel = <GuestsPanel invitationId={inv.manageToken} slug={inv.slug} published={published} guests={rows} />;
+    panel = hasSignature(inv.plan) ? (
+      <GuestsPanel invitationId={inv.manageToken} slug={inv.slug} published={published} guests={rows} />
+    ) : (
+      <SignatureLock
+        token={inv.manageToken}
+        title="A personal link for every guest"
+        text="Each guest or family gets their own link that greets them by name, reserves their seats and matches their reply to your list. It also unlocks door check-in, the wishes wall and the day-of and thank you views. Until then, share your one public link from the Share tab."
+      />
+    );
   } else if (tab === "replies") {
     panel = (
       <RepliesPanel
@@ -305,7 +314,7 @@ async function Manage({ params, searchParams }: Props) {
 
   return (
     <>
-      <RememberCard token={inv.manageToken} />
+      <RememberCard token={inv.manageToken} slug={inv.slug} />
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">

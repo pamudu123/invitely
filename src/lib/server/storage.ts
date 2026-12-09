@@ -1,4 +1,5 @@
 import "server-only";
+import { unlink } from "node:fs/promises";
 import path from "node:path";
 import { randomId } from "./ids";
 
@@ -46,4 +47,35 @@ export async function createUpload(type: keyof typeof extensions): Promise<Uploa
   if (!res.ok) throw new Error(`Could not sign an upload: ${res.status}`);
   const { url } = (await res.json()) as { url: string };
   return { put: `${s.base}${url}`, url: `${s.base}/object/public/${BUCKET}/${name}` };
+}
+
+/** File names of the photos this app stored that appear in some text, such as a card's saved data. */
+export function storedPhotoNames(text: string): string[] {
+  const s = supabase();
+  const prefix = s ? `${s.base}/object/public/${BUCKET}/` : "/api/media/";
+  const names = new Set<string>();
+  // Every piece after the first starts right behind an address prefix.
+  for (const piece of text.split(prefix).slice(1)) {
+    const name = /^[a-z0-9]{6,32}\.(?:jpg|png|webp)/.exec(piece)?.[0];
+    if (name) names.add(name);
+  }
+  return [...names];
+}
+
+/** Remove stored photos by file name. Names that do not exist are ignored. */
+export async function deletePhotos(names: string[]): Promise<void> {
+  const list = names.filter((n) => LOCAL_PHOTO.test(n));
+  if (!list.length) return;
+  const s = supabase();
+  if (!s) {
+    if (!usesLocalPhotos()) return;
+    await Promise.all(list.map((n) => unlink(localPhotoPath(n)).catch(() => undefined)));
+    return;
+  }
+  const res = await fetch(`${s.base}/object/${BUCKET}`, {
+    method: "DELETE",
+    headers: { apikey: s.key, ...(s.key.startsWith("sb_") ? {} : { Authorization: `Bearer ${s.key}` }), "Content-Type": "application/json" },
+    body: JSON.stringify({ prefixes: list }),
+  });
+  if (!res.ok) throw new Error(`Could not delete photos: ${res.status}`);
 }
