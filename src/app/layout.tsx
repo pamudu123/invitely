@@ -32,7 +32,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <SeasonScript />
       </head>
-      <body className="min-h-full">
+      {/* Extensions such as Grammarly add attributes to <body> before React loads */}
+      <body className="min-h-full" suppressHydrationWarning>
         <SeasonSync />
         {children}
       </body>

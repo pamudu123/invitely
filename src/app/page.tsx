@@ -8,7 +8,6 @@ import { PrintedRow, ShowcaseRail } from "@/components/site/season/Showcase";
 import { FrostHero } from "@/components/site/frost/Hero";
 import { FrostOpenings } from "@/components/site/frost/Openings";
 import { Falling, OccasionStrip, PlaceView, Sky, ThreeGlobes } from "@/components/site/frost/Scenery";
-import { ritualInfo } from "@/lib/invitation/rituals";
 import { templates } from "@/lib/invitation/templates";
 import "@/components/site/frost/frost.css";
 
@@ -27,14 +26,12 @@ const steps = [
   { title: "Share and relax", text: "Publish, send personal links on WhatsApp and follow the replies as they come in." },
 ];
 
-const openingCount = Object.keys(ritualInfo).length - 1;
-
 export default function Home() {
   return (
     <>
       <SiteHeader />
       <main className="overflow-x-clip">
-        <FrostHero designs={templates.length} openings={openingCount} />
+        <FrostHero />
         <OccasionStrip />
 
         <section id="openings" className="frost-section scroll-mt-16 bg-(--openings-bg)">

@@ -47,7 +47,6 @@ export function SiteFooter() {
       </div>
       <div className="mx-auto mt-14 flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-fg/10 pt-6">
         <p className="label text-fg/85">© Invitely. All rights reserved.</p>
-        <p className="label text-fg/85">Shake the globe. Begin.</p>
       </div>
     </footer>
   );
