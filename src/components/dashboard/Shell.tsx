@@ -1,7 +1,6 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { SeasonMenu } from "@/components/site/season/SeasonMenu";
 import { ButtonLink, Logo } from "@/components/ui/kit";
 
 /** Frame for the host pages. There is no sign in: a card is opened with its private link. */
@@ -14,7 +13,6 @@ export function ManageShell({ children }: { children: ReactNode }) {
             <Logo />
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
-            <SeasonMenu compact />
             <ButtonLink href="/my" variant="ghost" size="sm">My cards</ButtonLink>
             <ButtonLink href="/templates" size="sm">
               <Plus size={16} strokeWidth={1.5} aria-hidden /> <span className="max-sm:sr-only">New</span>

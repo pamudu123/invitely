@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { AutumnGlobe } from "@/components/site/season/AutumnArt";
 import { BySeason } from "@/components/site/season/BySeason";
 import { SpringGlobe } from "@/components/site/season/SpringArt";
@@ -41,7 +41,7 @@ function drawFlake(ctx: CanvasRenderingContext2D, season: SeasonId, r: number, w
   ctx.fill();
 }
 
-/** What swirls inside the glass. Call shake() to stir it up. */
+/** What swirls inside the glass. shake() stirs it all, or pushes it out from one point like a ripple. */
 function useFlurry(count: number) {
   const season = useSeason();
   const kind = useRef(season);
@@ -50,10 +50,20 @@ function useFlurry(count: number) {
   }, [season]);
   const ref = useRef<HTMLCanvasElement | null>(null);
   const flakes = useRef<Flake[]>([]);
-  const shake = useCallback((power = 1, dx = 0) => {
+  /** `from` is a point on the glass, x and y from -1 to 1 */
+  const shake = useCallback((power = 1, dx = 0, from?: { x: number; y: number }) => {
     for (const f of flakes.current) {
-      f.vx += (Math.random() - 0.5) * 0.05 * power + dx;
-      f.vy -= Math.random() * 0.045 * power;
+      if (from) {
+        const ox = f.x - from.x;
+        const oy = f.y - from.y;
+        const d = Math.hypot(ox, oy) || 0.01;
+        const push = 0.045 * power * Math.exp(-d * 2.4);
+        f.vx += (ox / d) * push + (Math.random() - 0.5) * 0.004;
+        f.vy += (oy / d) * push - 0.006 - Math.random() * 0.01;
+      } else {
+        f.vx += (Math.random() - 0.5) * 0.05 * power + dx;
+        f.vy -= Math.random() * 0.045 * power;
+      }
     }
   }, []);
   useEffect(() => {
@@ -227,36 +237,76 @@ function Scene() {
   );
 }
 
-/** Tap or drag across the glass to shake it. Changing `nudge` from outside shakes it too. */
-export function SnowGlobe({ nudge = 0 }: { nudge?: number }) {
+/** One tap: a ring spreads from the touch and a few hearts rise from the couple. */
+interface Pop { id: number; x: number; y: number; hearts: { dx: number; delay: number; size: number; tint: number }[] }
+
+const HEART = "M12 21C5 15.5 1.5 12 1.5 7.5 1.5 4.4 4 2 7 2c2 0 3.8 1.1 5 2.8C13.2 3.1 15 2 17 2c3 0 5.5 2.4 5.5 5.5C22.5 12 19 15.5 12 21Z";
+const heartTints = ["#ff6f9f", "#ff9cc4", "#ffffff", "#ff4f87"];
+
+/** Tap the glass to send a ripple through it and hearts up from the couple. Drag across it to stir. */
+export function SnowGlobe() {
   const { ref, shake } = useFlurry(160);
-  const [taps, setTaps] = useState(0);
+  const ball = useRef<HTMLSpanElement>(null);
+  const [pops, setPops] = useState<Pop[]>([]);
+  const next = useRef(0);
   const last = useRef<number | null>(null);
-  const jolt = nudge + taps;
 
   useEffect(() => {
-    const t = window.setTimeout(() => shake(jolt ? 1.6 : 1.2), jolt ? 0 : 600);
+    const t = window.setTimeout(() => shake(1.2), 600);
     return () => window.clearTimeout(t);
-  }, [jolt, shake]);
+  }, [shake]);
 
   const onMove = (e: PointerEvent) => {
     if (last.current !== null) shake(0.05, (e.clientX - last.current) * 0.00028);
     last.current = e.clientX;
   };
 
+  const onTap = (e: MouseEvent<HTMLButtonElement>) => {
+    const box = ball.current?.getBoundingClientRect();
+    // A key press has no point on the glass, so it starts from the middle
+    const inside = box && e.detail > 0 && e.clientY <= box.bottom;
+    const x = inside ? (e.clientX - box.left) / box.width : 0.5;
+    const y = inside ? (e.clientY - box.top) / box.height : 0.5;
+    shake(1, 0, { x: x * 2 - 1, y: y * 2 - 1 });
+    const id = next.current++;
+    const hearts = Array.from({ length: 6 }, (_, i) => ({
+      dx: (Math.random() - 0.5) * 34,
+      delay: i * 0.11 + Math.random() * 0.08,
+      size: 0.7 + Math.random() * 0.7,
+      tint: i % heartTints.length,
+    }));
+    setPops((p) => [...p.slice(-3), { id, x, y, hearts }]);
+    window.setTimeout(() => setPops((p) => p.filter((q) => q.id !== id)), 2600);
+  };
+
   return (
     <button
       type="button"
       className="frost-globe"
-      aria-label="Shake the globe"
-      onClick={() => setTaps((n) => n + 1)}
+      aria-label="Send hearts through the globe"
+      onClick={onTap}
       onPointerMove={onMove}
       onPointerLeave={() => { last.current = null; }}
     >
-      <span key={jolt} className={jolt ? "frost-jolt" : undefined}>
-        <span className="frost-ball">
+      <span>
+        <span ref={ball} className="frost-ball">
           <Scene />
           <canvas ref={ref} aria-hidden="true" />
+          {pops.map((p) => (
+            <span key={p.id} aria-hidden="true">
+              <span className="frost-ripple" style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }} />
+              {p.hearts.map((h, i) => (
+                <svg
+                  key={i}
+                  viewBox="0 0 24 24"
+                  className="frost-float-heart"
+                  style={{ "--dx": `${h.dx}%`, "--s": h.size, animationDelay: `${h.delay}s`, color: heartTints[h.tint] } as CSSProperties}
+                >
+                  <path d={HEART} fill="currentColor" />
+                </svg>
+              ))}
+            </span>
+          ))}
           <span className="frost-shine" />
         </span>
         <svg viewBox="-220 0 440 130" className="frost-base" aria-hidden="true">

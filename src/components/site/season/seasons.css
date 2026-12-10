@@ -33,7 +33,6 @@ html[data-season="autumn"] [data-only]:not([data-only="autumn"]) { display: none
   --hero-bg: linear-gradient(180deg, #0f1a7a 0%, #16249a 34%, #1f37b8 62%, #2d55d8 82%, #5a96f0 100%);
   --hero-fg: #ffffff;
   --hero-em: #a9fbe4;
-  --hero-facts: #dff3ff;
   --close-bg: linear-gradient(180deg, #0f1a7a 0%, #16249a 40%, #1f37b8 60%, #4f86ee 84%, #9fd4ff 100%);
   --ball-glow: rgba(150, 230, 255, 0.6);
   --btn-bg: #ffffff;
@@ -103,7 +102,6 @@ html[data-season="spring"] {
   --hero-bg: linear-gradient(180deg, #ffd3e4 0%, #ffe1ec 30%, #fff0ea 58%, #f0f7dd 82%, #d2edb6 100%);
   --hero-fg: #3a0f2c;
   --hero-em: #b0195f;
-  --hero-facts: #5a2145;
   --close-bg: linear-gradient(180deg, #ffc9df 0%, #ffdde8 34%, #ffeee6 58%, #e6f4fb 100%);
   --ball-glow: rgba(255, 130, 175, 0.5);
   --btn-bg: #b0195f;
@@ -196,7 +194,6 @@ html[data-season="summer"] {
   --hero-bg: linear-gradient(180deg, #ffc62b 0%, #ffd252 30%, #ffe08a 56%, #ffedbd 76%, #fff6df 100%);
   --hero-fg: #06373f;
   --hero-em: #a3230a;
-  --hero-facts: #17454d;
   --close-bg: linear-gradient(180deg, #ff9f5a 0%, #ffb55c 30%, #ffcd74 56%, #ffe2a0 100%);
   --ball-glow: rgba(255, 246, 200, 0.95);
   --btn-bg: #b3300f;
@@ -289,7 +286,6 @@ html[data-season="autumn"] {
   --hero-bg: linear-gradient(180deg, #2e0b1a 0%, #4a1220 34%, #6e2020 60%, #a63f1c 82%, #e0802f 100%);
   --hero-fg: #ffffff;
   --hero-em: #ffc46b;
-  --hero-facts: #ffe6c7;
   --close-bg: linear-gradient(180deg, #2e0b1a 0%, #4a1220 36%, #7a2420 58%, #c25a24 82%, #f0a044 100%);
   --ball-glow: rgba(255, 190, 100, 0.55);
   --btn-bg: #ffc46b;
@@ -389,26 +385,30 @@ html[data-season="autumn"] .frost-fall i:nth-child(4n) { background: #d9441e; }
 /* The season's mark: ice crystal, blossom, sun or leaf. Takes the text colour. */
 .season-mark { display: inline-block; flex: none; background: currentColor; -webkit-mask: var(--season-mark) center / contain no-repeat; mask: var(--season-mark) center / contain no-repeat; }
 
-/* Season picker */
-.season-picker { display: grid; gap: 0.5rem; }
-.season-picker-wide { grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 0.75rem; }
-.season-option { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.85rem; padding: 0.55rem; border-radius: 1.1rem; border: 2px solid color-mix(in srgb, var(--color-fg) 14%, transparent); cursor: pointer; transition: border-color 0.2s, background 0.2s; }
-.season-option:hover { background: var(--color-page-3); }
-/* From the page itself, so it is right before the radios wake up */
-html:not([data-season="spring"], [data-season="summer"], [data-season="autumn"]) .season-option-winter,
-html[data-season="spring"] .season-option-spring,
-html[data-season="summer"] .season-option-summer,
-html[data-season="autumn"] .season-option-autumn { border-color: var(--color-brand); background: var(--color-page-3); }
-.season-option:has(:focus-visible) { outline: 2px solid var(--color-brand); outline-offset: 2px; }
-.season-option b { display: block; font-size: 1rem; line-height: 1.25; }
-.season-option small { display: block; font-size: 0.84rem; line-height: 1.3; }
-.season-swatch { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 0.75rem; }
-.season-swatch i { width: 1.6rem; height: 1.6rem; }
+/* Season scenes: sky, a hill and the season's mark. Used by the season dots. */
+.season-swatch { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 0.95rem; box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 10%, transparent); transition: transform 0.25s, box-shadow 0.25s; }
+/* The hill along the bottom of each scene */
+.season-swatch::after { content: ""; position: absolute; inset: auto -15% -55% -15%; height: 80%; border-radius: 50%; background: var(--swatch-hill); }
+.season-swatch .season-mark { position: relative; z-index: 1; width: 2.4rem; height: 2.4rem; margin-bottom: 0.6rem; filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.18)); transition: transform 0.3s; }
 .season-option-winter { --season-mark: var(--mark-winter); }
 .season-option-spring { --season-mark: var(--mark-spring); }
 .season-option-summer { --season-mark: var(--mark-summer); }
 .season-option-autumn { --season-mark: var(--mark-autumn); }
-.season-option-winter .season-swatch { background: linear-gradient(180deg, #16249a 40%, #5a96f0); color: #a9fbe4; }
-.season-option-spring .season-swatch { background: linear-gradient(180deg, #ffd3e4 45%, #b9e39a); color: #b0195f; }
-.season-option-summer .season-swatch { background: linear-gradient(180deg, #ffc62b 55%, #2bc0c8 56%); color: #a3230a; }
-.season-option-autumn .season-swatch { background: linear-gradient(180deg, #4a1220 35%, #e0802f); color: #ffc46b; }
+.season-option-winter .season-swatch { --swatch-hill: linear-gradient(180deg, #eaf4ff, #b9d3f5); background: radial-gradient(120% 60% at 30% 10%, #3fd7b4 0%, transparent 55%), linear-gradient(180deg, #0f1a78 30%, #3a6fe0); color: #a9fbe4; }
+.season-option-spring .season-swatch { --swatch-hill: linear-gradient(180deg, #a8dc84, #7cc35e); background: radial-gradient(70% 50% at 80% 15%, #fff6fa 0%, transparent 60%), linear-gradient(180deg, #ffc4da 30%, #ffe6ef); color: #b0195f; }
+.season-option-summer .season-swatch { --swatch-hill: linear-gradient(180deg, #2bc0c8, #138f9e); background: radial-gradient(60% 45% at 50% 30%, #fff3b0 0%, transparent 65%), linear-gradient(180deg, #ffb21f 20%, #ffd75e); color: #a3230a; }
+.season-option-autumn .season-swatch { --swatch-hill: linear-gradient(180deg, #7a2a1a, #3a0d16); background: radial-gradient(70% 55% at 50% 85%, #ff9a3c 0%, transparent 70%), linear-gradient(180deg, #3d0f1c 25%, #c45a26); color: #ffc46b; }
+
+/* Season dots: the same four scenes as round buttons in a glassy pill */
+.season-dots { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 3.5rem; padding: 0.35rem; border-radius: 999px; background: color-mix(in srgb, var(--color-page-2) 55%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #fff 45%, transparent), 0 10px 30px -18px rgb(0 0 0 / 0.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.season-dot { position: relative; display: block; cursor: pointer; border-radius: 999px; }
+.season-dot .season-swatch { width: 2.8rem; height: 2.8rem; aspect-ratio: auto; border-radius: 999px; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s; }
+.season-dot .season-swatch::after { content: none; }
+.season-dot .season-mark { width: 1.35rem; height: 1.35rem; margin: 0; }
+.season-dot:hover .season-swatch { transform: translateY(-2px) scale(1.06); }
+.season-dot:has(:focus-visible) { outline: 2px solid var(--color-brand); outline-offset: 3px; }
+html:not([data-season="spring"], [data-season="summer"], [data-season="autumn"]) .season-dot.season-option-winter .season-swatch,
+html[data-season="spring"] .season-dot.season-option-spring .season-swatch,
+html[data-season="summer"] .season-dot.season-option-summer .season-swatch,
+html[data-season="autumn"] .season-dot.season-option-autumn .season-swatch { box-shadow: 0 0 0 2.5px #fff, 0 0 0 5px var(--color-brand); transform: scale(0.9); }
+@media (prefers-reduced-motion: reduce) { .season-dot .season-swatch { transition: none; } .season-dot:hover .season-swatch { transform: none; } }

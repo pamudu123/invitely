@@ -3,7 +3,6 @@
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { SeasonMenu } from "@/components/site/season/SeasonMenu";
 import { ButtonLink, Logo } from "@/components/ui/kit";
 
 const links = [
@@ -39,7 +38,6 @@ export function SiteNav({ account }: { account: ReactNode }) {
             ))}
           </nav>
           <div className="flex items-center gap-1 sm:gap-2">
-            <SeasonMenu />
             <div className="hidden sm:block">{account}</div>
             <ButtonLink href="/templates" size="md" className="max-sm:hidden">Create invitation</ButtonLink>
             <button
