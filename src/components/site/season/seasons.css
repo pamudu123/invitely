@@ -51,13 +51,6 @@ html[data-season="autumn"] [data-only]:not([data-only="autumn"]) { display: none
   --g1: #E8F2FF;
   --g2: #8FA3D6;
 }
-.frost-panes > li:nth-child(1) { --p: #2F49D9; --e1: #8F7BFF; --e2: #4A34C4; }
-.frost-panes > li:nth-child(2) { --p: #5B3FD6; --e1: #37C6E0; --e2: #11799A; }
-.frost-panes > li:nth-child(3) { --p: #0B7A92; --e1: #3E63E8; --e2: #20309C; }
-.frost-panes > li:nth-child(4) { --p: #7ADCEB; --e1: #5B3FD6; --e2: #35209A; }
-.frost-panes > li:nth-child(5) { --p: #A99BFF; --e1: #2F49D9; --e2: #37C6E0; }
-.frost-panes > li:nth-child(6) { --p: #129A88; --e1: #4B6BFF; --e2: #20309C; }
-.frost-panes > li:nth-child(7) { --p: #163A9E; --e1: #8F7BFF; --e2: #4A34C4; }
 
 /* Spring */
 html[data-season="spring"] {
@@ -101,8 +94,8 @@ html[data-season="spring"] {
   --mini-2: linear-gradient(180deg, #3a2a78, #8a5aa8);
   --tag-bg: #174a2c;
   --phone-metal: linear-gradient(160deg, #f8f1e2, #cdb88e 40%, #fffdf7 60%, #b79f6e);
-  --g1: #FFF3F8;
-  --g2: #D9A0BB;
+  --g1: #FBF3E2;
+  --g2: #C9B27E;
   --couple-shadow: #3f7d38;
   --veil: #FFF4F8;
   --veil-line: #F0A0C0;
@@ -127,13 +120,6 @@ html[data-season="spring"] {
   --metal-foot: #B87693;
   --metal-star: #B0195F;
 }
-html[data-season="spring"] .frost-panes > li:nth-child(1) { --p: #F27FAE; --e1: #B0195F; --e2: #7A1145; }
-html[data-season="spring"] .frost-panes > li:nth-child(2) { --p: #8E5BD6; --e1: #F6A6C6; --e2: #B0195F; }
-html[data-season="spring"] .frost-panes > li:nth-child(3) { --p: #2F8A4C; --e1: #F9C23C; --e2: #B77A00; }
-html[data-season="spring"] .frost-panes > li:nth-child(4) { --p: #F9D65C; --e1: #E5327A; --e2: #9C1550; }
-html[data-season="spring"] .frost-panes > li:nth-child(5) { --p: #A5D98B; --e1: #E5327A; --e2: #8E5BD6; }
-html[data-season="spring"] .frost-panes > li:nth-child(6) { --p: #E5709F; --e1: #2F8A4C; --e2: #14663F; }
-html[data-season="spring"] .frost-panes > li:nth-child(7) { --p: #14663F; --e1: #F48FB8; --e2: #B0195F; }
 
 /* Summer */
 html[data-season="summer"] {
@@ -203,13 +189,6 @@ html[data-season="summer"] {
   --metal-foot: #8F5F28;
   --metal-star: #0E8C99;
 }
-html[data-season="summer"] .frost-panes > li:nth-child(1) { --p: #FFB92E; --e1: #E8452C; --e2: #A8230D; }
-html[data-season="summer"] .frost-panes > li:nth-child(2) { --p: #0E8C99; --e1: #FF8A5C; --e2: #C13D16; }
-html[data-season="summer"] .frost-panes > li:nth-child(3) { --p: #FF8A66; --e1: #0E8C99; --e2: #005E6B; }
-html[data-season="summer"] .frost-panes > li:nth-child(4) { --p: #62D3D6; --e1: #E8452C; --e2: #A8230D; }
-html[data-season="summer"] .frost-panes > li:nth-child(5) { --p: #FFD45E; --e1: #E8452C; --e2: #0E8C99; }
-html[data-season="summer"] .frost-panes > li:nth-child(6) { --p: #E8603C; --e1: #0E8C99; --e2: #005E6B; }
-html[data-season="summer"] .frost-panes > li:nth-child(7) { --p: #0B6C94; --e1: #FFC933; --e2: #D98A00; }
 
 /* Autumn */
 html[data-season="autumn"] {
@@ -279,13 +258,6 @@ html[data-season="autumn"] {
   --metal-foot: #5C3014;
   --metal-star: #FFD58A;
 }
-html[data-season="autumn"] .frost-panes > li:nth-child(1) { --p: #C2491D; --e1: #7A1F2E; --e2: #4A0F1C; }
-html[data-season="autumn"] .frost-panes > li:nth-child(2) { --p: #6B2142; --e1: #E8932F; --e2: #A85A10; }
-html[data-season="autumn"] .frost-panes > li:nth-child(3) { --p: #5E6B1C; --e1: #B5402A; --e2: #74240A; }
-html[data-season="autumn"] .frost-panes > li:nth-child(4) { --p: #F0B04A; --e1: #9A3412; --e2: #5C1B05; }
-html[data-season="autumn"] .frost-panes > li:nth-child(5) { --p: #E8A06A; --e1: #A82A1C; --e2: #E39A1F; }
-html[data-season="autumn"] .frost-panes > li:nth-child(6) { --p: #A8622A; --e1: #4A5512; --e2: #2C3308; }
-html[data-season="autumn"] .frost-panes > li:nth-child(7) { --p: #4A1220; --e1: #E8932F; --e2: #A85A10; }
 
 /* Sky behind the globe */
 html[data-season="spring"] .frost-stars,

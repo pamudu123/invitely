@@ -11,7 +11,6 @@ import type { SeasonId } from "@/lib/season";
 import { OpeningArt, type OpeningArtId } from "./OpeningArt";
 import "./frost.css";
 
-/** The colours of the panes themselves are in frost.css and seasons.css. */
 const panes: { id: OpeningArtId; template: string; palette: Record<SeasonId, string> }[] = [
   { id: "seal", template: "atelier", palette: { winter: "frost-royal", spring: "cherry", summer: "sandbar", autumn: "harvest" } },
   { id: "curtain", template: "pihatu", palette: { winter: "amethyst-ice", spring: "wisteria", summer: "coral-reef", autumn: "maple" } },
@@ -22,7 +21,7 @@ const panes: { id: OpeningArtId; template: string; palette: Record<SeasonId, str
   { id: "clapper", template: "premiere", palette: { winter: "aurora", spring: "meadow", summer: "lagoon", autumn: "harvest" } },
 ];
 
-/** Misted panes. Choosing one clears the mist and plays that opening on the phone. */
+/** Choosing a pane plays that opening on the phone. */
 export function FrostOpenings() {
   const [active, setActive] = useState(0);
   const [take, setTake] = useState(0);
@@ -51,7 +50,6 @@ export function FrostOpenings() {
             <button type="button" aria-pressed={active === i} onClick={() => choose(i)}>
               <span className="frost-pane">
                 <OpeningArt id={p.id} />
-                <span className="frost-glass" />
               </span>
               <span className="frost-pane-name">{ritualInfo[p.id].label}</span>
             </button>

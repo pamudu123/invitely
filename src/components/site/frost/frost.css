@@ -148,19 +148,19 @@
 .frost-openings-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(2rem, 6vw, 5rem); align-items: center; margin-top: 2.6rem; }
 .frost-panes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6rem 1rem; }
 .frost-panes button { display: block; width: 100%; cursor: pointer; text-align: center; border-radius: 0.8rem; }
-.frost-pane { position: relative; display: grid; place-items: center; aspect-ratio: 0.9; overflow: hidden; clip-path: polygon(50% 0, 100% 14%, 100% 86%, 50% 100%, 0 86%, 0 14%); background: var(--p); }
-.frost-pane svg { width: 62%; overflow: visible; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.frost-panes button[aria-pressed="true"] svg { transform: scale(1.14); }
-.frost-glass { position: absolute; inset: 0; background: linear-gradient(140deg, rgba(255, 255, 255, 0.5), color-mix(in srgb, var(--color-page-4) 34%, transparent) 50%, rgba(255, 255, 255, 0.46)); backdrop-filter: blur(3px); transition: opacity 0.6s; }
-.frost-panes button:hover .frost-glass { opacity: 0.35; }
-.frost-panes button[aria-pressed="true"] .frost-glass { opacity: 0; }
+/* Every picture is drawn in the brand colour on the same paper, so the row reads as one set */
+.frost-pane { --e1: var(--color-brand); --e2: var(--color-brand-hot); display: grid; place-items: center; aspect-ratio: 1; border-radius: 1.2rem; background: var(--color-page-3); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-fg) 9%, transparent); transition: background 0.3s, box-shadow 0.3s; }
+.frost-pane svg { width: 56%; overflow: visible; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.frost-panes button:hover .frost-pane { background: var(--color-page-4); }
+.frost-panes button[aria-pressed="true"] .frost-pane { background: var(--color-page-2); box-shadow: inset 0 0 0 2px var(--color-brand), 0 18px 30px -22px color-mix(in srgb, var(--color-fg) 60%, transparent); }
+.frost-panes button[aria-pressed="true"] svg { transform: scale(1.1); }
 .frost-pane-name { display: inline-block; margin-top: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 0.5rem; font-size: 1.05rem; font-weight: 700; line-height: 1.25; color: var(--color-fg); }
 .frost-panes button[aria-pressed="true"] .frost-pane-name { background: var(--color-brand); color: var(--color-on-brand); }
-.frost-panes-note { display: grid; align-content: center; }
-.frost-panes-note p { font-size: 1.12rem; line-height: 1.45; font-weight: 500; color: var(--color-fg); }
+.frost-panes-note { grid-column: 1 / -1; }
+.frost-panes-note p { padding-top: 1.2rem; border-top: 1px solid color-mix(in srgb, var(--color-fg) 12%, transparent); font-size: 1.12rem; line-height: 1.45; font-weight: 500; color: var(--color-fg); }
 .frost-phone { display: grid; justify-items: center; gap: 1.2rem; }
 @media (max-width: 1000px) { .frost-openings-grid { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) { .frost-panes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem 0.6rem; } .frost-pane-name { font-size: 0.95rem; } .frost-panes-note { grid-column: 1 / -1; text-align: center; } }
+@media (max-width: 640px) { .frost-panes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem 0.6rem; } .frost-pane-name { font-size: 0.95rem; } .frost-panes-note { text-align: center; } }
 
 /* Three lives */
 .frost-three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 2.4rem; margin-top: 3rem; text-align: center; }

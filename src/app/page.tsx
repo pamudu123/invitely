@@ -37,10 +37,7 @@ export default function Home() {
         <section id="openings" className="frost-section scroll-mt-16 bg-page">
           <div className="frost-in">
             <h2 className="frost-h2">Every invitation begins with a gesture</h2>
-            <p className="frost-lede">
-              Choose a pane to clear the <BySeason winter="frost" spring="dew" summer="sea spray" autumn="mist" />, then try
-              that opening on the phone.
-            </p>
+            <p className="frost-lede">Choose an opening, then try it on the phone the way your guests will.</p>
             <FrostOpenings />
           </div>
         </section>
