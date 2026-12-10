@@ -80,13 +80,15 @@
 .frost-device-0:hover, .frost-device-2:hover { translate: 0 -8px; }
 .frost-device-1::after { content: ""; position: absolute; left: 50%; top: calc(var(--w) * 0.05); width: 24%; height: calc(var(--w) * 0.058); translate: -50%; border-radius: 999px; background: #000; }
 .frost-cover { position: relative; display: block; width: 100%; overflow: hidden; animation: frost-show 0.45s ease-out both; }
-.frost-pick { position: relative; display: grid; grid-template-columns: repeat(3, auto); align-items: center; justify-content: center; gap: 0.5rem 0.9rem; }
-.frost-pick > button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--hero-fg) 30%, transparent); cursor: pointer; transition: background 0.25s; }
-.frost-pick > button:hover { background: color-mix(in srgb, var(--hero-fg) 10%, transparent); }
-.frost-pick p { display: grid; min-width: 10rem; text-align: center; line-height: 1.25; }
-.frost-pick b { font-family: var(--font-brand-serif), Georgia, serif; font-size: 1.4rem; font-weight: 400; }
-.frost-pick small { font-size: 0.84rem; font-weight: 600; }
-.frost-pick .frost-ghost { grid-column: 1 / -1; justify-self: center; }
+/* One dot for each design, in two of its colours. The button is larger than the dot, for fingers. */
+.frost-pick { position: relative; display: grid; justify-items: center; gap: 0.15rem; }
+.frost-pick ul { display: flex; }
+.frost-pick button { display: grid; place-items: center; width: 2.4rem; height: 2.75rem; cursor: pointer; }
+.frost-pick i { width: 1.05rem; height: 1.05rem; border-radius: 50%; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--hero-fg) 50%, transparent); transition: scale 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s; }
+.frost-pick button:hover i { scale: 1.2; }
+.frost-pick button[aria-pressed="true"] i { scale: 1.25; outline: 1.5px solid var(--hero-fg); outline-offset: 3px; }
+.frost-pick p { font-size: 0.95rem; font-weight: 500; text-align: center; }
+.frost-pick b { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .frost-stage-wrap, .frost-cover { animation: none; } }
 .frost-globe-wrap { position: absolute; z-index: 2; right: 5vw; bottom: 3.4svh; width: min(43vw, 74svh); }
 .frost-globe { display: block; width: 100%; cursor: pointer; border-radius: 1rem; }

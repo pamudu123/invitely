@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { BySeason } from "@/components/site/season/BySeason";
 import { SeasonDots } from "@/components/site/season/SeasonDots";
 import { TemplateCover } from "@/components/site/TemplateCover";
@@ -30,7 +30,7 @@ function Cover({ index }: { index: number }) {
   );
 }
 
-/** Three designs, the middle one in the phone. Visitors move through all of them. */
+/** Three designs, the middle one in the phone. Visitors move through all of them, or pick one by its dot. */
 function Stage() {
   const season = useSeason();
   const [active, setActive] = useState(1);
@@ -38,10 +38,11 @@ function Stage() {
   const at = (step: number) => (active + step + count) % count;
   const move = (step: number) => setActive(at(step));
 
+  const all = showcase.map((s) => ({ id: s.id, name: showcaseName(s.id), colour: palettes.find((p) => p.id === s.palette[season]) }));
   const front = showcase[active];
   const palette = front.palette[season];
-  const colour = palettes.find((p) => p.id === palette)?.label ?? "";
-  const name = showcaseName(front.id);
+  const colour = all[active].colour?.label ?? "";
+  const name = all[active].name;
   const href = `/studio/new?template=${front.id}&palette=${palette}`;
 
   const release = (e: PointerEvent) => {
@@ -79,13 +80,23 @@ function Stage() {
         </button>
       </div>
       <div className="frost-pick">
-        <button type="button" onClick={() => move(-1)} aria-label="Previous design"><ChevronLeft size={20} /></button>
-        <p aria-live="polite">
-          <b>{name}</b>
-          <small>{colour} · {active + 1} of {count}</small>
-        </p>
-        <button type="button" onClick={() => move(1)} aria-label="Next design"><ChevronRight size={20} /></button>
-        <Link href={href} className="frost-ghost">Use this design <ArrowRight size={16} /></Link>
+        <ul>
+          {all.map((d, i) => (
+            <li key={d.id}>
+              <button
+                type="button"
+                aria-pressed={active === i}
+                aria-label={`Show ${d.name} in ${d.colour?.label ?? ""}`}
+                title={d.name}
+                onClick={() => setActive(i)}
+                style={{ "--a": d.colour?.bg, "--b": d.colour?.deep } as CSSProperties}
+              >
+                <i />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p aria-live="polite"><b>{name}</b> · {colour}</p>
       </div>
     </div>
   );
