@@ -34,9 +34,9 @@ export default function Home() {
         <FrostHero />
         <OccasionStrip />
 
-        <section id="openings" className="frost-section scroll-mt-16 bg-(--openings-bg)">
+        <section id="openings" className="frost-section scroll-mt-16 bg-page">
           <div className="frost-in">
-            <h2 className="frost-h2 text-brand">Every invitation begins with a gesture</h2>
+            <h2 className="frost-h2">Every invitation begins with a gesture</h2>
             <p className="frost-lede">
               Choose a pane to clear the <BySeason winter="frost" spring="dew" summer="sea spray" autumn="mist" />, then try
               that opening on the phone.
@@ -45,7 +45,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="frost-section" style={{ background: "var(--lives-bg)" }}>
+        <section className="frost-section bg-page-3">
           <div className="frost-in">
             <div className="frost-center">
               <h2 className="frost-h2">One link, three lives</h2>
@@ -55,7 +55,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="features" className="frost-section scroll-mt-16 bg-page-3">
+        <section id="features" className="frost-section scroll-mt-16 bg-page">
           <div className="frost-in">
             <h2 className="frost-h2"><BySeason winter="Crisp" spring="Fresh" summer="Bright" autumn="Rich" /> in every detail</h2>
             <div className="frost-tiles">
@@ -70,7 +70,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="frost-section" style={{ background: "var(--paper-bg)" }}>
+        <section className="frost-section bg-page-3">
           <div className="frost-in grid grid-cols-1 items-center gap-12 lg:grid-cols-[1fr_auto] [&>*]:min-w-0">
             <div>
               <h2 className="frost-h2">One design. Web, image and paper.</h2>
@@ -110,7 +110,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="frost-section bg-page-2">
+        <section className="frost-section bg-page-3">
           <div className="frost-in">
             <div className="frost-center mb-12">
               <h2 className="frost-h2">Design free. Pay once to publish.</h2>
@@ -124,7 +124,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="frost-section bg-page-3">
+        <section className="frost-section bg-page">
           <div className="frost-in grid gap-10 lg:grid-cols-[0.7fr_1.3fr]">
             <h2 className="frost-h2">Good to know</h2>
             <Faq />

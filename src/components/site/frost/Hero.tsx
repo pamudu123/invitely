@@ -4,16 +4,34 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { BySeason } from "@/components/site/season/BySeason";
 import { SeasonDots } from "@/components/site/season/SeasonDots";
-import { SnowGlobe } from "./Globe";
-import { Falling, Horizon, Sky } from "./Scenery";
+import { TemplateCover } from "@/components/site/TemplateCover";
+import { useSeason } from "@/lib/client/season";
+import { showcase, showcaseData } from "@/lib/invitation/showcase";
 import "./frost.css";
+
+/** Left, front and right. Three designs that look different from each other in every season. */
+const stage = ["tharu", "atelier", "cathedral"].map((id) => showcase.find((s) => s.id === id)!);
+
+/** A cover that fills its device, whatever width CSS gives it. */
+function Device({ index }: { index: number }) {
+  const season = useSeason();
+  const s = stage[index];
+  const data = showcaseData(s.id, s.palette[season], s.a, s.b, s.venue, s.place);
+  return (
+    <div className={`frost-device frost-device-${index}`}>
+      <div className="relative w-full overflow-hidden" style={{ aspectRatio: "390 / 844", containerType: "inline-size" }}>
+        {/* tan(atan2()) turns the length ratio into a plain number for scale() */}
+        <div className="absolute left-0 top-0 origin-top-left" style={{ transform: "scale(tan(atan2(100cqw, 390px)))" }}>
+          <TemplateCover data={data} width={390} />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function FrostHero() {
   return (
     <section className="frost-hero">
-      <Sky />
-      <Horizon />
-      <Falling />
       <div className="frost-copy">
         <p className="frost-eyebrow">
           <i className="season-mark" aria-hidden="true" />
@@ -44,7 +62,11 @@ export function FrostHero() {
           <SeasonDots />
         </div>
       </div>
-      <div className="frost-globe-wrap"><SnowGlobe /></div>
+      <div className="frost-stage" aria-hidden="true">
+        <Device index={0} />
+        <Device index={1} />
+        <Device index={2} />
+      </div>
     </section>
   );
 }
