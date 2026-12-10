@@ -1,29 +1,91 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { useRef, useState, type PointerEvent } from "react";
 import { BySeason } from "@/components/site/season/BySeason";
 import { SeasonDots } from "@/components/site/season/SeasonDots";
 import { TemplateCover } from "@/components/site/TemplateCover";
 import { useSeason } from "@/lib/client/season";
-import { showcase, showcaseData } from "@/lib/invitation/showcase";
+import { showcase, showcaseData, showcaseName } from "@/lib/invitation/showcase";
+import { palettes } from "@/lib/invitation/theme";
 import "./frost.css";
 
-/** Left, front and right. Three designs that look different from each other in every season. */
-const stage = ["tharu", "atelier", "cathedral"].map((id) => showcase.find((s) => s.id === id)!);
+const count = showcase.length;
+/** A drag this long, in pixels, counts as a swipe */
+const SWIPE = 40;
 
-/** A cover that fills its device, whatever width CSS gives it. */
-function Device({ index }: { index: number }) {
+/** A cover that fills its device, whatever width CSS gives it. Drawn afresh, with a fade, when the design changes. */
+function Cover({ index }: { index: number }) {
   const season = useSeason();
-  const s = stage[index];
+  const s = showcase[index];
   const data = showcaseData(s.id, s.palette[season], s.a, s.b, s.venue, s.place);
   return (
-    <div className={`frost-device frost-device-${index}`}>
-      <div className="relative w-full overflow-hidden" style={{ aspectRatio: "390 / 844", containerType: "inline-size" }}>
-        {/* tan(atan2()) turns the length ratio into a plain number for scale() */}
-        <div className="absolute left-0 top-0 origin-top-left" style={{ transform: "scale(tan(atan2(100cqw, 390px)))" }}>
-          <TemplateCover data={data} width={390} />
-        </div>
+    <span key={s.id} className="frost-cover" style={{ aspectRatio: "390 / 844", containerType: "inline-size" }}>
+      {/* tan(atan2()) turns the length ratio into a plain number for scale() */}
+      <span className="absolute left-0 top-0 block origin-top-left" style={{ transform: "scale(tan(atan2(100cqw, 390px)))" }}>
+        <TemplateCover data={data} width={390} />
+      </span>
+    </span>
+  );
+}
+
+/** Three designs, the middle one in the phone. Visitors move through all of them. */
+function Stage() {
+  const season = useSeason();
+  const [active, setActive] = useState(1);
+  const drag = useRef<{ x: number; swiped: boolean } | null>(null);
+  const at = (step: number) => (active + step + count) % count;
+  const move = (step: number) => setActive(at(step));
+
+  const front = showcase[active];
+  const palette = front.palette[season];
+  const colour = palettes.find((p) => p.id === palette)?.label ?? "";
+  const name = showcaseName(front.id);
+  const href = `/studio/new?template=${front.id}&palette=${palette}`;
+
+  const release = (e: PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x;
+    d.swiped = Math.abs(dx) > SWIPE;
+    if (d.swiped) move(dx < 0 ? 1 : -1);
+  };
+
+  return (
+    <div className="frost-stage-wrap" role="group" aria-label="Designs">
+      <div
+        className="frost-stage"
+        onPointerDown={(e) => (drag.current = { x: e.clientX, swiped: false })}
+        onPointerUp={release}
+        onPointerCancel={() => (drag.current = null)}
+        // A swipe that ends on a card must not also count as a click on it
+        onClickCapture={(e) => {
+          if (drag.current?.swiped) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          drag.current = null;
+        }}
+      >
+        <button type="button" className="frost-device frost-device-0" onClick={() => move(-1)} aria-label={`Show ${showcaseName(showcase[at(-1)].id)}`}>
+          <Cover index={at(-1)} />
+        </button>
+        <Link href={href} className="frost-device frost-device-1" aria-label={`Start with ${name} in ${colour}`} draggable={false}>
+          <Cover index={active} />
+        </Link>
+        <button type="button" className="frost-device frost-device-2" onClick={() => move(1)} aria-label={`Show ${showcaseName(showcase[at(1)].id)}`}>
+          <Cover index={at(1)} />
+        </button>
+      </div>
+      <div className="frost-pick">
+        <button type="button" onClick={() => move(-1)} aria-label="Previous design"><ChevronLeft size={20} /></button>
+        <p aria-live="polite">
+          <b>{name}</b>
+          <small>{colour} · {active + 1} of {count}</small>
+        </p>
+        <button type="button" onClick={() => move(1)} aria-label="Next design"><ChevronRight size={20} /></button>
+        <Link href={href} className="frost-ghost">Use this design <ArrowRight size={16} /></Link>
       </div>
     </div>
   );
@@ -62,11 +124,7 @@ export function FrostHero() {
           <SeasonDots />
         </div>
       </div>
-      <div className="frost-stage" aria-hidden="true">
-        <Device index={0} />
-        <Device index={1} />
-        <Device index={2} />
-      </div>
+      <Stage />
     </section>
   );
 }

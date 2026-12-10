@@ -66,17 +66,28 @@
   .frost-line > span, .frost-actions, .frost-season, .frost-eyebrow, .frost-copy h1 em { animation: none; }
   .frost-flourish path { animation: none; stroke-dashoffset: 0; }
 }
-/* Three real designs, the front one in a phone. --m is the width of the front one.
-   The two behind stand upright and mostly clear of it: turned or half hidden, their small text goes soft. */
-.frost-stage { --m: clamp(11rem, min(15.5vw, 33svh), 17rem); position: absolute; z-index: 2; right: max(1.25rem, 6vw); top: 50%; translate: 0 -47%; display: flex; align-items: center; animation: frost-show 1.1s 0.25s ease-out both; }
+/* Three of the designs, the front one in a phone, and the controls to move through them all.
+   --m is the width of the front one. The two behind stand upright and mostly clear of it:
+   turned or half hidden, their small text goes soft. */
+.frost-stage-wrap { --m: clamp(11rem, min(15.5vw, 30svh), 17rem); position: absolute; z-index: 2; right: max(1.25rem, 6vw); top: 50%; translate: 0 -46%; display: grid; justify-items: center; gap: 1.3rem; color: var(--hero-fg); animation: frost-show 1.1s 0.25s ease-out both; }
 @keyframes frost-show { from { opacity: 0; } }
-.frost-stage::before { content: ""; position: absolute; inset: -14% -20%; background: radial-gradient(closest-side, var(--hero-glow), transparent); pointer-events: none; }
-.frost-device { --w: calc(var(--m) * 0.84); position: relative; flex: none; width: var(--w); padding: calc(var(--w) * 0.028); border-radius: calc(var(--w) * 0.104); background: var(--phone-metal); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hero-fg) 14%, transparent), 0 40px 70px -34px rgb(0 0 0 / 0.55); }
+.frost-stage-wrap::before { content: ""; position: absolute; inset: -14% -20%; background: radial-gradient(closest-side, var(--hero-glow), transparent); pointer-events: none; }
+.frost-stage { position: relative; display: flex; align-items: center; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.frost-device { --w: calc(var(--m) * 0.84); position: relative; display: block; flex: none; width: var(--w); padding: calc(var(--w) * 0.028); border-radius: calc(var(--w) * 0.104); background: var(--phone-metal); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hero-fg) 14%, transparent), 0 40px 70px -34px rgb(0 0 0 / 0.55); cursor: pointer; transition: translate 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
 .frost-device-0 { margin-right: calc(var(--m) * -0.12); }
 .frost-device-1 { --w: var(--m); z-index: 1; }
 .frost-device-2 { margin-left: calc(var(--m) * -0.12); }
+.frost-device-0:hover, .frost-device-2:hover { translate: 0 -8px; }
 .frost-device-1::after { content: ""; position: absolute; left: 50%; top: calc(var(--w) * 0.05); width: 24%; height: calc(var(--w) * 0.058); translate: -50%; border-radius: 999px; background: #000; }
-@media (prefers-reduced-motion: reduce) { .frost-stage { animation: none; } }
+.frost-cover { position: relative; display: block; width: 100%; overflow: hidden; animation: frost-show 0.45s ease-out both; }
+.frost-pick { position: relative; display: grid; grid-template-columns: repeat(3, auto); align-items: center; justify-content: center; gap: 0.5rem 0.9rem; }
+.frost-pick > button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--hero-fg) 30%, transparent); cursor: pointer; transition: background 0.25s; }
+.frost-pick > button:hover { background: color-mix(in srgb, var(--hero-fg) 10%, transparent); }
+.frost-pick p { display: grid; min-width: 10rem; text-align: center; line-height: 1.25; }
+.frost-pick b { font-family: var(--font-brand-serif), Georgia, serif; font-size: 1.4rem; font-weight: 400; }
+.frost-pick small { font-size: 0.84rem; font-weight: 600; }
+.frost-pick .frost-ghost { grid-column: 1 / -1; justify-self: center; }
+@media (prefers-reduced-motion: reduce) { .frost-stage-wrap, .frost-cover { animation: none; } }
 .frost-globe-wrap { position: absolute; z-index: 2; right: 5vw; bottom: 3.4svh; width: min(43vw, 74svh); }
 .frost-globe { display: block; width: 100%; cursor: pointer; border-radius: 1rem; }
 .frost-globe > span { display: block; transform-origin: 50% 100%; }
@@ -120,10 +131,12 @@
   .frost-season { min-width: 0; padding-top: 0; border-top: 0; }
   .frost-season-label { display: none; }
   .frost-globe-wrap { right: 50%; transform: translateX(50%); width: min(72vw, 37svh); bottom: 1.4rem; }
-  /* The designs follow the copy and run off the bottom of the hero */
+  /* The controls and the designs follow the copy, and the designs run off the bottom of the hero */
   .frost-hero { min-height: 0; }
-  .frost-stage { --m: min(38vw, 13rem); position: relative; right: auto; top: auto; translate: none; justify-content: center; align-items: flex-start; height: calc(var(--m) * 1.7); margin-top: 2.2rem; padding-top: 1rem; overflow: hidden; }
-  .frost-stage::before { inset: 0 -10% -40%; }
+  .frost-stage-wrap { --m: min(38vw, 13rem); position: relative; right: auto; top: auto; translate: none; gap: 0.9rem; margin-top: 1.4rem; }
+  .frost-stage-wrap::before { inset: 0 -10% -40%; }
+  .frost-pick { order: -1; }
+  .frost-stage { justify-content: center; align-items: flex-start; width: 100%; height: calc(var(--m) * 1.62); padding-top: 0.6rem; overflow: hidden; }
 }
 
 /* Occasions */
