@@ -385,33 +385,11 @@ html[data-season="autumn"] .frost-fall i:nth-child(4n) { background: #d9441e; }
 /* The season's mark: ice crystal, blossom, sun or leaf. Takes the text colour. */
 .season-mark { display: inline-block; flex: none; background: currentColor; -webkit-mask: var(--season-mark) center / contain no-repeat; mask: var(--season-mark) center / contain no-repeat; }
 
-/* Season picker */
-/* A 2 by 2 grid of little scenes: sky, a hill, the season's mark, then the name. */
-.season-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-.season-picker-wide { grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: 1rem; }
-.season-option { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.4rem 0.4rem 0.7rem; border-radius: 1.25rem; border: 2px solid transparent; cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.2s; }
-.season-option:hover { background: var(--color-page-3); }
-.season-option:hover .season-swatch { transform: translateY(-2px); box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--color-fg) 70%, transparent); }
-.season-option:has(:focus-visible) { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+/* Season scenes: sky, a hill and the season's mark. Used by the season dots. */
 .season-swatch { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 0.95rem; box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 10%, transparent); transition: transform 0.25s, box-shadow 0.25s; }
 /* The hill along the bottom of each scene */
 .season-swatch::after { content: ""; position: absolute; inset: auto -15% -55% -15%; height: 80%; border-radius: 50%; background: var(--swatch-hill); }
 .season-swatch .season-mark { position: relative; z-index: 1; width: 2.4rem; height: 2.4rem; margin-bottom: 0.6rem; filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.18)); transition: transform 0.3s; }
-.season-option:hover .season-mark { transform: rotate(-10deg) scale(1.08); }
-.season-check { position: absolute; z-index: 2; top: 0.45rem; right: 0.45rem; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 999px; background: var(--color-brand); color: var(--color-page); box-shadow: 0 0 0 2px #fff; opacity: 0; transform: scale(0.5); transition: opacity 0.2s, transform 0.2s; }
-.season-text { padding-inline: 0.3rem; }
-.season-text b { display: block; font-size: 1rem; line-height: 1.25; }
-.season-text small { display: block; margin-top: 0.1rem; font-size: 0.8rem; line-height: 1.3; color: color-mix(in srgb, var(--color-fg) 75%, transparent); }
-/* From the page itself, so it is right before the radios wake up */
-html:not([data-season="spring"], [data-season="summer"], [data-season="autumn"]) .season-option-winter,
-html[data-season="spring"] .season-option-spring,
-html[data-season="summer"] .season-option-summer,
-html[data-season="autumn"] .season-option-autumn { border-color: var(--color-brand); background: var(--color-page-3); }
-html:not([data-season="spring"], [data-season="summer"], [data-season="autumn"]) .season-option-winter .season-check,
-html[data-season="spring"] .season-option-spring .season-check,
-html[data-season="summer"] .season-option-summer .season-check,
-html[data-season="autumn"] .season-option-autumn .season-check { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .season-option *, .season-option { transition: none !important; } .season-option:hover .season-swatch, .season-option:hover .season-mark { transform: none; } }
 .season-option-winter { --season-mark: var(--mark-winter); }
 .season-option-spring { --season-mark: var(--mark-spring); }
 .season-option-summer { --season-mark: var(--mark-summer); }
@@ -424,8 +402,6 @@ html[data-season="autumn"] .season-option-autumn .season-check { opacity: 1; tra
 /* Season dots: the same four scenes as round buttons in a glassy pill */
 .season-dots { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 3.5rem; padding: 0.35rem; border-radius: 999px; background: color-mix(in srgb, var(--color-page-2) 55%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #fff 45%, transparent), 0 10px 30px -18px rgb(0 0 0 / 0.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .season-dot { position: relative; display: block; cursor: pointer; border-radius: 999px; }
-/* Shares the scene classes with the grid picker, but not its selected card style */
-html .season-dots .season-dot { border: 0; background: none; }
 .season-dot .season-swatch { width: 2.8rem; height: 2.8rem; aspect-ratio: auto; border-radius: 999px; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s; }
 .season-dot .season-swatch::after { content: none; }
 .season-dot .season-mark { width: 1.35rem; height: 1.35rem; margin: 0; }
