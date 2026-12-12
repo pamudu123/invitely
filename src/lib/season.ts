@@ -13,8 +13,8 @@ export const SEASON_COOKIE_AGE = 365 * 86400;
 
 export const seasons: Record<SeasonId, { label: string; note: string; /** Browser bar colour */ bar: string }> = {
   winter: { label: "Winter", note: "Ice palace and aurora", bar: "#16249a" },
-  spring: { label: "Spring", note: "Blossom and fresh green", bar: "#ffe1ec" },
-  summer: { label: "Summer", note: "Sun, sand and sea", bar: "#ffd24d" },
+  spring: { label: "Spring", note: "Blossom and fresh green", bar: "#fbf8f1" },
+  summer: { label: "Summer", note: "Sun, sand and sea", bar: "#fffaeb" },
   autumn: { label: "Autumn", note: "Amber woods at dusk", bar: "#3d0f1c" },
 };
 

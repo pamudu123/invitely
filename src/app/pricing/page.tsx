@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Faq, type FaqItem } from "@/components/site/Faq";
 import { PlanCards } from "@/components/site/PlanCards";
 import { SiteFooter, SiteHeader } from "@/components/site/chrome";
-import { ButtonLink } from "@/components/ui/kit";
 import { addOns } from "@/lib/plans";
 
 export const metadata: Metadata = {
@@ -37,46 +37,48 @@ export default function PricingPage() {
   return (
     <>
       <SiteHeader />
-      <main className="px-5 pb-28 pt-28 sm:px-8 lg:pt-36">
-        <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="label text-brand">Pricing</p>
-            <h1 className="display mt-5 text-[clamp(3rem,9vw,6.5rem)]">Design free. Pay once to publish.</h1>
-            <p className="mx-auto mb-12 mt-6 max-w-xl text-[1.05rem] leading-relaxed text-fg/85">
-              Build your whole invitation and preview it on your phone before you spend anything. One payment per event,
-              with unlimited guests.
-            </p>
-          </div>
+      <main className="frost-page">
+        <header className="frost-in frost-page-head">
+          <h1>Design free. Pay once to publish.</h1>
+          <p className="frost-lede">
+            Build your whole invitation and preview it on your phone before you spend anything. One payment per event,
+            with unlimited guests.
+          </p>
+        </header>
+        <div className="frost-in">
           <PlanCards />
-          <section className="mx-auto mt-16 max-w-4xl">
-            <p className="label text-brand">Optional extras</p>
+        </div>
+        <section className="frost-section frost-band frost-section-gap">
+          <div className="frost-in">
+            <h2 className="frost-h2 frost-head">Optional extras</h2>
             {addOns.map((a) => (
-              <div key={a.id} className="mt-4 flex flex-col gap-4 rounded-3xl border border-fg/10 bg-page-2 p-6 sm:flex-row sm:items-center sm:justify-between">
-                <div className="max-w-xl">
-                  <h2 className="font-serif text-3xl">{a.name}</h2>
-                  <p className="mt-2 text-sm leading-relaxed text-fg/85">{a.description}</p>
+              <div key={a.id} className="frost-extra">
+                <div>
+                  <h3>{a.name}</h3>
+                  <p>{a.description}</p>
                 </div>
-                <div className="shrink-0 sm:text-right">
-                  <p className="display text-4xl">${a.usd}</p>
-                  <p className="mt-1 text-sm text-fg/85">per design</p>
-                  <ButtonLink href="/print-cards" variant="secondary" size="sm" className="mt-3">See the card shapes</ButtonLink>
+                <div className="frost-extra-price">
+                  <b>${a.usd}</b>
+                  <small>per design</small>
+                  <Link href="/print-cards" className="frost-quiet">See the card shapes</Link>
                 </div>
               </div>
             ))}
-          </section>
-          <section className="mx-auto mt-28 grid max-w-6xl gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-            <div>
-              <p className="label text-brand">Questions</p>
-              <h2 className="display mt-5 text-5xl sm:text-6xl">About paying.</h2>
-            </div>
+          </div>
+        </section>
+        <section className="frost-section">
+          <div className="frost-in frost-faq">
+            <h2 className="frost-h2">About paying.</h2>
             <Faq items={pricingFaq} />
-          </section>
-          <section className="mt-24 rounded-3xl border border-fg/10 bg-page-2 px-6 py-14 text-center">
-            <h2 className="display text-4xl sm:text-6xl">See your names on it first.</h2>
-            <p className="mx-auto mt-4 max-w-md text-fg/85">Choose a design and start customising. It takes less than a minute to see your own invitation.</p>
-            <ButtonLink href="/templates" size="lg" className="mt-8">Browse the designs</ButtonLink>
-          </section>
-        </div>
+          </div>
+        </section>
+        <section className="frost-close">
+          <div className="frost-in">
+            <h2 className="frost-h2">See your names on it first.</h2>
+            <p className="frost-lede">Choose a design and start customising. It takes less than a minute to see your own invitation.</p>
+            <Link href="/templates" className="frost-btn">Browse the designs</Link>
+          </div>
+        </section>
       </main>
       <SiteFooter />
     </>
