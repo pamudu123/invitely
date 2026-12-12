@@ -7,46 +7,50 @@ export function SiteHeader() {
   return <SiteNav account={<ButtonLink href="/my" variant="ghost" size="sm">My cards</ButtonLink>} />;
 }
 
+const product = [
+  { href: "/templates", label: "Designs" },
+  { href: "/print-cards", label: "Printed cards" },
+  { href: "/#openings", label: "Openings" },
+  { href: "/#features", label: "Features" },
+  { href: "/pricing", label: "Pricing" },
+];
+const yours = [
+  { href: "/my", label: "My cards" },
+  { href: "/my", label: "Find a card with a PIN" },
+  { href: "/templates", label: "Create a card" },
+];
+
+/** A colophon: the wordmark and one line, then each group of links as one line of its own */
 export function SiteFooter() {
+  const groups = [
+    { name: "Product", links: product },
+    { name: "Occasions", links: occasions.slice(0, 6).map((o) => ({ href: `/templates?occasion=${o.id}`, label: o.plural })) },
+    { name: "Your cards", links: yours },
+  ];
   return (
-    <footer className="on-deep relative px-5 pb-10 pt-16 sm:px-8">
-      <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="border-t border-fg/10 bg-page px-4 pb-10 pt-20 sm:px-6 lg:px-16">
+      <div className="mx-auto grid max-w-[82rem] gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div>
-          <Logo size={24} />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-fg/85">
+          <Logo size={28} />
+          <p className="mt-5 max-w-sm text-[1.06rem] font-medium leading-relaxed text-fg-2">
             Living digital invitations that open like a ceremony. Made for celebrations everywhere.
           </p>
         </div>
-        <div>
-          <p className="label text-fg/85">Product</p>
-          <ul className="mt-4 grid gap-2.5 text-sm text-fg/90">
-            <li><Link href="/templates" className="hover:text-fg">Designs</Link></li>
-            <li><Link href="/print-cards" className="hover:text-fg">Printed cards</Link></li>
-            <li><Link href="/#openings" className="hover:text-fg">Openings</Link></li>
-            <li><Link href="/#features" className="hover:text-fg">Features</Link></li>
-            <li><Link href="/pricing" className="hover:text-fg">Pricing</Link></li>
-          </ul>
-        </div>
-        <div>
-          <p className="label text-fg/85">Occasions</p>
-          <ul className="mt-4 grid gap-2.5 text-sm text-fg/90">
-            {occasions.slice(0, 6).map((o) => (
-              <li key={o.id}><Link href={`/templates?occasion=${o.id}`} className="hover:text-fg">{o.plural}</Link></li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <p className="label text-fg/85">Your cards</p>
-          <ul className="mt-4 grid gap-2.5 text-sm text-fg/90">
-            <li><Link href="/my" className="hover:text-fg">My cards</Link></li>
-            <li><Link href="/my" className="hover:text-fg">Find a card with a PIN</Link></li>
-            <li><Link href="/templates" className="hover:text-fg">Create a card</Link></li>
-          </ul>
-        </div>
+        <nav aria-label="Footer" className="grid gap-6">
+          {groups.map((g) => (
+            <p key={g.name} className="text-[0.98rem] leading-loose">
+              <b className="mr-3 font-bold">{g.name}</b>
+              {g.links.map((l, i) => (
+                <span key={l.label}>
+                  <Link href={l.href} className="whitespace-nowrap font-medium text-fg-2 underline-offset-4 hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-brand">{l.label}</Link>
+                  {i < g.links.length - 1 ? <span className="px-2 text-fg/30" aria-hidden="true">/</span> : null}
+                </span>
+              ))}
+            </p>
+          ))}
+        </nav>
       </div>
-      <div className="mx-auto mt-14 flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-fg/10 pt-6">
-        <p className="label text-fg/85">© Invitely. All rights reserved.</p>
-      </div>
+      <p className="mx-auto mt-16 max-w-[82rem] border-t border-fg/10 pt-6 text-[0.9rem] font-medium text-fg-2">© Invitely</p>
     </footer>
   );
 }

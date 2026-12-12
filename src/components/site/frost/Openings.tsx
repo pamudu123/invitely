@@ -48,7 +48,7 @@ export function FrostOpenings() {
         {panes.map((p, i) => (
           <li key={p.id}>
             <button type="button" aria-pressed={active === i} onClick={() => choose(i)}>
-              <span className="frost-pane">
+              <span className="frost-pane" aria-hidden="true">
                 <OpeningArt id={p.id} />
               </span>
               <span className="frost-pane-name">{ritualInfo[p.id].label}</span>
@@ -60,10 +60,10 @@ export function FrostOpenings() {
         </li>
       </ul>
       <div className="frost-phone">
-        <PhoneFrame width={width}>
+        <PhoneFrame width={width} bare className="frost-phone-frame">
           <InvitationView key={`${season}-${active}-${take}`} data={data} embedded lite wishes={showcaseWishes} />
         </PhoneFrame>
-        <button type="button" className="frost-btn frost-btn-deep frost-btn-sm" onClick={() => setTake((n) => n + 1)}>
+        <button type="button" className="frost-quiet" onClick={() => setTake((n) => n + 1)}>
           <RotateCcw size={16} /> Play it again
         </button>
       </div>

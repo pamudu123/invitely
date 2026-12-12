@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarHeart, Infinity as InfinityIcon, Link2, MailCheck, Music, QrCode } from "lucide-react";
+import { CalendarHeart, Infinity as InfinityIcon, Link2, MailCheck, Music, QrCode } from "lucide-react";
 import Link from "next/link";
 import { Faq } from "@/components/site/Faq";
 import { PlanCards } from "@/components/site/PlanCards";
@@ -7,7 +7,7 @@ import { BySeason } from "@/components/site/season/BySeason";
 import { PrintedRow, ShowcaseRail } from "@/components/site/season/Showcase";
 import { FrostHero } from "@/components/site/frost/Hero";
 import { FrostOpenings } from "@/components/site/frost/Openings";
-import { Falling, OccasionStrip, PlaceView, Sky, ThreeGlobes } from "@/components/site/frost/Scenery";
+import { OccasionStrip, ThreeGlobes } from "@/components/site/frost/Scenery";
 import { templates } from "@/lib/invitation/templates";
 import "@/components/site/frost/frost.css";
 
@@ -34,17 +34,19 @@ export default function Home() {
         <FrostHero />
         <OccasionStrip />
 
-        <section id="openings" className="frost-section scroll-mt-16 bg-page">
-          <div className="frost-in">
-            <h2 className="frost-h2">Every invitation begins with a gesture</h2>
-            <p className="frost-lede">Choose an opening, then try it on the phone the way your guests will.</p>
+        <section id="openings" className="frost-section-tall scroll-mt-16">
+          <div className="frost-in frost-openings">
+            <div className="frost-head">
+              <h2 className="frost-h2">Every invitation begins with a gesture</h2>
+              <p className="frost-lede">Choose an opening, then try it on the phone the way your guests will.</p>
+            </div>
             <FrostOpenings />
           </div>
         </section>
 
-        <section className="frost-section bg-page-3">
+        <section className="frost-section frost-band">
           <div className="frost-in">
-            <div className="frost-center">
+            <div className="frost-head-split">
               <h2 className="frost-h2">One link, three lives</h2>
               <p className="frost-lede">A printed card says one thing forever. Your link knows what day it is.</p>
             </div>
@@ -52,33 +54,36 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="features" className="frost-section scroll-mt-16 bg-page">
+        <section id="features" className="frost-section-tall scroll-mt-16">
           <div className="frost-in">
-            <h2 className="frost-h2"><BySeason winter="Crisp" spring="Fresh" summer="Bright" autumn="Rich" /> in every detail</h2>
-            <div className="frost-tiles">
-              {features.map((f) => (
-                <article key={f.title} className="frost-tile">
-                  <span><f.icon size={32} strokeWidth={1.8} /></span>
-                  <h3>{f.title}</h3>
-                  <p>{f.text}</p>
-                </article>
-              ))}
+            <div className="frost-head">
+              <h2 className="frost-h2"><BySeason winter="Crisp" spring="Fresh" summer="Bright" autumn="Rich" /> in every detail</h2>
             </div>
+            <dl className="frost-features">
+              {features.map((f) => (
+                <div key={f.title}>
+                  <dt><f.icon size={24} strokeWidth={1.8} aria-hidden="true" />{f.title}</dt>
+                  <dd>{f.text}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 
-        <section className="frost-section bg-page-3">
-          <div className="frost-in grid grid-cols-1 items-center gap-12 lg:grid-cols-[1fr_auto] [&>*]:min-w-0">
-            <div>
+        <section className="frost-section frost-band">
+          <div className="frost-in">
+            <div className="frost-head-split">
               <h2 className="frost-h2">One design. Web, image and paper.</h2>
-              <p className="frost-lede">
-                Every web card also comes as an image to send on WhatsApp or post as a status. And for the guests who
-                should receive something in the hand, add a printed card in a shape that is anything but a rectangle. Its
-                back carries a QR code that opens your invitation.
-              </p>
-              <Link href="/print-cards" className="frost-link mt-6">See the printed cards <ArrowRight size={17} /></Link>
+              <div>
+                <p className="frost-lede">
+                  Every web card also comes as an image to send on WhatsApp or post as a status. And for the guests who
+                  should receive something in the hand, add a printed card in a shape that is anything but a rectangle. Its
+                  back carries a QR code that opens your invitation.
+                </p>
+                <Link href="/print-cards" className="frost-link mt-4">See the printed cards</Link>
+              </div>
             </div>
-            <div className="no-scrollbar -mx-5 flex items-end gap-5 overflow-x-auto px-5 pb-16 pt-2 lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0">
+            <div className="frost-printed">
               <PrintedRow />
             </div>
           </div>
@@ -87,18 +92,20 @@ export default function Home() {
         <section className="frost-gallery">
           <div className="frost-in frost-gallery-head">
             <h2 className="frost-h2">The <BySeason winter="ice" spring="blossom" summer="sunshine" autumn="amber" /> collection</h2>
-            <Link href="/templates" className="frost-link">See all {templates.length} designs <ArrowRight size={17} /></Link>
+            <Link href="/templates" className="frost-link">See all {templates.length} designs</Link>
           </div>
           <ShowcaseRail />
         </section>
 
-        <section className="frost-section bg-page">
+        <section className="frost-section-tall">
           <div className="frost-in">
-            <h2 className="frost-h2">Ready before the tea goes cold</h2>
+            <div className="frost-head">
+              <h2 className="frost-h2">Ready before the tea goes cold</h2>
+            </div>
             <ol className="frost-steps">
               {steps.map((s, i) => (
                 <li key={s.title}>
-                  <b>{i + 1}</b>
+                  <b aria-hidden="true">{i + 1}</b>
                   <h3>{s.title}</h3>
                   <p>{s.text}</p>
                 </li>
@@ -107,35 +114,32 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="frost-section bg-page-3">
+        <section className="frost-section frost-band">
           <div className="frost-in">
-            <div className="frost-center mb-12">
+            <div className="frost-head-split">
               <h2 className="frost-h2">Design free. Pay once to publish.</h2>
               <p className="frost-lede">One payment per event. No subscription, no charge per guest.</p>
             </div>
             <PlanCards show={["essential", "signature", "duo"]} compact />
-            <p className="mt-8 text-center text-[1.06rem] font-medium">
+            <p className="mt-10 text-[1.06rem] font-medium">
               Want it designed for you?{" "}
-              <Link href="/pricing" className="font-bold text-brand underline underline-offset-4">See Atelier and all plans</Link>
+              <Link href="/pricing" className="frost-link">See Atelier and all plans</Link>
             </p>
           </div>
         </section>
 
-        <section className="frost-section bg-page">
-          <div className="frost-in grid gap-10 lg:grid-cols-[0.7fr_1.3fr]">
+        <section className="frost-section-tall">
+          <div className="frost-in frost-faq">
             <h2 className="frost-h2">Good to know</h2>
             <Faq />
           </div>
         </section>
 
         <section className="frost-close">
-          <Sky />
-          <PlaceView />
-          <Falling />
           <div className="frost-in">
             <h2 className="frost-h2"><BySeason winter="Let it snow" spring="Let it bloom" summer="Let it shine" autumn="Let it glow" /></h2>
-            <p className="frost-lede mx-auto">Pick a design and see your names on it in under a minute. No account, no password, no app.</p>
-            <Link href="/templates" className="frost-btn">Start designing free <ArrowRight size={18} /></Link>
+            <p className="frost-lede">Pick a design and see your names on it in under a minute. No account, no password, no app.</p>
+            <Link href="/templates" className="frost-btn">Start designing free</Link>
           </div>
         </section>
       </main>
