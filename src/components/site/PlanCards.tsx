@@ -18,7 +18,7 @@ export function PlanCards({ show, compact = false }: { show?: PlanId[]; compact?
               <li key={f}><Check size={18} />{f}</li>
             ))}
           </ul>
-          <Link href="/templates">{plan.cta}</Link>
+          <Link href="/templates" className={plan.id === "signature" ? "frost-btn" : "frost-quiet"}>{plan.cta}</Link>
         </article>
       ))}
     </div>

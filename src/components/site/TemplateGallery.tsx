@@ -131,7 +131,7 @@ function GalleryView({ items, filter, sort, preview }: { items: GalleryItem[]; f
 
   return (
     <>
-      <div ref={bar} className="no-scrollbar sticky top-16 z-30 -mx-5 flex gap-2 overflow-x-auto border-b border-fg/10 bg-page/80 px-5 py-3 backdrop-blur-xl sm:-mx-8 sm:px-8">
+      <div ref={bar} className="no-scrollbar sticky top-[4.5rem] z-30 flex gap-2 overflow-x-auto border-b border-fg/10 bg-page py-3 [margin-inline:calc(var(--gutter)*-1)] [padding-inline:var(--gutter)]">
         {[
           { id: "all" as const, label: "All designs" },
           { id: "liked" as const, label: myCount ? `Your likes (${myCount})` : "Your likes" },
@@ -142,7 +142,7 @@ function GalleryView({ items, filter, sort, preview }: { items: GalleryItem[]; f
             type="button"
             aria-pressed={filter === o.id}
             onClick={() => choose(o.id)}
-            className={`h-10 shrink-0 rounded-full border px-4 text-[0.86rem] transition-colors ${
+            className={`h-10 shrink-0 rounded-full border px-4 text-[0.86rem] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
               filter === o.id ? "border-brand bg-brand text-on-brand" : "border-fg/15 text-fg/90 hover:border-fg/40"
             }`}
           >
@@ -160,7 +160,7 @@ function GalleryView({ items, filter, sort, preview }: { items: GalleryItem[]; f
               type="button"
               aria-pressed={sort === s.id}
               onClick={() => setParam("sort", s.id)}
-              className={`h-10 rounded-full border px-4 text-[0.86rem] transition-colors ${
+              className={`h-10 rounded-full border px-4 text-[0.86rem] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
                 sort === s.id ? "border-brand bg-brand text-on-brand" : "border-fg/15 text-fg/90 hover:border-fg/40"
               }`}
             >

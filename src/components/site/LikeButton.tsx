@@ -24,7 +24,7 @@ export function LikeButton({ id, name, className = "" }: { id: string; name: str
         }}
         className="relative inline-flex h-11 min-w-11 touch-manipulation select-none items-center justify-center gap-1.5 rounded-full border border-fg/15 bg-page-2 px-3 text-[0.86rem] font-bold tabular-nums text-fg shadow-[0_6px_18px_-8px_color-mix(in_srgb,var(--color-fg)_55%,transparent)] outline-none transition-transform duration-200 hover:scale-105 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 active:scale-90"
       >
-        <Heart size={19} strokeWidth={2.2} className="text-[#d0165c]" fill={liked ? "currentColor" : "none"} aria-hidden="true" />
+        <Heart size={19} strokeWidth={2.2} className="text-heart" fill={liked ? "currentColor" : "none"} aria-hidden="true" />
         {count ? compact.format(count) : null}
         {hearts.map((h) => (
           <Heart
@@ -32,7 +32,7 @@ export function LikeButton({ id, name, className = "" }: { id: string; name: str
             size={20}
             fill="currentColor"
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1 animate-like-rise text-[#d0165c]"
+            className="pointer-events-none absolute left-1/2 top-1 animate-like-rise text-heart"
             style={{ ["--drift" as string]: `${((h * 37) % 45) - 22}px` }}
             onAnimationEnd={() => setHearts((all) => all.filter((x) => x !== h))}
           />

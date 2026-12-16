@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@/components/site/frost/frost.css";
 import { ritualInfo } from "@/lib/invitation/rituals";
 import { SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { FluidCover } from "@/components/site/TemplateCover";
@@ -29,18 +30,19 @@ export default function TemplatesPage() {
   return (
     <>
       <SiteHeader />
-      <main className="px-5 pb-28 pt-28 sm:px-8 lg:pt-36">
-        <div className="mx-auto max-w-7xl">
-          <p className="label text-brand">The collection</p>
-          <h1 className="display mt-5 max-w-4xl text-[clamp(3rem,9vw,6.5rem)]">Find the design that feels like you.</h1>
-          <p className="mt-6 max-w-xl text-[1.05rem] leading-relaxed text-fg/85">
-            Every design is shown exactly as it looks on a phone. Tap one for a quick look, try the opening, then make it yours.
-            Colours, lettering, ornaments and wording can all change.
-          </p>
-          <p className="mb-10 mt-4 max-w-xl text-[1.05rem] leading-relaxed text-fg/85">
-            Tap the heart on the ones you love, as many times as you wish. No sign in. A cookie remembers your likes on
-            this device.
-          </p>
+      <main className="frost-page frost-section-end">
+        <div className="frost-in">
+          <header className="frost-page-head">
+            <h1>Find the design that feels like you.</h1>
+            <p className="frost-lede">
+              Every design is shown exactly as it looks on a phone. Tap one for a quick look, try the opening, then make it yours.
+              Colours, lettering, ornaments and wording can all change.
+            </p>
+            <p className="frost-page-note">
+              Tap the heart on the ones you love, as many times as you wish. No sign in. A cookie remembers your likes on
+              this device.
+            </p>
+          </header>
           <TemplateGallery items={items()} />
         </div>
       </main>

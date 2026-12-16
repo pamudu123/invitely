@@ -34,9 +34,9 @@ export function ShowcaseRail() {
 }
 
 const printed: { design: string; template: string; palette: Record<SeasonId, string>; width: number }[] = [
-  { design: "archway", template: "atelier", palette: { winter: "frost-royal", spring: "cherry", summer: "sunflower", autumn: "harvest" }, width: 190 },
-  { design: "sanda", template: "tharu", palette: { winter: "amethyst-ice", spring: "meadow", summer: "lagoon", autumn: "maple" }, width: 200 },
-  { design: "deco", template: "promise", palette: { winter: "lagoon-ice", spring: "wisteria", summer: "coral-reef", autumn: "woodland" }, width: 190 },
+  { design: "archway", template: "atelier", palette: { winter: "frost-royal", spring: "cherry", summer: "sunflower", autumn: "harvest" }, width: 240 },
+  { design: "sanda", template: "tharu", palette: { winter: "amethyst-ice", spring: "meadow", summer: "lagoon", autumn: "maple" }, width: 260 },
+  { design: "deco", template: "promise", palette: { winter: "lagoon-ice", spring: "wisteria", summer: "coral-reef", autumn: "woodland" }, width: 240 },
 ];
 
 export function PrintedRow() {
