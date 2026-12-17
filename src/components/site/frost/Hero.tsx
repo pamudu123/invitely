@@ -5,9 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { DesignPreview } from "@/components/site/DesignPreview";
-import { FluidCover } from "@/components/site/TemplateCover";
+import { ShowcaseCover } from "@/components/site/TemplateCover";
 import { setSeason, useSeason } from "@/lib/client/season";
-import { watercolours } from "@/lib/invitation/templates";
+import { createFromTemplate, watercolours } from "@/lib/invitation/templates";
 import { seasons } from "@/lib/season";
 import "./hero.css";
 
@@ -26,7 +26,7 @@ export function FrostHero() {
       <div className="showcase-scene">
         <Image src={`/collection/${season}.webp`} alt="" fill preload sizes="(max-width: 760px) 150vw, (max-width: 1200px) 84vw, 66vw" className="showcase-photo" />
         <button type="button" aria-label={`Open ${design.name} invitation demo`} aria-haspopup="dialog" className="showcase-phone" onClick={() => setPreview(active)}>
-          <FluidCover templateId={design.id} />
+          <ShowcaseCover data={createFromTemplate(design.id)} />
         </button>
       </div>
       <div className="frost-in">

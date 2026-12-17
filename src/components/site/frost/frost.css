@@ -18,6 +18,8 @@
   --color-field-signal-ink: var(--deep-on-brand);
 
   --font-display: var(--font-cormorant), "Iowan Old Style", Georgia, serif;
+  /* The display face's hairlines get lost at label and question sizes. */
+  --font-title: var(--font-fraunces), Georgia, serif;
   --font-body: var(--font-brand-sans), system-ui, sans-serif;
 
   --text-display: clamp(2.75rem, 4.4vw + 0.6rem, 5.25rem);

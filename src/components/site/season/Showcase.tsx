@@ -1,16 +1,22 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, X, ZoomIn } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { PrintPreview } from "@/components/cards/PrintPreview";
+import { QrCode } from "@/components/cards/QrCode";
+import { useOrigin } from "@/components/dashboard/links";
+import { Divider } from "@/components/invitation/ornaments";
 import { DesignPreview } from "@/components/site/DesignPreview";
 import { LikeButton } from "@/components/site/LikeButton";
-import { FluidCover } from "@/components/site/TemplateCover";
+import { ShowcaseCover } from "@/components/site/TemplateCover";
 import { useSeason } from "@/lib/client/season";
-import { getPrintDesign } from "@/lib/invitation/cards";
+import { getPrintDesign, printFormat } from "@/lib/invitation/cards";
+import { shapeSegments, toSvgPath } from "@/lib/invitation/shapes";
 import { showcase, showcaseData } from "@/lib/invitation/showcase";
-import { createFromTemplate, getTemplate, templates, watercolours } from "@/lib/invitation/templates";
+import { createFromTemplate, getTemplate, watercolours } from "@/lib/invitation/templates";
+import { themeVars } from "@/lib/invitation/theme";
+import { dateParts } from "@/lib/invitation/time";
 import { seasons } from "@/lib/season";
 
 function Arrows({ label, step }: { label: string; step: (direction: number) => void }) {
@@ -57,15 +63,15 @@ export function ShowcaseRail() {
           return (
             <li key={template.id}>
               <button type="button" onClick={() => setPreview(i)} aria-haspopup="dialog" aria-label={`Preview ${template.name}`}>
-                <div className="home-mount"><FluidCover data={item} /></div>
+                <div className="home-mount"><ShowcaseCover data={item} /></div>
                 <span>{template.name} <ArrowUpRight /></span>
               </button>
-              <LikeButton id={template.id} name={template.name} className="absolute top-3 right-3" />
+              <LikeButton id={template.id} name={template.name} className="absolute top-2 right-2" />
             </li>
           );
         })}
       </ul>
-      <Link href="/templates" className="home-link">View all {templates.length} designs <ArrowRight /></Link>
+      <Link href="/templates" className="home-link">View all designs <ArrowRight /></Link>
       {preview !== null && sample && design && (
         <DesignPreview
           id={design.id}
@@ -89,19 +95,80 @@ const printed = ["archway", "sanda", "deco"];
 
 export function PrintedRow() {
   const season = useSeason();
+  const origin = useOrigin();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [expanded, setExpanded] = useState(false);
   const [index, setIndex] = useState(0);
   const template = watercolours.find((item) => item.season === season)!;
   const card = getPrintDesign(printed[index]);
   const data = createFromTemplate(template.id);
+  const date = dateParts(data.date);
+  const format = printFormat(card.sizes[0]);
+  const height = 100 * card.sizes[0].h / card.sizes[0].w;
+  const paper = (
+    <svg className="sample-paper" viewBox={`0 0 100 ${height}`}>
+      <path d={toSvgPath(shapeSegments(card.shape, 100, height))} fill="var(--inv-bg)" />
+      <path d={toSvgPath(shapeSegments(card.shape, 92, height - 8, 4))} fill="none" stroke="var(--inv-accent)" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
 
   return (
     <div className="print-samples" role="group" aria-label="Sample printed cards">
-      <div className="print-scene" aria-hidden="true">
-        <div className="print-stack" key={card.id}>
-          <div><PrintPreview design={card} data={data} width={240} side="back" /></div>
-          <div><PrintPreview design={card} data={data} width={240} /></div>
+      {/* Keep the small sample legible. The dialog shows both complete print faces. */}
+      <button
+        type="button"
+        className="print-scene"
+        aria-label={`Enlarge the front and back of ${card.name}`}
+        aria-haspopup="dialog"
+        onClick={() => {
+          setExpanded(true);
+          dialog.current?.showModal();
+        }}
+        style={{ ...themeVars(data.theme), "--sample-ratio": 100 / height } as CSSProperties}
+      >
+        <span className="print-pair" data-shape={card.shape} aria-hidden="true">
+          <span className="sample-side">
+            {paper}
+            <span className="sample-kicker">{data.kicker}</span>
+            <span className="sample-names">{data.name1}<i>&amp;</i>{data.name2}</span>
+            <Divider kind={data.theme.ornament} className="sample-flourish" />
+            <span className="sample-date">{date.day} {date.month} {date.year}</span>
+            <span className="sample-venue">{data.venueName}</span>
+          </span>
+          <span className="sample-side">
+            {paper}
+            <span className="sample-rsvp">RSVP</span>
+            <QrCode value={`${origin}/demo/${data.templateId}`} color="#141414" className="sample-qr" />
+            <span className="sample-scan">Scan to reply</span>
+          </span>
+        </span>
+        <span className="sample-zoom"><ZoomIn size={20} aria-hidden="true" /></span>
+      </button>
+      <dialog
+        ref={dialog}
+        className="print-detail"
+        aria-label={`${card.name} print preview`}
+        onClose={() => setExpanded(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) dialog.current?.close();
+        }}
+      >
+        <div>
+          <div className="sticky top-0 z-10 flex items-center justify-between bg-page py-2 pl-5 pr-2">
+            <h3 className="font-serif text-xl">{card.name}</h3>
+            <button type="button" className="grid size-11 place-items-center rounded-full hover:bg-brand/10" aria-label="Close preview" onClick={() => dialog.current?.close()}>
+              <X size={22} />
+            </button>
+          </div>
+          <div className="print-faces" style={{ "--face-width": `${format.width}px` } as CSSProperties}>
+            {expanded && (["front", "back"] as const).map((side) => (
+              <div key={side}>
+                <PrintPreview design={card} data={data} width={format.width} side={side} />
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      </dialog>
       <div className="print-picker">
         <span aria-live="polite">
           <Link className="inline-flex items-center gap-2 hover:underline" href={`/studio/new?template=${template.id}&print=${card.id}`} aria-label={`Start with the ${card.name} printed card`}>

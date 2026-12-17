@@ -22,9 +22,9 @@
   position: absolute;
   top: 50%;
   left: 48%;
-  height: min(82%, 41vw);
+  height: min(85%, 43vw);
   aspect-ratio: 410 / 864;
-  transform: translate(-50%, -50%) rotate(9deg);
+  transform: translate(-50%, -50%) rotate(6deg);
   border-radius: 15% / 7.2%;
   padding: 0.84%;
   background: #10100f;
@@ -33,7 +33,7 @@
   cursor: pointer;
   transition: transform 500ms var(--ease-arrive);
 }
-.showcase-phone > div { border-radius: 13% / 6%; background: ivory; }
+.showcase-phone > div { border-radius: 13% / 6%; height: 100%; }
 .showcase-phone::after {
   content: "";
   position: absolute;
@@ -45,7 +45,7 @@
   background: radial-gradient(circle at 87% 50%, #324152 1%, #11141b 6%, transparent 8%), #111;
 }
 @media (hover: hover) {
-  .showcase-phone:hover { transform: translate(-50%, -51%) rotate(6deg); }
+  .showcase-phone:hover { transform: translate(-50%, -51%) rotate(3deg); }
 }
 .showcase-hero > .frost-in { pointer-events: none; }
 .showcase-copy { width: 49%; padding-block: 3.5rem 3rem; pointer-events: auto; }
@@ -125,7 +125,7 @@
 @media (max-width: 64rem) {
   .showcase-hero { min-height: 31rem; }
   .showcase-scene { width: 61%; }
-  .showcase-phone { padding: 6px; height: 42vw; }
+  .showcase-phone { padding: 6px; height: max(22rem, 43vw); }
   .showcase-actions a { padding-inline: 1.1rem; }
   .showcase-actions { gap: 1.25rem; }
   .showcase-seasons { gap: 1rem; }
@@ -145,9 +145,9 @@
   .showcase-demo span { width: 2rem; }
   .showcase-seasons { margin: 1rem auto 0; width: min(100%, 25rem); justify-content: space-between; gap: 0; }
   .showcase-seasons button { gap: .28rem; }
-  .showcase-scene { position: relative; height: clamp(21rem, 101vw, 30rem); width: 100%; }
+  .showcase-scene { position: relative; height: clamp(24rem, 106vw, 30rem); width: 100%; }
   .showcase-photo { mask-image: linear-gradient(transparent, #000 24%); object-position: 48% center; }
-  .showcase-phone { height: 79%; top: 51%; left: 47%; }
+  .showcase-phone { height: 86%; top: 51%; left: 47%; transform: translate(-50%, -50%); }
 }
 @media (max-width: 360px) {
   .showcase-actions { gap: .8rem; }

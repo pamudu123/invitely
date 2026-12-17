@@ -2,17 +2,17 @@
 
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { ButtonLink, Logo } from "@/components/ui/kit";
 
 const links = [
   { href: "/templates", label: "Designs" },
-  { href: "/#how-it-works", label: "How it works" },
   { href: "/print-cards", label: "Printed cards" },
-  { href: "/pricing", label: "Pricing" },
 ];
 
 export function SiteNav({ account }: { account: ReactNode }) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -29,11 +29,24 @@ export function SiteNav({ account }: { account: ReactNode }) {
           <Link href="/" aria-label="Invitely home" className="text-fg" onClick={() => setOpen(false)}>
             <Logo size={36} />
           </Link>
-          <nav className="hidden items-center gap-6 whitespace-nowrap lg:flex xl:gap-10" aria-label="Main">
-            {links.map((l) => (
-              <Link key={l.href} href={l.href} className="text-[0.95rem] font-medium text-fg transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
-                {l.label}
-              </Link>
+          <nav className="hidden items-center gap-1 whitespace-nowrap lg:flex xl:absolute xl:left-1/2 xl:-translate-x-1/2" aria-label="Main">
+            {links.map(({ href, label }, i) => (
+              <Fragment key={href}>
+                {i > 0 && (
+                  <span aria-hidden="true" className="flex items-center gap-2 text-[#a4834b]">
+                    <span className="h-px w-4 bg-linear-to-r from-transparent to-current xl:w-6" />
+                    <span className="season-mark size-4" />
+                    <span className="h-px w-4 bg-linear-to-l from-transparent to-current xl:w-6" />
+                  </span>
+                )}
+                <Link
+                  href={href}
+                  aria-current={pathname === href ? "page" : undefined}
+                  className="flex h-11 items-center rounded-full px-4 font-semibold text-fg transition-colors hover:bg-brand/7 hover:text-brand focus-visible:outline-2 focus-visible:outline-brand aria-[current=page]:bg-brand/10 aria-[current=page]:text-brand"
+                >
+                  {label}
+                </Link>
+              </Fragment>
             ))}
           </nav>
           <div className="flex items-center gap-1 sm:gap-2">
@@ -58,15 +71,16 @@ export function SiteNav({ account }: { account: ReactNode }) {
       {open ? (
         <div className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-page px-6 pb-8 pt-24 lg:hidden">
           <nav className="flex flex-col" aria-label="Mobile">
-            {links.map((l, i) => (
+            {links.map(({ href, label }, i) => (
               <Link
-                key={l.href}
-                href={l.href}
+                key={href}
+                href={href}
+                aria-current={pathname === href ? "page" : undefined}
                 onClick={() => setOpen(false)}
-                className="display animate-fade-up border-b border-fg/10 py-5 text-4xl"
+                className="display border-b border-fg/10 py-5 text-3xl motion-safe:animate-fade-up aria-[current=page]:text-brand"
                 style={{ animationDelay: `${i * 60}ms` }}
               >
-                {l.label}
+                {label}
               </Link>
             ))}
           </nav>

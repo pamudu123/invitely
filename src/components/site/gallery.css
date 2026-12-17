@@ -59,7 +59,7 @@
   transition: transform .45s var(--ease-arrive);
 }
 .gallery-mount:hover > div { transform: translateY(-4px) scale(1.02); }
-.gallery-grid h2, .gallery-empty h2 { font: 600 clamp(1.55rem, 2.15vw, 2rem)/1.1 var(--font-display); letter-spacing: -.028em; margin-top: 16px; }
+.gallery-grid h2, .gallery-empty h2 { font: 470 clamp(1.35rem, 1.8vw, 1.65rem)/1.25 var(--font-title); letter-spacing: -.015em; margin-top: 16px; }
 .gallery-grid li > p, .gallery-more p, .gallery-empty p { font-size: .96rem; color: var(--color-fg-2); margin: 4px 0 14px; }
 .gallery-grid li > p span { display: block; font-size: .86rem; margin-top: 4px; }
 .gallery-actions { justify-content: space-between; margin-top: auto; border-top: 1px solid var(--color-rule); }
@@ -92,7 +92,7 @@
   .gallery-mount + span { top: 6px; right: 6px; }
   .gallery-mount + span button { min-width: 36px; height: 36px; padding-inline: 8px; }
   .gallery-mount + span svg { width: 17px; }
-  .gallery-grid h2 { margin-top: 12px; font-size: 1.37rem; }
+  .gallery-grid h2 { margin-top: 12px; font-size: 1.22rem; }
   .gallery-grid li > p { font-size: .86rem; margin-bottom: 10px; }
   .gallery-actions a { font-size: .85rem; gap: 3px; }
   .gallery-grid li > p span, .gallery-actions svg { display: none; }

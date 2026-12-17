@@ -1,10 +1,45 @@
 import type { CSSProperties } from "react";
+import { Names, PhotoOrPlaceholder } from "@/components/invitation/hero-parts";
+import { CornerFrame, Crest, Divider } from "@/components/invitation/ornaments";
 import { Hero } from "@/components/invitation/sections";
 import { PhoneFrame } from "@/components/ui/kit";
 import { getLabels } from "@/lib/invitation/labels";
-import { createFromTemplate } from "@/lib/invitation/templates";
+import { createFromTemplate, initials } from "@/lib/invitation/templates";
 import { themeVars } from "@/lib/invitation/theme";
+import { dateParts, formatLongDate } from "@/lib/invitation/time";
 import type { InvitationData } from "@/lib/invitation/types";
+
+/** The homepage samples typeset their details at the displayed width. */
+export function ShowcaseCover({ data }: { data: InvitationData }) {
+  const { hero, ornament } = data.theme;
+  const painted = hero === "watercolour";
+  const date = dateParts(data.date);
+  return (
+    <div className="showcase-cover inv-shell inv-paper" data-layout={hero} style={themeVars(data.theme)} aria-hidden="true">
+      {painted && <div className="inv-landscape" style={{ backgroundImage: `url(/collection/${data.templateId}.webp)` }} />}
+      {hero === "photo" && <div className="cover-sunset"><PhotoOrPlaceholder data={data} scene /></div>}
+      {(hero === "classic" || hero === "monogram") && (
+        <CornerFrame kind={ornament} size={32} inset={6} color="var(--inv-accent)" />
+      )}
+      <div className="cover-copy">
+        {hero === "classic" && <Crest kind={ornament} className="cover-crest" />}
+        {hero === "monogram" && <span className="cover-monogram">{initials(data)}</span>}
+        <p className="cover-kicker">{data.kicker}</p>
+        {hero === "arch" && (
+          <div className="cover-arch inv-arch">
+            <Crest kind={ornament} />
+            <span>{initials(data)}</span>
+          </div>
+        )}
+        <Names data={data} />
+        {data.subline && <p>{data.subline}</p>}
+        {!painted && <Divider kind={ornament} className="cover-divider" />}
+        <p className="cover-date">{painted ? `${date.day} ${date.month} ${date.year}` : formatLongDate(data.date)}</p>
+        <p>{data.venueName}</p>
+      </div>
+    </div>
+  );
+}
 
 /** Static cover of a template, drawn at true phone size and scaled down. */
 export function TemplateCover({

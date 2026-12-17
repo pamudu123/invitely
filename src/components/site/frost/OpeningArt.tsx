@@ -20,16 +20,13 @@ function Both({ children }: { children: ReactNode }) {
 const art: Record<OpeningArtId, ReactNode> = {
   seal: (
     <>
-      <path d="M18 62h204v140H18z" fill={l} />
-      <path d="M18 202l82-76h40l82 76z" fill={g1} opacity="0.55" />
-      <path d="M18 62l102 92 102-92z" fill={g1} />
-      <path d="M18 62l102 92 102-92" fill="none" stroke={g2} strokeWidth="3" strokeLinejoin="round" />
-      <path d="M18 62h204v140H18z" fill="none" stroke={g2} strokeWidth="3" />
-      <g transform="translate(120 138)">
-        <path d="M0 -40C12 -44 20 -32 30 -28C42 -22 42 -10 40 2C40 14 42 24 30 32C20 38 12 42 0 40C-12 44 -22 38 -30 30C-42 24 -40 12 -41 0C-42 -12 -40 -24 -28 -30C-20 -38 -10 -42 0 -40Z" fill={e1} />
-        <circle r="28" fill="none" stroke={e2} strokeWidth="4" />
-        <path d="M0 17C-20 3 -18 -14 -7 -14C-2 -14 0 -10 0 -8C0 -10 2 -14 7 -14C18 -14 20 3 0 17Z" fill={l} />
+      <g stroke={g2} strokeWidth="1.25" strokeLinejoin="round">
+        <rect x="20" y="50" width="200" height="140" rx="8" fill={l} vectorEffect="non-scaling-stroke" />
+        <path d="M24 186l96-80 96 80" fill={g1} fillOpacity=".55" vectorEffect="non-scaling-stroke" />
+        <path d="M24 54l96 82 96-82" fill={g1} vectorEffect="non-scaling-stroke" />
       </g>
+      <circle cx="120" cy="128" r="43" fill={e2} />
+      <path d="M120 151l-20-20a13 13 0 0 1 20-17 13 13 0 0 1 20 17Z" fill={l} />
     </>
   ),
   doors: (
