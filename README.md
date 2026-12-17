@@ -24,12 +24,13 @@ Open http://localhost:3000. No configuration is needed for development. Data is 
 | --- | --- |
 | Landing page with a live demo | `/` |
 | Designs gallery. Anyone can like a design, a cookie remembers which | `/templates` |
+| Seasonal watercolours | `/templates/como`, `/templates/amalfi`, `/templates/ambleside`, `/templates/alpine` |
 | One design, live | `/templates/pahana` |
 | Full screen demo invitation | `/demo/pahana` |
 | Design studio, no account needed | `/studio/new?template=pahana` |
 | Printed card designs | `/print-cards` |
 | Pricing | `/pricing` |
-| Theme: a winter, spring, summer or autumn look for the site | Theme button in the header, or `/my#preferences` |
+| Theme: a winter, spring, summer or autumn look for the site | Season buttons on the homepage |
 | Cards remembered on this device, and find a card by PIN | `/my` |
 | Manage one card (private link) | `/m/manage-token` |
 | Image card for a web card | `/m/manage-token/image` |
@@ -90,7 +91,7 @@ Or type `/revise-card your-card-link` in Claude Code. It pulls the card and the 
 
 ## Stack
 
-Next.js 16 (App Router with Cache Components), React 19, TypeScript, Tailwind CSS 4, Postgres (Supabase). Ornaments are SVG drawn in code, 3D scenes are modelled in code with three.js and the soundscapes are synthesised in the browser, so the project ships no licensed media.
+Next.js 16 (App Router with Cache Components), React 19, TypeScript, Tailwind CSS 4, Postgres (Supabase). Ornaments are SVG drawn in code, 3D scenes are modelled in code with three.js and the soundscapes are synthesised in the browser. The seasonal stationery, occasion photography and watercolour art in `public/collection` were generated with OpenAI image generation and packaged as WebP.
 
 ## Changing things
 

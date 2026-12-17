@@ -18,13 +18,14 @@ export function SealRitual({ data, guestName, onOpen, onDone }: RitualProps) {
 
   const paper = "color-mix(in srgb, var(--inv-bg) 90%, var(--inv-ink))";
   const paperDark = "color-mix(in srgb, var(--inv-bg) 82%, var(--inv-ink))";
-  const wax = "color-mix(in srgb, var(--inv-accent) 82%, #3a0d0d)";
+  const gilded = data.theme.hero === "watercolour";
+  const wax = gilded ? "#a67e39" : "color-mix(in srgb, var(--inv-accent) 82%, #3a0d0d)";
 
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ perspective: "1400px", color: "var(--inv-ink)" }}>
+    <div className={gilded ? "inv-gilded absolute inset-0 overflow-hidden" : "absolute inset-0 overflow-hidden"} style={{ perspective: "1400px", color: "var(--inv-ink)" }}>
       {/* Envelope body */}
       <div
-        className="absolute inset-0"
+        className="inv-envelope absolute inset-0"
         style={{
           background: paper,
           transform: open ? "translateY(110%)" : "none",
@@ -67,7 +68,7 @@ export function SealRitual({ data, guestName, onOpen, onDone }: RitualProps) {
         type="button"
         onClick={breakSeal}
         aria-label={data.ritualHint || "Break the seal"}
-        className="absolute left-1/2 top-[45%] z-10 h-28 w-28 -translate-x-1/2 -translate-y-1/2 outline-none"
+        className="absolute left-1/2 top-[45%] z-10 h-28 w-28 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4"
       >
         {!open ? <span className="absolute inset-2 rounded-full border animate-pulse-ring" style={{ borderColor: wax }} /> : null}
         <span
@@ -91,19 +92,20 @@ export function SealRitual({ data, guestName, onOpen, onDone }: RitualProps) {
               className="absolute inset-0 flex items-center justify-center"
               style={{
                 borderRadius: "47% 53% 50% 50% / 52% 47% 53% 48%",
-                background: `radial-gradient(circle at 35% 30%, color-mix(in srgb, ${wax} 70%, #fff) 0%, ${wax} 45%, color-mix(in srgb, ${wax} 70%, #000) 100%)`,
+                background: gilded ? "conic-gradient(from 30deg, #f3d694, #ad752c, #f8dda1, #956120, #e6b85f, #94612c, #f3d694)" : `radial-gradient(circle at 35% 30%, color-mix(in srgb, ${wax} 70%, #fff) 0%, ${wax} 45%, color-mix(in srgb, ${wax} 70%, #000) 100%)`,
                 boxShadow: "inset 0 -3px 6px rgba(0,0,0,0.25), inset 0 2px 3px rgba(255,255,255,0.2)",
               }}
             >
               <span
                 className="flex h-[70%] w-[70%] items-center justify-center rounded-full"
                 style={{
+                  background: gilded ? "linear-gradient(145deg, #b98a3b, #efd79a 56%, #b98539)" : undefined,
                   boxShadow: "inset 0 2px 5px rgba(0,0,0,0.35), 0 1px 0 rgba(255,255,255,0.18)",
                   fontFamily: "var(--inv-font-heading)",
                   fontSize: mono.length > 1 ? "1.55rem" : "2rem",
                   letterSpacing: "0.04em",
-                  color: "rgba(255,255,255,0.86)",
-                  textShadow: "0 1px 1px rgba(0,0,0,0.4)",
+                  color: gilded ? "#5e3915" : "rgba(255,255,255,0.86)",
+                  textShadow: gilded ? "0 1px 1px #fff3be" : "0 1px 1px rgba(0,0,0,0.4)",
                 }}
               >
                 {mono}
@@ -113,7 +115,7 @@ export function SealRitual({ data, guestName, onOpen, onDone }: RitualProps) {
         ))}
       </button>
 
-      {!open ? <SkipButton onSkip={breakSeal} /> : null}
+      {!open ? <SkipButton onSkip={breakSeal} className={gilded ? "bottom-5! right-5! opacity-85!" : ""} /> : null}
     </div>
   );
 }

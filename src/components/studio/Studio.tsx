@@ -21,13 +21,14 @@ import { InvitationView } from "@/components/invitation/InvitationView";
 import type { Phase } from "@/components/invitation/sections";
 import { Button, Field, Input, PhoneFrame } from "@/components/ui/kit";
 import { rememberCard } from "@/lib/client/cards";
-import { demoWishes } from "@/lib/invitation/demo";
+import { clearDraft, localDraft, storeDraft } from "@/lib/client/drafts";
+import { emptyCardDesign } from "@/lib/invitation/cardDesign";
+import { demoWishesFor } from "@/lib/invitation/demo";
 import {
   applyTemplateDesign,
   createFromTemplate,
   displayNames,
   getTemplate,
-  normalizeInvitation,
 } from "@/lib/invitation/templates";
 import { todayPlus } from "@/lib/invitation/time";
 import type { InvitationData, OccasionId, ThemeConfig } from "@/lib/invitation/types";
@@ -40,13 +41,11 @@ import {
   type PanelProps,
 } from "./panels";
 
-const DRAFT_KEY = "invitely:draft:v1";
-
 type TabId = "design" | "details" | "schedule" | "sections" | "rsvp";
 
 const tabs: { id: TabId; label: string; icon: typeof Palette; Panel: (p: PanelProps) => React.ReactElement }[] = [
-  { id: "design", label: "Design", icon: Palette, Panel: DesignPanel },
   { id: "details", label: "Details", icon: PenLine, Panel: DetailsPanel },
+  { id: "design", label: "Design", icon: Palette, Panel: DesignPanel },
   { id: "schedule", label: "Schedule", icon: Clock, Panel: SchedulePanel },
   { id: "sections", label: "Sections", icon: LayoutList, Panel: SectionsPanel },
   { id: "rsvp", label: "RSVP", icon: MailCheck, Panel: RsvpPanel },
@@ -61,24 +60,27 @@ export interface StudioProps {
   occasion?: OccasionId;
   /** Start in this colour, for example from a design card on the home page */
   paletteId?: string;
+  print?: { id: string; name: string };
+  backTo?: string;
   /** Whether the card is on a plan with the Signature features. New drafts are not. */
   signature?: boolean;
 }
 
-export function Studio({ saved, templateId, occasion, paletteId, signature = false }: StudioProps) {
+export function Studio({ saved, templateId, occasion, paletteId, print, backTo, signature = false }: StudioProps) {
   const router = useRouter();
   const [id, setId] = useState<string | null>(saved?.id ?? null);
   const [data, setData] = useState<InvitationData>(() => saved?.data ?? createFromTemplate(templateId ?? "pahana", occasion));
   const [ready, setReady] = useState(Boolean(saved));
   const [tab, setTab] = useState<TabId | null>(null);
-  const [desktopTab, setDesktopTab] = useState<TabId>("design");
+  const [desktopTab, setDesktopTab] = useState<TabId>("details");
   const [saveState, setSaveState] = useState<SaveState>(saved ? "saved" : "idle");
   const [previewKey, setPreviewKey] = useState(0);
-  const [skipRitual, setSkipRitual] = useState(false);
+  const [skipRitual, setSkipRitual] = useState(true);
   const [phase, setPhase] = useState<Phase>("before");
   const [device, setDevice] = useState<"phone" | "wide">("phone");
   const [stage, setStage] = useState<{ w: number; h: number } | null>(null);
   const [asking, setAsking] = useState(false);
+  const saveDialog = useRef<HTMLDialogElement>(null);
   const [owner, setOwner] = useState<OwnerInput>({ name: "", contact: "", pin: "" });
   const [ownerError, setOwnerError] = useState("");
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -97,30 +99,27 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
   // New drafts: pick up where the visitor left off, or start fresh from the chosen template.
   useEffect(() => {
     if (saved) return;
-    let draft: InvitationData | null = null;
-    try {
-      const raw = window.localStorage.getItem(DRAFT_KEY);
-      if (raw) draft = normalizeInvitation(JSON.parse(raw));
-    } catch {
-      draft = null;
-    }
     const tpl = templateId ? getTemplate(templateId) : undefined;
-    const wanted = occasion ?? tpl?.occasion;
+    const draft = localDraft(occasion ?? tpl?.occasion ?? "wedding");
     let next: InvitationData;
-    if (draft && (!tpl || draft.occasion === wanted)) {
+    if (draft) {
       next = tpl && draft.templateId !== tpl.id ? applyTemplateDesign(draft, tpl.id) : draft;
     } else {
-      // Sample hashtags belong to the sample names, so a fresh draft starts without one.
-      next = { ...createFromTemplate(tpl?.id ?? "pahana", occasion, todayPlus(0)), hashtag: "" };
+      // Never carry sample contact numbers or hashtags into a new invitation.
+      next = { ...createFromTemplate(tpl?.id ?? "pahana", occasion, todayPlus(0)), hashtag: "", contacts: [] };
     }
     if (paletteId) next = { ...next, theme: { ...next.theme, paletteId, custom: undefined } };
+    if (print) {
+      next = { ...next, cards: { ...next.cards, print: { ...emptyCardDesign(), ...next.cards?.print, base: print.id } } };
+    }
     // The site is English only, so an older draft drops its other languages.
     next = { ...next, language: "en", languages: ["en"], translations: {} };
     // The draft lives in localStorage, so it can only be read after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setData(next);
+    setSaveState(draft ? "local" : "idle");
     setReady(true);
-  }, [saved, templateId, occasion, paletteId]);
+  }, [saved, templateId, occasion, paletteId, print]);
 
   // Measure the preview stage so the phone always fits.
   useEffect(() => {
@@ -135,7 +134,7 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
   }, []);
 
   const persist = useCallback(async (newOwner?: OwnerInput): Promise<"ok" | "busy" | "error"> => {
-    if (saving.current) return "ok";
+    if (saving.current) return "busy";
     saving.current = true;
     setSaveState("saving");
     const snapshot = dataRef.current;
@@ -144,10 +143,10 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
       stored = await uploadPhotos(snapshot);
       const res = await saveInvitationAction(idRef.current, replacePhotos(snapshot, stored), newOwner);
       if (res.ok) {
-        if (dataRef.current === snapshot) dirty.current = false;
+        dirty.current = dataRef.current !== snapshot;
         setId(res.id);
         idRef.current = res.id;
-        setSaveState("saved");
+        setSaveState(dirty.current ? "dirty" : "saved");
         return "ok";
       }
       setSaveState("error");
@@ -163,34 +162,50 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
   }, []);
 
   const saveLocal = useCallback(() => {
-    try {
-      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(dataRef.current));
-      setSaveState("local");
-    } catch {
-      // Storage full, usually from many photos. The draft stays in memory.
-      setSaveState("error");
-    }
+    const saved = storeDraft(dataRef.current);
+    dirty.current = !saved;
+    setSaveState(saved ? "local" : "error");
   }, []);
 
-  // Autosave: to the account when one exists, otherwise to this device.
+  // The debounce may not finish if the visitor immediately taps Back.
   useEffect(() => {
-    if (!ready || !dirty.current) return;
+    const flush = () => {
+      if (!idRef.current && dirty.current) storeDraft(dataRef.current);
+    };
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []);
+
+  useEffect(() => {
+    const dialog = saveDialog.current;
+    if (asking) dialog?.showModal();
+    return () => dialog?.close();
+  }, [asking]);
+
+  // A saved invitation uses its private link. New drafts stay on this device.
+  useEffect(() => {
+    if (!ready || !dirty.current || saveState !== "dirty" || saving.current) return;
     const t = window.setTimeout(() => {
       if (idRef.current) void persist();
       else saveLocal();
     }, 1400);
     return () => window.clearTimeout(t);
-  }, [data, ready, persist, saveLocal]);
+  }, [data, ready, saveState, persist, saveLocal]);
 
   const change = useCallback((updater: (d: InvitationData) => InvitationData) => {
     dirty.current = true;
-    setSaveState("dirty");
+    // The outstanding save will requeue any changes made while it was running.
+    if (!saving.current) setSaveState("dirty");
     setData(updater);
   }, []);
 
   const panelProps: PanelProps = {
     data,
     signature,
+    saved: Boolean(id),
     set: (patch) => change((d) => ({ ...d, ...patch })),
     setTheme: (patch: Partial<ThemeConfig>) => change((d) => ({ ...d, theme: { ...d.theme, ...patch } })),
     replay: () => {
@@ -201,7 +216,7 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
 
   const finish = async () => {
     if (idRef.current) {
-      if (dirty.current) await persist();
+      if (dirty.current && (await persist() !== "ok" || dirty.current)) return;
       router.push(`/m/${idRef.current}`);
       return;
     }
@@ -222,8 +237,8 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
     const res = await persist({ ...owner, pin });
     if (res === "ok" && idRef.current) {
       rememberCard(idRef.current);
-      window.localStorage.removeItem(DRAFT_KEY);
-      router.push(`/m/${idRef.current}?new=1`);
+      clearDraft(dataRef.current.occasion);
+      router.replace(`/m/${idRef.current}?new=1`);
     } else {
       setOwnerError(res === "busy" ? "Too many cards were created from this network. Please try again in an hour." : "Could not save. Please check your connection and try again.");
     }
@@ -232,8 +247,8 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
   const status =
     saveState === "saving" ? "Saving…"
     : saveState === "saved" ? "Saved"
-    : saveState === "local" ? "Saved on this device"
-    : saveState === "error" ? "Could not save"
+    : saveState === "local" ? "Draft on this device"
+    : saveState === "error" ? "Could not save. Try again."
     : saveState === "dirty" ? "Unsaved changes" : "";
 
   const isWideStage = stage ? stage.w >= 640 : false;
@@ -246,7 +261,7 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
       embedded
       skipRitual={skipRitual}
       phaseOverride={phase}
-      wishes={demoWishes}
+      wishes={demoWishesFor(data.occasion)}
       guest={undefined}
     />
   );
@@ -291,11 +306,22 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
   );
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-page text-fg">
+    <div className="fixed inset-0 flex flex-col bg-page text-fg max-lg:[&_input]:text-base max-lg:[&_select]:text-base max-lg:[&_textarea]:text-base">
       {/* Top bar */}
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-fg/10 px-3 sm:px-4">
+      <header className="flex h-16 shrink-0 items-center gap-3 border-b border-fg/10 bg-page-2 px-3 sm:px-5">
         <Link
-          href={id ? `/m/${id}` : "/templates"}
+          href={id ? `/m/${id}` : backTo ?? (print ? "/print-cards" : `/templates?occasion=${data.occasion}`)}
+          onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if (id && dirty.current) {
+              event.preventDefault();
+              void finish();
+            } else if (!id && dirty.current && !storeDraft(dataRef.current)) {
+              event.preventDefault();
+              setSaveState("error");
+              setAsking(true);
+            }
+          }}
           aria-label="Back"
           className="flex h-10 w-10 items-center justify-center rounded-full text-fg/90 hover:bg-fg/8 hover:text-fg"
         >
@@ -303,7 +329,9 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
         </Link>
         <div className="min-w-0 flex-1">
           <p className="truncate font-serif text-[1.15rem] leading-tight">{displayNames(data)}</p>
-          <p className="truncate text-[0.75rem] text-fg/85" aria-live="polite">{status || "Design studio"}</p>
+          <p className="truncate text-[0.75rem] text-fg/85" aria-live="polite">
+            {status || <><span className="lg:hidden">{tab ? "Design studio" : "Tap Details to start"}</span><span className="hidden lg:inline">Design studio</span></>}
+          </p>
         </div>
         <Button size="sm" onClick={() => void finish()} disabled={saveState === "saving"}>
           {id ? "Done" : "Save & continue"}
@@ -312,8 +340,8 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
 
       <div className="flex min-h-0 flex-1">
         {/* Desktop editor */}
-        <aside className="hidden w-[27rem] shrink-0 border-r border-fg/10 lg:flex">
-          <nav className="flex w-[4.6rem] shrink-0 flex-col gap-1 border-r border-fg/10 p-2" aria-label="Editor sections">
+        <aside className="hidden w-[28rem] shrink-0 border-r border-fg/10 bg-page-2 lg:flex">
+          <nav className="flex w-[5.25rem] shrink-0 flex-col gap-2 border-r border-fg/10 bg-page px-2 py-4" aria-label="Editor sections">
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -321,7 +349,7 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
                 onClick={() => setDesktopTab(t.id)}
                 aria-pressed={desktopTab === t.id}
                 className={`flex flex-col items-center gap-1 rounded-xl py-2.5 text-[0.75rem] transition-colors ${
-                  desktopTab === t.id ? "bg-brand/12 text-brand" : "text-fg/85 hover:bg-fg/5 hover:text-fg"
+                  desktopTab === t.id ? "bg-brand text-on-brand" : "text-fg/85 hover:bg-fg/5 hover:text-fg"
                 }`}
               >
                 <t.icon size={19} strokeWidth={1.5} />
@@ -329,7 +357,7 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
               </button>
             ))}
           </nav>
-          <div className="thin-scrollbar min-w-0 flex-1 overflow-y-auto">
+          <div key={desktopTab} className="thin-scrollbar min-w-0 flex-1 overflow-y-auto">
             <ActivePanel {...panelProps} />
           </div>
         </aside>
@@ -338,7 +366,7 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
         <main className="relative flex min-w-0 flex-1 flex-col">
           <div
             className="pointer-events-none absolute inset-0 hidden lg:block"
-            style={{ background: "radial-gradient(60% 50% at 50% 40%, color-mix(in srgb, var(--color-brand) 10%, transparent), transparent 70%)" }}
+            style={{ background: "radial-gradient(ellipse at center, var(--color-page-4), var(--color-page-3))" }}
           />
           <div ref={stageRef} className="relative min-h-0 flex-1">
             {stage && ready ? (
@@ -361,6 +389,7 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
           </div>
           {/* Preview tools */}
           <div className={`relative z-10 shrink-0 px-3 py-2.5 ${tab ? "hidden lg:block" : ""}`}>
+            {print && <p className="mb-2 text-center text-sm text-fg-2">Edit your digital invitation first. Customise the <strong>{print.name}</strong> print card after saving.</p>}
             {previewTools}
             {phase !== "before" && !signature ? (
               <p className="mt-2 text-center text-[0.75rem] text-fg/85">
@@ -373,14 +402,17 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
 
       {/* First save: no account, just a way back in */}
       {asking ? (
-        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-fg/60 p-0 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="owner-title">
-          <form onSubmit={createCard} className="w-full max-w-md rounded-t-3xl border border-fg/15 bg-page-2 p-6 sm:rounded-3xl sm:p-8">
-            <p className="label text-brand">Save your card</p>
-            <h2 id="owner-title" className="display mt-3 text-4xl">No account needed.</h2>
+        <dialog ref={saveDialog} aria-labelledby="owner-title" onCancel={(event) => {
+          if (saving.current) event.preventDefault();
+          else setAsking(false);
+        }} className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-fg backdrop:bg-fg/60 backdrop:backdrop-blur-sm open:flex open:items-end open:justify-center sm:p-6 sm:open:items-center">
+          <form onSubmit={createCard} className="max-h-[95dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-fg/15 bg-page-2 p-6 sm:rounded-3xl sm:p-8">
+            <p className="label text-brand">No account needed</p>
+            <h2 id="owner-title" className="display mt-3 text-4xl">Save your invitation</h2>
             <p className="mt-3 text-sm leading-relaxed text-fg/85">
-              Your card gets a private manage link. Keep it safe, because anyone with it can edit the card. Add a PIN so you
-              can get back in from any phone.
+              Your invitation stays private until you publish it. Keep your edit link safe. Anyone with it can make changes.
             </p>
+            {saveState === "error" && !ownerError && <p role="alert" className="mt-3 text-sm text-red-700">This device couldn’t store your draft. Save your invitation before leaving.</p>}
             <div className="mt-6 grid gap-4">
               <Field label="Your name (optional)">
                 <Input value={owner.name} maxLength={80} autoComplete="name" onChange={(e) => setOwner({ ...owner, name: e.target.value })} />
@@ -388,17 +420,17 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
               <Field label="WhatsApp number or email (optional)" hint="Only used to help you if you lose your link.">
                 <Input value={owner.contact} maxLength={120} onChange={(e) => setOwner({ ...owner, contact: e.target.value })} />
               </Field>
-              <Field label="Edit PIN (recommended)" hint="4 to 8 digits. With your invitation link, this opens the card on any device.">
-                <Input value={owner.pin} inputMode="numeric" maxLength={8} autoComplete="off" placeholder="For example 4827" onChange={(e) => setOwner({ ...owner, pin: e.target.value })} />
+              <Field label="Edit PIN (optional)" hint="Use 4 to 8 digits to access your invitation on another device.">
+                <Input type="password" value={owner.pin} inputMode="numeric" maxLength={8} autoComplete="new-password" onChange={(e) => setOwner({ ...owner, pin: e.target.value.replace(/\D/g, "") })} />
               </Field>
             </div>
             {ownerError ? <p role="alert" className="mt-4 text-sm text-red-700">{ownerError}</p> : null}
-            <div className="mt-6 flex gap-2">
-              <Button type="button" variant="secondary" onClick={() => setAsking(false)} className="flex-1">Keep editing</Button>
-              <Button type="submit" disabled={saveState === "saving"} className="flex-1">{saveState === "saving" ? "Saving…" : "Create my card"}</Button>
+            <div className="mt-6 flex gap-2 max-[370px]:flex-col-reverse max-[370px]:[&>button]:flex-none">
+              <Button type="button" variant="secondary" disabled={saveState === "saving"} onClick={() => setAsking(false)} className="flex-1">Keep editing</Button>
+              <Button type="submit" disabled={saveState === "saving"} className="flex-1">{saveState === "saving" ? "Saving…" : "Save draft"}</Button>
             </div>
           </form>
-        </div>
+        </dialog>
       ) : null}
 
       {/* Mobile editor: bottom tabs with a sheet */}
@@ -411,7 +443,7 @@ export function Studio({ saved, templateId, occasion, paletteId, signature = fal
                 <X size={18} />
               </button>
             </div>
-            <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4">
+            <div key={tab} className="thin-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4">
               <SheetPanel {...panelProps} />
             </div>
           </div>

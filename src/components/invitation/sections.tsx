@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Labels } from "@/lib/invitation/labels";
 import { isSceneHero } from "@/lib/invitation/scenes";
-import { displayNames, initials } from "@/lib/invitation/templates";
+import { displayNames, initials, watercolours } from "@/lib/invitation/templates";
 import {
   formatLongDate,
   formatTime,
@@ -46,6 +46,23 @@ export function Hero({ data, labels, lang }: SectionProps) {
   if (isExtraHero(layout)) return <ExtraHero data={data} labels={labels} lang={lang} kicker={kicker} />;
 
   if (isSceneHero(layout)) return <SceneHeroView layout={layout} data={data} labels={labels} lang={lang} kicker={kicker} />;
+
+  if (layout === "watercolour") {
+    const painting = watercolours.find((item) => item.season === data.theme.landscape) ?? watercolours[0];
+    return (
+      <header className="inv-paper inv-watercolour">
+        <div className="inv-watercolour-copy inv-rise">
+          <p className="inv-kicker">{kicker}</p>
+          <Names data={data} />
+          {data.subline && <p className="inv-kicker mb-4">{data.subline}</p>}
+          <Divider kind={data.theme.ornament} className="mx-auto w-32" style={{ color: "var(--inv-accent)" }} />
+          <p className="inv-serif mt-4 text-xl tracking-wider">{formatLongDate(data.date, lang)}</p>
+          <p className="inv-kicker mt-2">{data.venueName}</p>
+        </div>
+        <div className="inv-landscape" style={{ backgroundImage: "url(/collection/" + painting.id + ".webp)" }} />
+      </header>
+    );
+  }
 
   if (layout === "photo") {
     return (

@@ -1,3 +1,4 @@
+import type { SeasonId } from "@/lib/season";
 import { getOccasion } from "./occasions";
 import { sceneTemplates } from "./templates-scenes";
 import type { InvitationData, OccasionId, ThemeConfig } from "./types";
@@ -25,6 +26,41 @@ const t = (
   music: ThemeConfig["music"],
   effect: ThemeConfig["effect"],
 ): ThemeConfig => ({ paletteId, fontPair, ornament, hero, ritual, music, effect });
+
+function watercolour(
+  season: SeasonId, id: string, name: string, meaning: string,
+  palette: string, venueName: string, venueAddress: string, timezone: string,
+): TemplateDef & { season: SeasonId } {
+  return {
+    season, id, name, meaning,
+    description: "Break the wax seal to reveal your names in flowing script above a watercolour landscape.",
+    occasion: "wedding",
+    alsoFor: ["engagement", "anniversary", "homecoming"],
+    tags: ["Watercolour", "Romantic"],
+    theme: { ...t(palette, "heirloom", "botanical", "watercolour", "seal", "warm", "none"), landscape: season },
+    sample: {
+      name1: "Elena", name2: "James", kicker: "The wedding of",
+      subline: "", venueName, venueAddress, timezone, mapQuery: venueName + ", " + venueAddress,
+      ritualHint: "Tap the seal to open",
+      sections: ["message", "countdown", "schedule", "venue", "gallery", "details", "rsvp", "wishes"],
+      contacts: [],
+      time: "16:00",
+      events: [
+        { id: "welcome", title: "Welcome drinks", time: "15:30" },
+        { id: "ceremony", title: "Wedding ceremony", time: "16:00" },
+        { id: "dinner", title: "Wedding dinner", time: "18:30" },
+      ],
+    },
+  };
+}
+
+// A saved invitation keeps its artwork even if the visitor changes the site season.
+export const watercolours = [
+  watercolour("spring", "como", "Como", "An Italian garden", "sage", "Villa del Balbianello", "Lake Como, Italy", "Europe/Rome"),
+  watercolour("summer", "amalfi", "Amalfi", "The sunlit coast", "coast", "Villa Cimbrone", "Ravello, Italy", "Europe/Rome"),
+  watercolour("autumn", "ambleside", "Ambleside", "The lakeside manor", "kandyan", "Storrs Hall", "Windermere, England", "Europe/London"),
+  watercolour("winter", "alpine", "Alpine", "A snowy château", "sky", "Château de Chillon", "Veytaux, Switzerland", "Europe/Zurich"),
+];
 
 export const templates: TemplateDef[] = [
   {
@@ -85,6 +121,7 @@ export const templates: TemplateDef[] = [
       hashtag: "#TharuAndRavi", ritualHint: "Touch the lotus to open",
     },
   },
+  ...watercolours,
   {
     id: "atelier",
     name: "Atelier",
@@ -664,7 +701,7 @@ export const templates: TemplateDef[] = [
 
 /** Order used in the gallery, so signature and new designs are mixed through the page. */
 const galleryOrder = [
-  "pahana", "bulath", "gambit", "mahanuwara", "dorakada", "yorker", "nelum", "gazette", "heartbeat", "atelier", "first-class", "baseline",
+  "como", "pahana", "bulath", "gambit", "mahanuwara", "amalfi", "dorakada", "yorker", "nelum", "alpine", "gazette", "heartbeat", "ambleside", "atelier", "first-class", "baseline",
   "kolam", "udarata", "noor", "cathedral", "tharu", "pihatu", "monara", "ran",
   "maruthani", "verala", "promise", "mathaka", "premiere", "pop", "golden-year", "manel",
   "little-star", "suriya", "deepam", "hilal", "nattal", "new-nest", "piyum", "pin", "laurel", "keynote",
@@ -823,14 +860,19 @@ export function createFromTemplate(
   const tpl = getTemplate(templateId) ?? templates[0];
   const occasionId = occasionOverride ?? tpl.occasion;
   const occ = getOccasion(occasionId);
-  const useSample = occasionId === tpl.occasion;
-  const sample = useSample ? tpl.sample : {
-    name1: tpl.sample.name1,
-    name2: occ.hosts === "couple" ? tpl.sample.name2 || "Partner" : "",
-    venueName: tpl.sample.venueName,
-    venueAddress: tpl.sample.venueAddress,
-    mapQuery: tpl.sample.mapQuery,
-    ritualHint: tpl.sample.ritualHint,
+  // A design adapted for a different event should show that event's sample
+  // details everywhere, from the gallery cover through to the editor.
+  const example = templates.find((item) => item.occasion === occasionId)?.sample;
+  const sample = occasionId === tpl.occasion ? tpl.sample : {
+    name1: example?.name1 ?? "Amaya",
+    name2: occ.hosts === "couple" ? example?.name2 || "Dinuka" : "",
+    venueName: example?.venueName ?? "The Garden Room",
+    venueAddress: example?.venueAddress ?? "Colombo",
+    mapQuery: example?.mapQuery ?? example?.venueName ?? "The Garden Room, Colombo",
+    timezone: example?.timezone ?? "Asia/Colombo",
+    ritualHint: tpl.sample.ritualHint ?? "Tap to open",
+    contacts: [],
+    ...(occasionId === "birthday" ? { subline: "Join us for a birthday party" } : {}),
   };
   const date = addDays(today, 96);
   const events = defaultEvents(occasionId, uid);

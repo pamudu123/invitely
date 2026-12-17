@@ -1,145 +1,177 @@
-import { CalendarHeart, Infinity as InfinityIcon, Link2, MailCheck, Music, QrCode } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BriefcaseBusiness, CalendarHeart, GraduationCap, Heart, House, MailOpen, PartyPopper, Plus, Sparkles } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { Faq } from "@/components/site/Faq";
-import { PlanCards } from "@/components/site/PlanCards";
+import { planSummary } from "@/components/site/PlanCards";
+import { MoreOccasions } from "@/components/site/MoreOccasions";
 import { SiteFooter, SiteHeader } from "@/components/site/chrome";
-import { BySeason } from "@/components/site/season/BySeason";
-import { PrintedRow, ShowcaseRail } from "@/components/site/season/Showcase";
 import { FrostHero } from "@/components/site/frost/Hero";
 import { FrostOpenings } from "@/components/site/frost/Openings";
-import { OccasionStrip, ThreeGlobes } from "@/components/site/frost/Scenery";
+import { PrintedRow, ShowcaseRail } from "@/components/site/season/Showcase";
+import { getOccasion, occasions } from "@/lib/invitation/occasions";
 import { templates } from "@/lib/invitation/templates";
+import { formatPrice, getPlan, paymentsMode } from "@/lib/plans";
 import "@/components/site/frost/frost.css";
+import "@/components/site/home.css";
 
-const features = [
-  { icon: Link2, title: "A link for every guest", text: "Each family opens an invitation that greets them by name and shows the seats you saved for them." },
-  { icon: MailCheck, title: "Replies in one place", text: "See who is coming, how many seats and which meals as replies arrive. Export to a spreadsheet." },
-  { icon: CalendarHeart, title: "A live countdown", text: "The days tick down, then the page turns into a guide for the day itself." },
-  { icon: Music, title: "Soundscapes built in", text: "Soft bells, slow strings or bright kalimba, played live in the browser. Nothing to upload." },
-  { icon: QrCode, title: "Check in at the door", text: "Hand an usher a phone. Search a name, tap once and watch the room fill." },
-  { icon: InfinityIcon, title: "A keepsake that stays", text: "Afterwards it becomes a thank you page with photos and wishes. Signature links never expire." },
-];
+const featured = [
+  { id: "wedding", position: "0% 0%" },
+  { id: "birthday", position: "100% 0%" },
+  { id: "engagement", position: "0% 100%" },
+  { id: "baby-shower", position: "100% 100%" },
+] as const;
+
+const shortcuts = [
+  { id: "anniversary", icon: Heart },
+  { id: "homecoming", icon: PartyPopper },
+  { id: "graduation", icon: GraduationCap },
+  { id: "housewarming", icon: House },
+  { id: "corporate", icon: BriefcaseBusiness },
+] as const;
+
+const remaining = occasions.filter(({ id }) =>
+  !featured.some((item) => item.id === id) &&
+  !shortcuts.some((item) => item.id === id) &&
+  templates.some((item) => item.occasion === id || item.alsoFor.includes(id))
+);
 
 const steps = [
-  { title: "Choose a design", text: "Start from a design made for your occasion. Every colour, letter and ornament can change." },
-  { title: "Make it yours", text: "Add your names, times, venue and photos. Watch it update on a phone as you type." },
-  { title: "Share and relax", text: "Publish, send personal links on WhatsApp and follow the replies as they come in." },
+  { title: "Choose a design", text: "Try a few invitations and see each one as your guests will." },
+  { title: "Make it yours", text: "Add your names, photos and plans. See every change as you make it." },
+  { title: "Send your invitation", text: "Share a link by WhatsApp, text or email and watch the replies come in." },
+];
+
+const features = [
+  { icon: MailOpen, title: "Before the day", text: "Welcome guests with music and a live countdown. Collect RSVPs and meal choices in one place, then export your guest list." },
+  { icon: CalendarHeart, title: "On the day", text: "Guests can open directions and check the schedule on their phones. Signature adds live updates on what’s next and QR check-in at the door." },
+  { icon: Sparkles, title: "After the celebration", text: "With Signature, the same link becomes a keepsake with your thank you note, photos and your guests’ wishes. It never expires." },
 ];
 
 export default function Home() {
+  const free = paymentsMode() === "off";
   return (
     <>
       <SiteHeader />
-      <main className="overflow-x-clip">
+      <main className="home overflow-x-clip">
         <FrostHero />
-        <OccasionStrip />
 
-        <section id="openings" className="frost-section-tall scroll-mt-16">
-          <div className="frost-in frost-openings">
-            <div className="frost-head">
-              <h2 className="frost-h2">Every invitation begins with a gesture</h2>
-              <p className="frost-lede">Choose an opening, then try it on the phone the way your guests will.</p>
-            </div>
-            <FrostOpenings />
+        <section className="frost-in home-occasions" aria-labelledby="occasion-heading">
+          <div className="home-row">
+            <h2 id="occasion-heading" className="home-title">Browse by <em>occasion</em></h2>
+            <Link href="/templates" className="home-link">View all designs <ArrowRight /></Link>
           </div>
-        </section>
-
-        <section className="frost-section frost-band">
-          <div className="frost-in">
-            <div className="frost-head-split">
-              <h2 className="frost-h2">One link, three lives</h2>
-              <p className="frost-lede">A printed card says one thing forever. Your link knows what day it is.</p>
-            </div>
-            <ThreeGlobes />
-          </div>
-        </section>
-
-        <section id="features" className="frost-section-tall scroll-mt-16">
-          <div className="frost-in">
-            <div className="frost-head">
-              <h2 className="frost-h2"><BySeason winter="Crisp" spring="Fresh" summer="Bright" autumn="Rich" /> in every detail</h2>
-            </div>
-            <dl className="frost-features">
-              {features.map((f) => (
-                <div key={f.title}>
-                  <dt><f.icon size={24} strokeWidth={1.8} aria-hidden="true" />{f.title}</dt>
-                  <dd>{f.text}</dd>
-                </div>
+          <ul>
+            {featured.map(({ id, position }) => (
+              <li key={id}>
+                <Link href={`/templates?occasion=${id}`}>
+                  <span className="occasion-image" style={{ backgroundPosition: position }} />
+                  <span className="occasion-label">{getOccasion(id).plural}<ArrowUpRight /></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <nav className="occasion-shortcuts" aria-label="More occasions">
+            {shortcuts.map(({ id, icon: Icon }) => (
+              <Link key={id} href={`/templates?occasion=${id}`}>
+                <Icon aria-hidden="true" />{getOccasion(id).plural}
+              </Link>
+            ))}
+            <MoreOccasions count={remaining.length}>
+              {remaining.map(({ id, plural }) => (
+                <Link key={id} href={`/templates?occasion=${id}`}>{plural}</Link>
               ))}
-            </dl>
-          </div>
+            </MoreOccasions>
+          </nav>
         </section>
 
-        <section className="frost-section frost-band">
+        <section id="how-it-works" className="home-section home-steps">
           <div className="frost-in">
-            <div className="frost-head-split">
-              <h2 className="frost-h2">One design. Web, image and paper.</h2>
-              <div>
-                <p className="frost-lede">
-                  Every web card also comes as an image to send on WhatsApp or post as a status. And for the guests who
-                  should receive something in the hand, add a printed card in a shape that is anything but a rectangle. Its
-                  back carries a QR code that opens your invitation.
-                </p>
-                <Link href="/print-cards" className="frost-link mt-4">See the printed cards</Link>
-              </div>
-            </div>
-            <div className="frost-printed">
-              <PrintedRow />
-            </div>
-          </div>
-        </section>
-
-        <section className="frost-gallery">
-          <div className="frost-in frost-gallery-head">
-            <h2 className="frost-h2">The <BySeason winter="ice" spring="blossom" summer="sunshine" autumn="amber" /> collection</h2>
-            <Link href="/templates" className="frost-link">See all {templates.length} designs</Link>
-          </div>
-          <ShowcaseRail />
-        </section>
-
-        <section className="frost-section-tall">
-          <div className="frost-in">
-            <div className="frost-head">
-              <h2 className="frost-h2">Ready before the tea goes cold</h2>
-            </div>
-            <ol className="frost-steps">
-              {steps.map((s, i) => (
-                <li key={s.title}>
-                  <b aria-hidden="true">{i + 1}</b>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
+            <p className="home-caption">How it works</p>
+            <h2 className="home-title">From first look to <em>first reply</em></h2>
+            <ol>
+              {steps.map((step, index) => (
+                <li key={step.title}>
+                  <div className="step-art" aria-hidden="true" style={{ backgroundPosition: `${index * 50}% center` }} />
+                  <h3><span aria-hidden="true">0{index + 1}</span>{step.title}</h3>
+                  <p>{step.text}</p>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        <section className="frost-section frost-band">
-          <div className="frost-in">
-            <div className="frost-head-split">
-              <h2 className="frost-h2">Design free. Pay once to publish.</h2>
-              <p className="frost-lede">One payment per event. No subscription, no charge per guest.</p>
+        <FrostOpenings />
+        <ShowcaseRail />
+
+        <section id="features" className="home-features">
+          <div className="frost-in home-pair">
+            <div className="home-copy">
+              <p className="home-caption">Guest experience</p>
+              <h2 className="home-title">One link for <em>every moment</em></h2>
+              {features.map(({ icon: Icon, title, text }, index) => (
+                <details key={title} name="moments" open={index === 0}>
+                  <summary><Icon />{title}<Plus /></summary>
+                  <p>{text}</p>
+                </details>
+              ))}
             </div>
-            <PlanCards show={["essential", "signature", "duo"]} compact />
-            <p className="mt-10 text-[1.06rem] font-medium">
-              Want it designed for you?{" "}
-              <Link href="/pricing" className="frost-link">See Atelier and all plans</Link>
-            </p>
+            <div className="home-table">
+              <Image src="/collection/table.webp" fill alt="" sizes="(max-width: 760px) 100vw, 50vw" className="object-cover" />
+            </div>
           </div>
         </section>
 
-        <section className="frost-section-tall">
-          <div className="frost-in frost-faq">
-            <h2 className="frost-h2">Good to know</h2>
-            <Faq />
+        <section className="frost-in home-section home-pair home-print">
+          <PrintedRow />
+          <div className="home-copy">
+            <p className="home-caption">Printed invitations</p>
+            <h2 className="home-title">Something <em>to hold</em></h2>
+            <p>Pair your digital invitation with a printed card in the same colours and lettering. A QR code on the back takes guests straight to your invitation.</p>
+            <p>Choose a shape and download a print-ready PDF for your local print shop.</p>
+            <Link href="/print-cards" className="home-link">Explore printed cards <ArrowRight /></Link>
           </div>
         </section>
 
-        <section className="frost-close">
+        <section className="home-section home-plans">
+          <div className="frost-in home-pair">
+            <div className="home-copy">
+              <p className="home-caption">Plans &amp; pricing</p>
+              <h2 className="home-title">Start designing <em>for free</em></h2>
+              <p>{free
+                ? "Publishing is currently free. These are our standard prices. A coupon unlocks premium features."
+                : "Preview every detail before you pay. One payment covers your event, however many guests you invite."}</p>
+              <Link href="/pricing" className="home-link">Compare all plans <ArrowRight /></Link>
+            </div>
+            <ul>
+              {["essential", "signature", "duo"].map((id) => {
+                const plan = getPlan(id);
+                return (
+                  <li key={id}>
+                    <div>
+                      <h3>{plan.name}</h3>
+                      <p>{planSummary(plan)}</p>
+                    </div>
+                    <span>{formatPrice(plan)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+
+        <section className="frost-in home-section home-questions">
+          <div>
+            <p className="home-caption">FAQs</p>
+            <h2 className="home-title">Good to <em>know</em></h2>
+          </div>
+          <Faq />
+        </section>
+
+        <section className="home-finale">
           <div className="frost-in">
-            <h2 className="frost-h2"><BySeason winter="Let it snow" spring="Let it bloom" summer="Let it shine" autumn="Let it glow" /></h2>
-            <p className="frost-lede">Pick a design and see your names on it in under a minute. No account, no password, no app.</p>
-            <Link href="/templates" className="frost-btn">Start designing free</Link>
+            <h2 className="home-title">Make it <em>yours</em></h2>
+            <p>See your names on a design you love. No account needed.</p>
+            <Link href="/templates" className="frost-btn">Start designing free <ArrowRight size={18} /></Link>
           </div>
         </section>
       </main>

@@ -1,72 +1,88 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
+import { ArrowRight, RotateCcw } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { InvitationView } from "@/components/invitation/InvitationView";
 import { PhoneFrame } from "@/components/ui/kit";
-import { ritualInfo } from "@/lib/invitation/rituals";
 import { useSeason } from "@/lib/client/season";
+import { ritualInfo } from "@/lib/invitation/rituals";
 import { showcaseData, showcaseWishes } from "@/lib/invitation/showcase";
-import type { SeasonId } from "@/lib/season";
-import { OpeningArt, type OpeningArtId } from "./OpeningArt";
-import "./frost.css";
+import { createFromTemplate, watercolours } from "@/lib/invitation/templates";
+import { OpeningArt } from "./OpeningArt";
 
-const panes: { id: OpeningArtId; template: string; palette: Record<SeasonId, string> }[] = [
-  { id: "seal", template: "atelier", palette: { winter: "frost-royal", spring: "cherry", summer: "sandbar", autumn: "harvest" } },
-  { id: "curtain", template: "pihatu", palette: { winter: "amethyst-ice", spring: "wisteria", summer: "coral-reef", autumn: "maple" } },
-  { id: "doors", template: "cathedral", palette: { winter: "lagoon-ice", spring: "meadow", summer: "lagoon", autumn: "woodland" } },
-  { id: "gift", template: "mathaka", palette: { winter: "aqua-ice", spring: "primrose", summer: "sunflower", autumn: "cider" } },
-  { id: "balloon", template: "pop", palette: { winter: "lilac-ice", spring: "cherry", summer: "coral-reef", autumn: "maple" } },
-  { id: "scratch", template: "golden-year", palette: { winter: "glacier", spring: "primrose", summer: "sunflower", autumn: "cider" } },
-  { id: "clapper", template: "premiere", palette: { winter: "aurora", spring: "meadow", summer: "lagoon", autumn: "harvest" } },
-];
+const panes = [
+  { id: "seal" },
+  { id: "curtain", template: "pihatu", palette: "midnight" },
+  { id: "doors", template: "cathedral", palette: "emerald" },
+  { id: "gift", template: "mathaka", palette: "clay" },
+  { id: "balloon", template: "pop", palette: "lavender" },
+  { id: "scratch", template: "golden-year", palette: "noir" },
+  { id: "clapper", template: "premiere", palette: "cinema" },
+] as const;
 
-/** Choosing a pane plays that opening on the phone. */
 export function FrostOpenings() {
   const [active, setActive] = useState(0);
   const [take, setTake] = useState(0);
-  const [width, setWidth] = useState(300);
+  const [width, setWidth] = useState(236);
   const season = useSeason();
   const pane = panes[active];
-  const data = showcaseData(pane.template, pane.palette[season]);
+  const data = pane.id === "seal"
+    ? createFromTemplate(watercolours.find((item) => item.season === season)!.id)
+    : showcaseData(pane.template, pane.palette);
 
   useEffect(() => {
-    const fit = () => setWidth(Math.round(Math.max(236, Math.min(310, window.innerWidth * 0.72, (window.innerHeight - 170) * (390 / 844)))));
+    const fit = () => {
+      const { innerWidth, innerHeight } = window;
+      const mobileWidth = Math.min(198, innerWidth - 150, Math.round(innerHeight * 0.215));
+      setWidth(innerWidth > 760 ? 236 : Math.max(154, mobileWidth));
+    };
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, []);
 
-  const choose = (i: number) => {
-    setActive(i);
-    setTake((n) => n + 1);
-  };
-
   return (
-    <div className="frost-openings-grid">
-      <ul className="frost-panes">
-        {panes.map((p, i) => (
-          <li key={p.id}>
-            <button type="button" aria-pressed={active === i} onClick={() => choose(i)}>
-              <span className="frost-pane" aria-hidden="true">
-                <OpeningArt id={p.id} />
-              </span>
-              <span className="frost-pane-name">{ritualInfo[p.id].label}</span>
-            </button>
-          </li>
-        ))}
-        <li className="frost-panes-note">
-          <p>{ritualInfo[pane.id].description}</p>
-        </li>
-      </ul>
-      <div className="frost-phone">
-        <PhoneFrame width={width} bare className="frost-phone-frame">
-          <InvitationView key={`${season}-${active}-${take}`} data={data} embedded lite wishes={showcaseWishes} />
-        </PhoneFrame>
-        <button type="button" className="frost-quiet" onClick={() => setTake((n) => n + 1)}>
-          <RotateCcw size={16} /> Play it again
-        </button>
+    <section id="openings" className="home-openings" aria-labelledby="opening-heading">
+      <div className="frost-in home-pair">
+        <div>
+          <p className="home-caption">Interactive openings</p>
+          <h2 className="home-title" id="opening-heading">A little <em>surprise</em></h2>
+          <p>Choose an opening, then try it on the phone.</p>
+          <div className="opening-options" role="group" aria-label="Opening style">
+            {panes.map(({ id }, i) => (
+              <button
+                key={id}
+                type="button"
+                aria-label={ritualInfo[id].label}
+                title={ritualInfo[id].label}
+                aria-pressed={active === i}
+                onClick={() => {
+                  setActive(i);
+                  setTake((n) => n + 1);
+                }}
+              >
+                <OpeningArt id={id} />
+              </button>
+            ))}
+          </div>
+          <div className="opening-description" aria-live="polite">
+            <h3>{ritualInfo[pane.id].label}</h3>
+            <p>{ritualInfo[pane.id].description}</p>
+          </div>
+          <Link className="home-link" href={`/studio/new?template=${data.templateId}&palette=${data.theme.paletteId}`}>
+            Use this design <ArrowRight />
+          </Link>
+        </div>
+        <div className="opening-demo">
+          <PhoneFrame width={width}>
+            <InvitationView key={`${season}-${active}-${take}`} data={data} embedded lite wishes={showcaseWishes} />
+          </PhoneFrame>
+          <button type="button" aria-label="Replay opening" title="Replay opening" onClick={() => setTake((n) => n + 1)}>
+            <RotateCcw size={18} />
+          </button>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

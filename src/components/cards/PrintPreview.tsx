@@ -1,23 +1,26 @@
+"use client";
+
+import { useOrigin } from "@/components/dashboard/links";
 import { getPrintDesign, printFormat, type PrintDesign } from "@/lib/invitation/cards";
 import { shapeSegments, toSvgPath } from "@/lib/invitation/shapes";
 import type { InvitationData } from "@/lib/invitation/types";
 import { CardFace } from "./CardFace";
 
-/** A printed card design drawn at a fixed scale and cut to its silhouette. Renders on the server. */
+/** The sample QR opens the same invitation that appears on the paper. */
 export function PrintPreview({
   design,
   data,
   side = "front",
   width,
-  link = "https://invitely.app/i/your-card",
 }: {
   design: PrintDesign | string;
   data: InvitationData;
   side?: "front" | "back";
   /** Width on screen in pixels */
   width: number;
-  link?: string;
 }) {
+  const origin = useOrigin();
+  const link = `${origin}/demo/${data.templateId}`;
   const d = typeof design === "string" ? getPrintDesign(design) : design;
   const format = printFormat(d.sizes[0]);
   const scale = width / format.width;
@@ -33,7 +36,7 @@ export function PrintPreview({
           height={format.height}
           bleed={format.bleed}
           link={link}
-          linkLabel="invitely.app/i/your-card"
+          linkLabel={link.replace(/^https?:\/\//, "")}
           footer="none"
           shape={d.shape}
           tone={d.tone}

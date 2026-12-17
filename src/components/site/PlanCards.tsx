@@ -1,25 +1,37 @@
-import { Check } from "lucide-react";
-import Link from "next/link";
-import { formatPrice, plans, type PlanId } from "@/lib/plans";
+import { Check, Plus } from "lucide-react";
+import { formatPrice, paymentsMode, plans, type PlanDef } from "@/lib/plans";
 import "./frost/frost.css";
 
-export function PlanCards({ show, compact = false }: { show?: PlanId[]; compact?: boolean }) {
-  const list = show ? plans.filter((p) => show.includes(p.id)) : plans;
+export function planSummary(plan: PlanDef) {
+  switch (plan.id) {
+    case "essential": return "One invitation with unlimited guests and RSVPs";
+    case "signature": return "Personal links, QR check-in and a lasting keepsake";
+    case "duo": return "Two Signature invitations with separate guest lists";
+    case "atelier": return "A custom invitation created by our designers";
+    default: return plan.tagline;
+  }
+}
+
+export function PlanCards() {
+  const free = paymentsMode() === "off";
   return (
-    <div className={`frost-plans ${list.length >= 4 ? "frost-plans-many" : ""}`}>
-      {list.map((plan) => (
-        <article key={plan.id} className={`frost-plan frost-plan-${plan.id}`}>
-          <h3>{plan.name}</h3>
-          <p className="frost-price">{formatPrice(plan)}</p>
-          <p className="frost-plan-note">{plan.usd === 0 ? "No payment details needed" : "One payment per card. No subscription."}</p>
-          <p className="frost-plan-tag">{plan.tagline}</p>
+    <div className="frost-plans">
+      {plans.map((plan) => (
+        <details key={plan.id} className="frost-plan">
+          <summary>
+            <span>
+              <strong>{plan.name}</strong>
+              <span>{plan.id === "free" && free ? "Design, preview and publish a digital invitation" : planSummary(plan)}</span>
+            </span>
+            <span className="frost-price">{formatPrice(plan)}</span>
+            <Plus size={20} strokeWidth={1.5} />
+          </summary>
           <ul>
-            {(compact ? plan.features.slice(0, 4) : plan.features).map((f) => (
-              <li key={f}><Check size={18} />{f}</li>
+            {plan.features.map((f) => (
+              <li key={f}><Check size={16} />{f}</li>
             ))}
           </ul>
-          <Link href="/templates" className={plan.id === "signature" ? "frost-btn" : "frost-quiet"}>{plan.cta}</Link>
-        </article>
+        </details>
       ))}
     </div>
   );

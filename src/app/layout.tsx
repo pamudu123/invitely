@@ -7,13 +7,13 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: {
-    default: "Invitely · Invitations that open like a ceremony",
+    default: "Invitely · Digital invitations that come to life",
     template: "%s · Invitely",
   },
   description:
     "Design a living digital invitation in minutes. Guests break the seal, draw the curtains or open the doors to reveal your day, then RSVP in a tap.",
   openGraph: {
-    title: "Invitely · Invitations that open like a ceremony",
+    title: "Invitely · Digital invitations that come to life",
     description:
       "Living digital invitations for weddings, birthdays and every celebration. Personal guest links, RSVP tracking and live countdowns.",
     type: "website",

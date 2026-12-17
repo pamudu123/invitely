@@ -34,12 +34,12 @@ export function TemplateCover({
 }
 
 /** Cover that scales with its column, so grids work at any width. */
-export function FluidCover({ templateId }: { templateId: string }) {
+export function FluidCover({ templateId, data }: { templateId?: string; data?: InvitationData }) {
   return (
     <div className="relative w-full overflow-hidden" style={{ aspectRatio: "390 / 844", containerType: "inline-size" }}>
       {/* tan(atan2()) turns the length ratio into a plain number for scale() */}
       <div className="absolute left-0 top-0 origin-top-left" style={{ transform: "scale(tan(atan2(100cqw, 390px)))" }}>
-        <TemplateCover templateId={templateId} width={390} />
+        <TemplateCover templateId={templateId} data={data} width={390} />
       </div>
     </div>
   );

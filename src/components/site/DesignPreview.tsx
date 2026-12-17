@@ -8,7 +8,7 @@ import { LikeButton } from "@/components/site/LikeButton";
 import { ButtonLink, PhoneFrame } from "@/components/ui/kit";
 import { demoWishesFor } from "@/lib/invitation/demo";
 import { createFromTemplate } from "@/lib/invitation/templates";
-import type { OccasionId } from "@/lib/invitation/types";
+import type { InvitationData, OccasionId } from "@/lib/invitation/types";
 
 function Spinner() {
   return (
@@ -102,7 +102,7 @@ function Round({ label, onClick, children }: { label: string; onClick: () => voi
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-fg/15 bg-page-2 text-fg/90 transition-colors hover:border-fg/40 hover:text-fg"
+      className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-fg/15 bg-page-2 text-fg/90 transition-colors hover:border-fg/40 hover:text-fg"
     >
       {children}
     </button>
@@ -110,11 +110,13 @@ function Round({ label, onClick, children }: { label: string; onClick: () => voi
 }
 
 export interface DesignPreviewProps {
+  sample?: InvitationData;
   id: string;
   name: string;
   meaning: string;
   occasion: OccasionId;
   hasOpening: boolean;
+  startWithOpening?: boolean;
   /** For example "3 of 54" */
   place: string;
   useHref: string;
@@ -137,6 +139,9 @@ export function DesignPreview(props: DesignPreviewProps) {
     const before = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
     return () => {
+      // A cached route can stay mounted but hidden. Release the native modal
+      // so the newly visible studio can receive clicks and keyboard input.
+      el?.close();
       document.documentElement.style.overflow = before;
     };
   }, []);
@@ -145,7 +150,7 @@ export function DesignPreview(props: DesignPreviewProps) {
     <dialog
       ref={dialog}
       aria-label={`${props.name} preview`}
-      onClose={onClose}
+      onCancel={onClose}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -162,11 +167,13 @@ export function DesignPreview(props: DesignPreviewProps) {
 }
 
 function Stage({
+  sample,
   id,
   name,
   meaning,
   occasion,
   hasOpening,
+  startWithOpening,
   place,
   useHref,
   onClose,
@@ -175,10 +182,10 @@ function Stage({
   auto,
   setAuto,
 }: DesignPreviewProps & { auto: boolean; setAuto: (v: boolean) => void }) {
-  const [data] = useState(() => createFromTemplate(id, occasion));
+  const [data] = useState(() => sample ?? createFromTemplate(id, occasion));
   const [wishes] = useState(() => demoWishesFor(occasion));
   const [run, setRun] = useState(0);
-  const [opening, setOpening] = useState(false);
+  const [opening, setOpening] = useState(startWithOpening ?? false);
   // How many times a card has been drawn and is past its opening. 0 while the opening is up.
   const [entered, setEntered] = useState(0);
   const [ended, setEnded] = useState(false);
@@ -268,22 +275,26 @@ function Stage({
       <footer className="grid shrink-0 gap-2 border-t [@media(max-height:520px)]:flex [@media(max-height:520px)]:overflow-x-auto [@media(max-height:520px)]:[&>*]:shrink-0 border-fg/10 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5">
         <div className="flex items-center justify-between gap-2">
           <Round label="Previous design" onClick={onPrevious}><ChevronLeft size={19} /></Round>
-          <div className="flex items-center gap-2">
-            <Round label="Scroll up" onClick={() => move(-1)}><ArrowUp size={18} /></Round>
-            <Round label={running ? "Pause scrolling" : ended ? "Scroll again from the top" : "Scroll automatically"} onClick={toggle}>
-              {running ? <Pause size={18} /> : ended ? <RotateCcw size={17} /> : <Play size={18} />}
-            </Round>
-            <Round label="Scroll down" onClick={() => move(1)}><ArrowDown size={18} /></Round>
-          </div>
+          {opening && !entered ? (
+            <span className="text-sm font-medium">{data.ritualHint}</span>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Round label="Scroll up" onClick={() => move(-1)}><ArrowUp size={18} /></Round>
+              <Round label={running ? "Pause scrolling" : ended ? "Scroll again from the top" : "Scroll automatically"} onClick={toggle}>
+                {running ? <Pause size={18} /> : ended ? <RotateCcw size={17} /> : <Play size={18} />}
+              </Round>
+              <Round label="Scroll down" onClick={() => move(1)}><ArrowDown size={18} /></Round>
+            </div>
+          )}
           <Round label="Next design" onClick={onNext}><ChevronRight size={19} /></Round>
         </div>
         <div className="flex gap-2 [&>*]:flex-1">
-          {hasOpening ? (
-            <button type="button" onClick={playOpening} className="h-11 rounded-full border border-fg/15 px-4 text-[0.86rem] text-fg/90 hover:border-fg/40">
+          {hasOpening && (!opening || entered > 0) ? (
+            <button type="button" onClick={playOpening} className="min-h-11 rounded-full border border-fg/15 px-2 text-[0.86rem] text-fg/90 hover:border-fg/40">
               Play the opening
             </button>
           ) : null}
-          <ButtonLink href={useHref}>Use this design</ButtonLink>
+          <ButtonLink className="max-sm:px-2" href={useHref}>Use this design</ButtonLink>
         </div>
       </footer>
     </div>

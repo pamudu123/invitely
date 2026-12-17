@@ -14,8 +14,8 @@ html[data-season="autumn"] [data-only]:not([data-only="autumn"]) { display: none
 :root {
   --swatch-winter: #1b2a9e;
   --swatch-winter-ink: #a9fbe4;
-  --swatch-spring: #ffd0e2;
-  --swatch-spring-ink: #8a0f49;
+  --swatch-spring: #e4e6d9;
+  --swatch-spring-ink: #354b3a;
   --swatch-summer: #ffd75e;
   --swatch-summer-ink: #7a1d06;
   --swatch-autumn: #4d1526;
@@ -45,27 +45,27 @@ html[data-season="autumn"] [data-only]:not([data-only="autumn"]) { display: none
 
 /* Spring */
 html[data-season="spring"] {
-  --color-page: #fbf8f1;
+  --color-page: #fcfbf7;
   --color-page-2: #ffffff;
-  --color-page-3: #f3eee2;
-  --color-page-4: #e6dcc8;
-  --color-fg: #16361f;
-  --color-fg-2: #2c5236;
-  --color-brand: #b0195f;
-  --color-brand-hot: #8a0f49;
+  --color-page-3: #f2f1e9;
+  --color-page-4: #e4e6d9;
+  --color-fg: #212e26;
+  --color-fg-2: #505750;
+  --color-brand: #344f3f;
+  --color-brand-hot: #20392d;
   --color-on-brand: #ffffff;
   --color-violet: #6b3fa8;
-  --color-aqua: #14663f;
-  --color-mint: #c9f2a8;
-  --deep-page: #174a2c;
-  --deep-page-2: #1d5a36;
-  --deep-page-3: #246b41;
-  --deep-page-4: #2b7c4c;
-  --deep-fg-2: #e8f7dc;
-  --deep-brand: #ffd0e2;
-  --deep-brand-hot: #ffe6f0;
-  --deep-on-brand: #4d0a2b;
-  --select: #ffd0e2;
+  --color-aqua: #366253;
+  --color-mint: #dfe8d1;
+  --deep-page: #21392e;
+  --deep-page-2: #294536;
+  --deep-page-3: #36543f;
+  --deep-page-4: #42634d;
+  --deep-fg-2: #f6f5ea;
+  --deep-brand: #e5d6ad;
+  --deep-brand-hot: #fff1ce;
+  --deep-on-brand: #253827;
+  --select: #d8dfcc;
   --season-mark: var(--mark-spring);
   --phone-metal: linear-gradient(160deg, #f8f1e2, #cdb88e 40%, #fffdf7 60%, #b79f6e);
   --g1: #FBF3E2;

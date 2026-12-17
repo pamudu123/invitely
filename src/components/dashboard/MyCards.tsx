@@ -1,16 +1,18 @@
 "use client";
 
-import { CalendarDays, ExternalLink, KeyRound, MailOpen, Plus } from "lucide-react";
+import { ArrowRight, CalendarDays, ExternalLink, KeyRound, MailOpen, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { findCardAction, myCardsAction } from "@/app/actions/invitations";
 import { formatEventDate } from "@/components/dashboard/format";
 import { Badge, Button, ButtonLink, Card, Field, Input, buttonClass } from "@/components/ui/kit";
 import { getCardTokens, rememberCard } from "@/lib/client/cards";
+import { localDrafts } from "@/lib/client/drafts";
+import { TemplateCover } from "@/components/site/TemplateCover";
 import { getOccasion } from "@/lib/invitation/occasions";
-import { getTemplate } from "@/lib/invitation/templates";
+import { displayNames, getTemplate } from "@/lib/invitation/templates";
 import { getPalette } from "@/lib/invitation/theme";
-import type { OccasionId } from "@/lib/invitation/types";
+import type { InvitationData, OccasionId } from "@/lib/invitation/types";
 import type { InvitationSummary } from "@/lib/server/invitations";
 
 function monogram(title: string): string {
@@ -131,20 +133,49 @@ function FindCard() {
 
 export function MyCards() {
   const [cards, setCards] = useState<InvitationSummary[] | null>(null);
+  const [drafts, setDrafts] = useState<InvitationData[]>([]);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
+    const refreshDrafts = () => setDrafts(localDrafts());
+    window.addEventListener("storage", refreshDrafts);
     const tokens = getCardTokens();
     const load = tokens.length ? myCardsAction(tokens) : Promise.resolve([]);
-    load.then((list) => alive && setCards(list)).catch(() => alive && setCards([]));
+    load.then((list) => {
+      if (!alive) return;
+      setFailed(false);
+      setCards(list);
+    }).catch(() => {
+      if (alive) setFailed(true);
+    });
+    refreshDrafts();
     return () => {
       alive = false;
+      window.removeEventListener("storage", refreshDrafts);
     };
   }, []);
 
   return (
     <div className="grid gap-6">
-      {cards === null ? (
+      {drafts.map((data) => (
+        <Card key={data.occasion} className="flex items-center gap-5 p-4 sm:gap-7 sm:p-6">
+          <div className="shrink-0 overflow-hidden rounded-lg shadow-md">
+            <TemplateCover data={data} width={80} />
+          </div>
+          <div className="min-w-0">
+            <p className="label text-brand">Draft on this device</p>
+            <h2 className="display mt-2 break-words text-3xl sm:text-4xl">{displayNames(data) || "Untitled invitation"}</h2>
+            <p className="mt-2 text-sm text-fg-2">{getOccasion(data.occasion).label} · {formatEventDate(data.date)}</p>
+            <ButtonLink className="mt-4 !px-3" href={`/studio/new?from=my&template=${data.templateId}&occasion=${data.occasion}${data.cards?.print?.base ? "&print=" + encodeURIComponent(data.cards.print.base) : ""}`}>
+              Resume draft <ArrowRight size={16} />
+            </ButtonLink>
+          </div>
+        </Card>
+      ))}
+      {failed ? (
+        <p role="alert">Your saved cards couldn’t load. <button className="underline" onClick={() => window.location.reload()}>Try again</button></p>
+      ) : cards === null ? (
         <div className="grid gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3" aria-hidden>
           {[0, 1].map((i) => (
             <div key={i} className="h-80 animate-pulse rounded-2xl border border-fg/10 bg-page-2" />
@@ -158,7 +189,7 @@ export function MyCards() {
             </li>
           ))}
         </ul>
-      ) : (
+      ) : drafts.length ? null : (
         <Card className="flex flex-col items-center px-6 py-12 text-center">
           <span className="grid size-16 place-items-center rounded-full border border-brand/30 bg-brand/10 text-brand">
             <MailOpen size={26} strokeWidth={1.5} aria-hidden />

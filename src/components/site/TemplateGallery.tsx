@@ -1,90 +1,63 @@
 "use client";
 
+import { ArrowDown, ArrowRight, Heart, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, type MouseEvent, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type MouseEvent } from "react";
 import { DesignPreview } from "@/components/site/DesignPreview";
 import { LikeButton, UnlikeButton } from "@/components/site/LikeButton";
-import { Button, ButtonLink } from "@/components/ui/kit";
+import { FluidCover } from "@/components/site/TemplateCover";
+import { Button, Select } from "@/components/ui/kit";
 import { useLikes } from "@/lib/client/likes";
-import { occasions } from "@/lib/invitation/occasions";
+import { useSeason } from "@/lib/client/season";
+import { getOccasion, occasions } from "@/lib/invitation/occasions";
+import { ritualInfo } from "@/lib/invitation/rituals";
+import { createFromTemplate, galleryTemplates, watercolours, type TemplateDef } from "@/lib/invitation/templates";
 import type { OccasionId } from "@/lib/invitation/types";
 
-export interface GalleryItem {
-  id: string;
-  name: string;
-  meaning: string;
-  occasion: OccasionId;
-  alsoFor: OccasionId[];
-  tags: string[];
-  opening: string;
-  hasOpening: boolean;
-  cover: ReactNode;
-}
+const items = galleryTemplates();
+const available = occasions.filter((o) => items.some((i) => i.occasion === o.id || i.alsoFor.includes(o.id)));
+const batch = 12;
 
 type GalleryFilter = OccasionId | "all" | "liked";
+type Selection = { filter: GalleryFilter; mostLiked: boolean; preview: string | null; query: string; limit: number };
 
-const sorts = [
-  { id: "picks", label: "Our picks" },
-  { id: "liked", label: "Most liked" },
-] as const;
-
-type GallerySort = (typeof sorts)[number]["id"];
-
-/** Filter and sort live in the address, so they survive a reload and can be shared. */
-function setParam(key: "show" | "sort", value: string | null) {
+// Keep the visitor's filters and loaded rows when returning from the studio.
+function address(changes: Record<string, string | null>) {
   const params = new URLSearchParams(window.location.search);
-  if (key === "show") {
-    params.delete("occasion");
-    params.delete("show");
-    if (value && value !== "all") params.set(value === "liked" ? "show" : "occasion", value);
-  } else if (value && value !== "picks") params.set(key, value);
-  else params.delete(key);
-  const query = params.toString();
-  window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
+  for (const [key, value] of Object.entries(changes)) {
+    if (value) params.set(key, value);
+    else params.delete(key);
+  }
+  return params.size ? `?${params}` : window.location.pathname;
 }
 
-function previewAddress(id: string | null): string {
-  const params = new URLSearchParams(window.location.search);
-  if (id) params.set("preview", id);
-  else params.delete("preview");
-  const query = params.toString();
-  return query ? `?${query}` : window.location.pathname;
-}
-
-export function TemplateGallery({ items }: { items: GalleryItem[] }) {
+export function TemplateGallery() {
   return (
-    <Suspense fallback={<GalleryView items={items} filter="all" sort="picks" preview={null} />}>
-      <GalleryFromAddress items={items} />
+    <Suspense fallback={<GalleryView filter="all" mostLiked={false} query="" limit={batch} preview={null} />}>
+      <GalleryFromAddress />
     </Suspense>
   );
 }
 
-function GalleryFromAddress({ items }: { items: GalleryItem[] }) {
+function GalleryFromAddress() {
   const params = useSearchParams();
-  const occasion = occasions.find((o) => o.id === params.get("occasion"))?.id;
+  const occasion = available.find((o) => o.id === params.get("occasion"))?.id;
   return (
     <GalleryView
-      items={items}
       filter={params.get("show") === "liked" ? "liked" : occasion ?? "all"}
-      sort={params.get("sort") === "liked" ? "liked" : "picks"}
+      mostLiked={params.get("sort") === "liked"}
       preview={params.get("preview")}
+      query={params.get("q") ?? ""}
+      limit={Math.max(batch, parseInt(params.get("limit") ?? "", 10) || batch)}
     />
   );
 }
 
-function GalleryView({ items, filter, sort, preview }: { items: GalleryItem[]; filter: GalleryFilter; sort: GallerySort; preview: string | null }) {
+function GalleryView({ filter, mostLiked, preview, query, limit }: Selection) {
   const { totals, mine } = useLikes();
-  const bar = useRef<HTMLDivElement | null>(null);
-
-  // Arriving on a filtered link, bring the chosen filter into view on the sideways strip.
-  useEffect(() => {
-    const el = bar.current;
-    const chip = el?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (el && chip) el.scrollLeft = chip.offsetLeft - el.offsetLeft - (el.clientWidth - chip.offsetWidth) / 2;
-  }, []);
-
-  const available = occasions.filter((o) => items.some((i) => i.occasion === o.id || i.alsoFor.includes(o.id)));
+  const season = useSeason();
+  const featured = watercolours.find((item) => item.season === season)?.id;
   const occasion = filter === "all" || filter === "liked" ? null : filter;
   const picked = occasion
     ? [
@@ -93,11 +66,34 @@ function GalleryView({ items, filter, sort, preview }: { items: GalleryItem[]; f
       ]
     : items.filter((i) => filter === "all" || mine.includes(i.id));
   const likes = (id: string) => totals?.[id] ?? 0;
-  const shown = sort === "liked" ? [...picked].sort((a, b) => likes(b.id) - likes(a.id)) : picked;
+  const terms = query.toLowerCase().trim().split(/\s+/);
+  const shown = picked.filter((item) => {
+    const text = [item.name, item.meaning, item.description, ...item.tags, ritualInfo[item.theme.ritual].label,
+      getOccasion(occasion ?? item.occasion).plural, item.theme.landscape].join(" ").toLowerCase();
+    return terms.every((term) => text.includes(term));
+  }).sort((a, b) => mostLiked
+    ? likes(b.id) - likes(a.id)
+    : Number(b.id === featured) - Number(a.id === featured)
+  );
   const myCount = items.filter((i) => mine.includes(i.id)).length;
   const myPrinted = mine.filter((id) => id.startsWith("print-")).length;
+  const [search, setSearch] = useState(query);
+  const searchBox = useRef<HTMLInputElement>(null);
 
-  const choose = (f: GalleryFilter) => setParam("show", f);
+  function update(changes: Record<string, string | null>) {
+    window.history.replaceState(null, "", address({ limit: null, ...changes }));
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function choose(value: string) {
+    setSearch("");
+    update({ q: null, show: value === "liked" ? "liked" : null, occasion: value === "liked" || value === "all" ? null : value });
+  }
+
+  function find(value: string) {
+    setSearch(value);
+    update({ q: value.trim() });
+  }
 
   // The open preview lives in the address too, so a phone's back button closes it.
   const pushed = useRef(false);
@@ -105,15 +101,14 @@ function GalleryView({ items, filter, sort, preview }: { items: GalleryItem[]; f
     if (!preview) pushed.current = false;
   }, [preview]);
   const openPreview = (id: string) => (e: MouseEvent) => {
-    // Opening in a new tab still works, and goes to the design's own page.
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     pushed.current = true;
-    window.history.pushState(null, "", previewAddress(id));
+    window.history.pushState(null, "", address({ preview: id }));
   };
   const closePreview = () => {
     if (pushed.current) window.history.back();
-    else window.history.replaceState(null, "", previewAddress(null));
+    else window.history.replaceState(null, "", address({ preview: null }));
     pushed.current = false;
   };
   const current = preview ? items.find((i) => i.id === preview) : undefined;
@@ -121,113 +116,113 @@ function GalleryView({ items, filter, sort, preview }: { items: GalleryItem[]; f
   const step = (by: number) => {
     if (!shown.length) return;
     const next = shown[(Math.max(at, 0) + by + shown.length) % shown.length];
-    window.history.replaceState(null, "", previewAddress(next.id));
+    window.history.replaceState(null, "", address({ preview: next.id }));
   };
-  const occasionFor = (item: GalleryItem) => (occasion && item.occasion !== occasion && item.alsoFor.includes(occasion) ? occasion : item.occasion);
-  const studioHref = (item: GalleryItem) => {
+  const occasionFor = (item: TemplateDef) => occasion && item.alsoFor.includes(occasion) ? occasion : item.occasion;
+  const back = new URLSearchParams();
+  if (occasion) back.set("occasion", occasion);
+  if (filter === "liked") back.set("show", "liked");
+  if (mostLiked) back.set("sort", "liked");
+  if (query) back.set("q", query);
+  if (limit > batch) back.set("limit", String(limit));
+  const studioHref = (item: TemplateDef) => {
     const o = occasionFor(item);
-    return `/studio/new?template=${item.id}${o !== item.occasion ? `&occasion=${o}` : ""}`;
+    const params = new URLSearchParams({ template: item.id });
+    if (o !== item.occasion) params.set("occasion", o);
+    params.set("gallery", back.toString());
+    return `/studio/new?${params}`;
   };
 
   return (
     <>
-      <div ref={bar} className="no-scrollbar sticky top-[4.5rem] z-30 flex gap-2 overflow-x-auto border-b border-fg/10 bg-page py-3 [margin-inline:calc(var(--gutter)*-1)] [padding-inline:var(--gutter)]">
-        {[
-          { id: "all" as const, label: "All designs" },
-          { id: "liked" as const, label: myCount ? `Your likes (${myCount})` : "Your likes" },
-          ...available.map((o) => ({ id: o.id, label: o.plural })),
-        ].map((o) => (
-          <button
-            key={o.id}
-            type="button"
-            aria-pressed={filter === o.id}
-            onClick={() => choose(o.id)}
-            className={`h-10 shrink-0 rounded-full border px-4 text-[0.86rem] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
-              filter === o.id ? "border-brand bg-brand text-on-brand" : "border-fg/15 text-fg/90 hover:border-fg/40"
-            }`}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[0.9rem] text-fg/85" aria-live="polite">{shown.length} {shown.length === 1 ? "design" : "designs"}</p>
-        <div className="flex gap-2" role="group" aria-label="Sort designs">
-          {sorts.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              aria-pressed={sort === s.id}
-              onClick={() => setParam("sort", s.id)}
-              className={`h-10 rounded-full border px-4 text-[0.86rem] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
-                sort === s.id ? "border-brand bg-brand text-on-brand" : "border-fg/15 text-fg/90 hover:border-fg/40"
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
+      <header className="gallery-head">
+        <div>
+          <h1>{occasion ? getOccasion(occasion).label : filter === "liked" ? "Your favourite" : "Invitation"} <em>{occasion ? "invitations" : "designs"}</em></h1>
+          <p>Preview a design, then personalise it for free.</p>
         </div>
+        <div className="gallery-search">
+          <Search aria-hidden="true" size={19} />
+          <input ref={searchBox} type="search" placeholder="Search by name or style" aria-label="Search designs" value={search}
+            onChange={(e) => find(e.target.value)} maxLength={80} />
+          {search && <button type="button" aria-label="Clear search" onClick={() => { find(""); searchBox.current?.focus(); }}><X size={18} /></button>}
+        </div>
+      </header>
+      <div className="gallery-tools">
+        <Select aria-label="Filter by occasion" value={filter} onChange={(e) => choose(e.target.value)}>
+          {filter === "liked" && <option value="liked" disabled>Your likes</option>}
+          <option value="all">All occasions</option>
+          {available.map((o) => <option key={o.id} value={o.id}>{o.plural}</option>)}
+        </Select>
+        <button type="button" aria-label="Your likes" aria-pressed={filter === "liked"} onClick={() => choose(filter === "liked" ? "all" : "liked")}>
+          <Heart size={18} fill={filter === "liked" ? "currentColor" : "none"} /><span>Your likes{myCount ? ` (${myCount})` : ""}</span>
+        </button>
+        <p aria-live="polite">{shown.length} {shown.length === 1 ? "design" : "designs"}</p>
+        <Select aria-label="Sort designs" value={mostLiked ? "liked" : "picks"} onChange={(e) => update({ sort: e.target.value === "liked" ? "liked" : null })}>
+          <option value="picks">Our picks</option>
+          <option value="liked">Most liked</option>
+        </Select>
       </div>
 
-      {filter === "liked" && !shown.length ? (
-        <div className="mt-8 rounded-3xl border border-fg/10 bg-page-2 px-6 py-14 text-center">
-          <h2 className="display text-4xl">No likes yet</h2>
-          <p className="mx-auto mb-7 mt-3 max-w-sm text-fg/85">Tap the heart on any design and it will be kept here for you.</p>
+      {!shown.length && (
+        <div className="gallery-empty">
+          <h2>{query ? "No matching designs" : "No likes yet"}</h2>
+          <p>{query ? "Try a different name or style, or browse all occasions." : "Tap the heart on a design to keep it here."}</p>
           <Button onClick={() => choose("all")}>See all designs</Button>
         </div>
-      ) : null}
-      {filter === "liked" && myPrinted > 0 ? (
+      )}
+      {filter === "liked" && myPrinted > 0 && (
         <p className="mt-4 text-[0.9rem] text-fg/85">
           You also like {myPrinted} printed {myPrinted === 1 ? "card" : "cards"}.{" "}
           <Link href="/print-cards" className="font-semibold text-brand underline underline-offset-4">See the printed cards</Link>
         </p>
-      ) : null}
+      )}
 
-      <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4">
-        {shown.map((item) => {
+      <ul className="gallery-grid">
+        {shown.slice(0, limit).map((item) => {
+          const target = occasionFor(item);
+          const previewHref = target === item.occasion ? `/templates/${item.id}` : `/templates?occasion=${target}&preview=${item.id}`;
           return (
-            <li key={item.id} className="group flex flex-col">
-              <div className="relative transition-transform duration-500 ease-out-soft group-hover:-translate-y-1.5">
-                <Link href={`/templates/${item.id}`} prefetch={false} onClick={openPreview(item.id)} className="block overflow-hidden rounded-[1.4rem] border border-fg/10" aria-haspopup="dialog" aria-label={`Preview ${item.name}`}>
-                  {item.cover}
+            <li key={item.id}>
+              <div className="relative">
+                <Link href={previewHref} prefetch={false} onClick={openPreview(item.id)} className="gallery-mount" aria-haspopup="dialog" aria-label={`Preview ${item.name}`}>
+                  <FluidCover data={createFromTemplate(item.id, target)} />
                 </Link>
-                <LikeButton id={item.id} name={item.name} className="absolute bottom-3 right-3" />
+                <LikeButton id={item.id} name={item.name} className="absolute top-2 right-2" />
               </div>
-              <div className="mt-4 flex items-baseline justify-between gap-2">
-                <h2 className="font-serif text-[1.6rem] leading-none">{item.name}</h2>
-                <span className="label hidden text-fg/85 sm:inline">{item.opening}</span>
+              <h2>{item.name}</h2>
+              <p>{item.meaning}<span>{ritualInfo[item.theme.ritual].label}</span></p>
+              <div className="gallery-actions">
+                <Link href={previewHref} prefetch={false} onClick={openPreview(item.id)} aria-haspopup="dialog">Preview</Link>
+                <Link href={studioHref(item)} prefetch={false}>Customise <ArrowRight size={15} /></Link>
               </div>
-              <p className="mt-1.5 text-[0.84rem] text-fg/85">{item.meaning}</p>
-              <p className="mt-2 hidden flex-wrap gap-1.5 sm:flex">
-                {item.tags.map((t) => (
-                  <span key={t} className="rounded-full border border-fg/12 px-2.5 py-0.5 text-[0.75rem] text-fg/85">{t}</span>
-                ))}
-              </p>
-              <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                <ButtonLink href={studioHref(item)} size="sm">Use this</ButtonLink>
-                <ButtonLink href={`/templates/${item.id}`} prefetch={false} onClick={openPreview(item.id)} aria-haspopup="dialog" size="sm" variant="secondary">Preview</ButtonLink>
-              </div>
-              {filter === "liked" ? <UnlikeButton id={item.id} name={item.name} /> : null}
+              {filter === "liked" && <UnlikeButton id={item.id} name={item.name} />}
             </li>
           );
         })}
       </ul>
+      {limit < shown.length && (
+        <div className="gallery-more">
+          <p>Showing {limit} of {shown.length} designs</p>
+          <Button variant="secondary" onClick={() => window.history.replaceState(null, "", address({ limit: String(limit + batch) }))}>
+            Show more designs <ArrowDown size={16} />
+          </Button>
+        </div>
+      )}
 
-      {current ? (
+      {current && (
         <DesignPreview
           id={current.id}
           name={current.name}
           meaning={current.meaning}
           occasion={occasionFor(current)}
-          hasOpening={current.hasOpening}
+          hasOpening={current.theme.ritual !== "none"}
           place={at >= 0 ? `${at + 1} of ${shown.length}` : ""}
           useHref={studioHref(current)}
           onClose={closePreview}
           onPrevious={() => step(-1)}
           onNext={() => step(1)}
         />
-      ) : null}
+      )}
     </>
   );
 }

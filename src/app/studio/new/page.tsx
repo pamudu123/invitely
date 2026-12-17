@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Studio } from "@/components/studio/Studio";
+import { printDesigns } from "@/lib/invitation/cards";
 import { occasions } from "@/lib/invitation/occasions";
 import { getTemplate } from "@/lib/invitation/templates";
 import { palettes } from "@/lib/invitation/theme";
@@ -16,7 +17,19 @@ async function NewStudio({ searchParams }: { searchParams: PageProps<"/studio/ne
   if (!template) redirect("/templates");
   const occasion = occasions.find((o) => o.id === sp.occasion)?.id as OccasionId | undefined;
   const palette = palettes.find((p) => p.id === sp.palette)?.id;
-  return <Studio templateId={template} occasion={occasion} paletteId={palette} />;
+  const print = printDesigns.find((p) => p.id === sp.print);
+  const gallery = typeof sp.gallery === "string" ? new URLSearchParams(sp.gallery) : undefined;
+  gallery?.delete("preview");
+  const backTo = sp.from === "my" ? "/my" : gallery ? `/templates${gallery.size ? "?" + gallery : ""}` : undefined;
+  return (
+    <Studio
+      templateId={template}
+      occasion={occasion}
+      paletteId={palette}
+      print={print && { id: print.id, name: print.name }}
+      backTo={backTo}
+    />
+  );
 }
 
 export default function Page({ searchParams }: PageProps<"/studio/new">) {

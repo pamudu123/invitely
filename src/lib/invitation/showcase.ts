@@ -1,13 +1,13 @@
 import type { SeasonId } from "@/lib/season";
-import { createFromTemplate, templates } from "./templates";
+import { createFromTemplate } from "./templates";
 import type { InvitationData, WishItem } from "./types";
 
 /** Designs shown on the home page, in colours of the season, with neutral sample names. */
 export const showcase: { id: string; palette: Record<SeasonId, string>; a: string; b: string; venue: string; place: string }[] = [
-  { id: "promise", palette: { winter: "frost-royal", spring: "cherry", summer: "lagoon", autumn: "harvest" }, a: "Clara", b: "Hugo", venue: "The Orangery", place: "London" },
+  { id: "tharu", palette: { winter: "midnight", spring: "midnight", summer: "midnight", autumn: "midnight" }, a: "Amelia", b: "Noah", venue: "The Observatory", place: "Los Angeles" },
+  { id: "promise", palette: { winter: "lavender", spring: "clay", summer: "coast", autumn: "clay" }, a: "Clara", b: "Hugo", venue: "The Orangery", place: "London" },
+  { id: "cathedral", palette: { winter: "noir", spring: "emerald", summer: "ivory-brass", autumn: "kandyan" }, a: "Sofia", b: "Daniel", venue: "St Mary's", place: "Lisbon" },
   { id: "atelier", palette: { winter: "glacier", spring: "primrose", summer: "sandbar", autumn: "cider" }, a: "Elena", b: "Marco", venue: "Villa Aurelia", place: "Lake Como" },
-  { id: "tharu", palette: { winter: "amethyst-ice", spring: "meadow", summer: "sunflower", autumn: "woodland" }, a: "Amelia", b: "Noah", venue: "The Observatory", place: "Los Angeles" },
-  { id: "cathedral", palette: { winter: "lagoon-ice", spring: "wisteria", summer: "coral-reef", autumn: "maple" }, a: "Sofia", b: "Daniel", venue: "St Mary's", place: "Lisbon" },
   { id: "golden-year", palette: { winter: "lilac-ice", spring: "nelum", summer: "sunny", autumn: "kumkum" }, a: "Margot", b: "", venue: "The Savoy", place: "London" },
   { id: "verala", palette: { winter: "aurora", spring: "feather", summer: "cleared", autumn: "ruby" }, a: "Maya", b: "Theo", venue: "Casa Mar", place: "Tulum" },
   { id: "piyum", palette: { winter: "aqua-ice", spring: "lavender", summer: "sky", autumn: "teak" }, a: "Ines", b: "", venue: "The Glasshouse", place: "Copenhagen" },
@@ -36,8 +36,4 @@ export function showcaseData(templateId: string, palette: string, a = "Clara", b
     sections: d.sections.filter((s) => s !== "nekath" && s !== "story"),
     theme: { ...d.theme, paletteId: palette, custom: undefined },
   };
-}
-
-export function showcaseName(templateId: string): string {
-  return templates.find((t) => t.id === templateId)?.name ?? templateId;
 }

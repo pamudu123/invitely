@@ -1,10 +1,11 @@
+import { Mail } from "lucide-react";
 import Link from "next/link";
 import { ButtonLink, Logo } from "@/components/ui/kit";
 import { occasions } from "@/lib/invitation/occasions";
 import { SiteNav } from "./SiteNav";
 
 export function SiteHeader() {
-  return <SiteNav account={<ButtonLink href="/my" variant="ghost" size="sm">My cards</ButtonLink>} />;
+  return <SiteNav account={<ButtonLink href="/my" variant="ghost" size="md"><Mail size={17} strokeWidth={1.6} />My cards</ButtonLink>} />;
 }
 
 const product = [
@@ -20,7 +21,6 @@ const yours = [
   { href: "/templates", label: "Create a card" },
 ];
 
-/** A colophon: the wordmark and one line, then each group of links as one line of its own */
 export function SiteFooter() {
   const groups = [
     { name: "Product", links: product },
@@ -29,24 +29,21 @@ export function SiteFooter() {
   ];
   return (
     <footer className="border-t border-fg/10 bg-page px-4 pb-10 pt-20 sm:px-6 lg:px-16">
-      <div className="mx-auto grid max-w-[82rem] gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="mx-auto grid max-w-[82rem] gap-10 lg:grid-cols-[2fr_3fr]">
         <div>
-          <Logo size={28} />
-          <p className="mt-5 max-w-sm text-[1.06rem] font-medium leading-relaxed text-fg-2">
-            Living digital invitations that open like a ceremony. Made for celebrations everywhere.
+          <Logo size={34} />
+          <p className="mt-4 max-w-xs leading-relaxed text-fg-2">
+            Personalised digital invitations for weddings, birthdays and every celebration.
           </p>
         </div>
-        <nav aria-label="Footer" className="grid gap-6">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-6 sm:grid-cols-3">
           {groups.map((g) => (
-            <p key={g.name} className="text-[0.98rem] leading-loose">
-              <b className="mr-3 font-bold">{g.name}</b>
-              {g.links.map((l, i) => (
-                <span key={l.label}>
-                  <Link href={l.href} className="whitespace-nowrap font-medium text-fg-2 underline-offset-4 hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-brand">{l.label}</Link>
-                  {i < g.links.length - 1 ? <span className="px-2 text-fg/30" aria-hidden="true">/</span> : null}
-                </span>
+            <div key={g.name}>
+              <h2 className="mb-3 font-semibold">{g.name}</h2>
+              {g.links.map((l) => (
+                <Link key={l.label} href={l.href} className="block w-fit py-1.5 text-sm text-fg-2 underline-offset-4 hover:text-fg hover:underline">{l.label}</Link>
               ))}
-            </p>
+            </div>
           ))}
         </nav>
       </div>

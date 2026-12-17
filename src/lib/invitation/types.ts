@@ -78,6 +78,7 @@ export type OrnamentId =
   | "minimal";
 
 export type HeroLayout =
+  | "watercolour"
   | "classic"
   | "arch"
   | "photo"
@@ -148,6 +149,7 @@ export interface ThemeConfig {
   fontPair: FontPairId;
   ornament: OrnamentId;
   hero: HeroLayout;
+  landscape?: import("@/lib/season").SeasonId;
   ritual: RitualId;
   music: MusicId;
   musicUrl?: string;

@@ -12,15 +12,15 @@ export const generalFaq: FaqItem[] = [
   },
   {
     q: "Do I need to create an account?",
-    a: "No. There is no sign up and no password. You pay once per card, and each card comes with a private manage link. Open that link to edit the card, add guests and see replies. You can also set an edit PIN to open your card on any phone.",
+    a: "No. There is no sign up and no password. Each card comes with a private manage link. Open that link to edit the card, add guests and see replies. You can also set an edit PIN to open your card on any phone.",
   },
   {
     q: "Can I try it before paying?",
-    a: "Yes. Pick a design, customise every detail and preview it on your own phone for free. You only pay when you are ready to publish and share.",
+    a: "Yes. Pick a design, customise every detail and preview it on your own phone for free.",
   },
   {
     q: "What is a personal guest link?",
-    a: "Each guest or family can get their own link. The invitation greets them by name, shows the seats you reserved for them, and their reply is matched to your guest list automatically.",
+    a: "With Signature, each guest or family can get their own link. The invitation greets them by name, shows the seats you reserved for them, and their reply is matched to your guest list automatically.",
   },
   {
     q: "Can I change details after sending it?",
@@ -28,7 +28,7 @@ export const generalFaq: FaqItem[] = [
   },
   {
     q: "What happens on the day, and after?",
-    a: "On the day the invitation shows what is happening now and what is next. Afterwards it becomes a thank you page with your photos and your guests' wishes.",
+    a: "With Signature, your invitation shows what is happening now and what is next. Afterwards it becomes a thank you page with your photos and your guests' wishes.",
   },
   {
     q: "How long does the link stay live?",

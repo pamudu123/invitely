@@ -1,0 +1,157 @@
+.showcase-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  margin-top: var(--nav-h);
+  min-height: clamp(35rem, 45vw, 43rem);
+  background: var(--color-page);
+}
+.showcase-scene {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 65%;
+  z-index: -1;
+}
+.showcase-photo {
+  object-fit: cover;
+  object-position: 52% center;
+  mask-image: linear-gradient(to right, transparent, #000 35%);
+}
+.showcase-phone {
+  position: absolute;
+  top: 50%;
+  left: 48%;
+  height: min(82%, 41vw);
+  aspect-ratio: 410 / 864;
+  transform: translate(-50%, -50%) rotate(9deg);
+  border-radius: 15% / 7.2%;
+  padding: 0.84%;
+  background: #10100f;
+  box-shadow: 0 0 0 1px #272523, 0 0 0 2px #d9cbb3, 0 0 0 3px #726457,
+    1px 4px 0 4px #312a23, 0 10px 12px #26140355, -12px 25px 30px #402d1955;
+  cursor: pointer;
+  transition: transform 500ms var(--ease-arrive);
+}
+.showcase-phone > div { border-radius: 13% / 6%; background: ivory; }
+.showcase-phone::after {
+  content: "";
+  position: absolute;
+  top: 3%;
+  left: 37%;
+  width: 26%;
+  height: 3.1%;
+  border-radius: 999px;
+  background: radial-gradient(circle at 87% 50%, #324152 1%, #11141b 6%, transparent 8%), #111;
+}
+@media (hover: hover) {
+  .showcase-phone:hover { transform: translate(-50%, -51%) rotate(6deg); }
+}
+.showcase-hero > .frost-in { pointer-events: none; }
+.showcase-copy { width: 49%; padding-block: 3.5rem 3rem; pointer-events: auto; }
+.showcase-hero button:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 5px; }
+.showcase-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--color-brand);
+  font-weight: 600;
+  font-size: 0.73rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.showcase-eyebrow::before { content: ""; width: 2.75rem; height: 1px; background: #b1945f; }
+.showcase-copy h1 {
+  margin: 1.15rem 0 1.35rem -0.035em;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: min(6.65vw, 6.45rem);
+  line-height: 0.97;
+  font-weight: 500;
+  letter-spacing: -0.048em;
+}
+.showcase-copy h1 em { color: var(--color-brand); font-weight: 500; }
+.showcase-description {
+  max-width: min(94%, 26rem);
+  color: var(--color-fg-2);
+  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.showcase-actions, .showcase-demo, .showcase-seasons, .showcase-seasons button { display: flex; align-items: center; }
+.showcase-actions { margin-top: 2rem; gap: 2rem; }
+.showcase-actions a { font-size: 1rem; font-weight: 600; padding-inline: 1.65rem; gap: 1rem; }
+.showcase-demo { gap: 0.7rem; font-weight: 600; cursor: pointer; min-height: 44px; }
+.showcase-demo span {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  aspect-ratio: 1;
+  padding-left: 2px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+  transition: background-color .2s;
+}
+.showcase-demo:hover span { background: var(--color-page-4); }
+.showcase-seasons {
+  width: fit-content;
+  gap: clamp(1rem, 2.1vw, 2rem);
+  border-bottom: 1px solid var(--color-rule);
+  margin-top: clamp(1.65rem, 3vw, 3rem);
+}
+.showcase-seasons button {
+  gap: .45rem;
+  position: relative;
+  color: var(--color-fg-2);
+  cursor: pointer;
+  padding: .85rem 0;
+  font-size: .92rem;
+  font-weight: 500;
+}
+.showcase-seasons button[aria-pressed="true"] { color: var(--color-brand); font-weight: 700; }
+.showcase-seasons button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform .25s;
+}
+.showcase-seasons button[aria-pressed="true"]::after, .showcase-seasons button:hover::after { transform: scaleX(1); }
+@media (min-width: 100rem) {
+  .showcase-scene { width: calc(50% + 15rem); }
+  .showcase-phone { left: min(43rem, 47%); width: 16rem; height: auto; padding: 8px; }
+}
+@media (max-width: 64rem) {
+  .showcase-hero { min-height: 31rem; }
+  .showcase-scene { width: 61%; }
+  .showcase-phone { padding: 6px; height: 42vw; }
+  .showcase-actions a { padding-inline: 1.1rem; }
+  .showcase-actions { gap: 1.25rem; }
+  .showcase-seasons { gap: 1rem; }
+  .showcase-seasons button { font-size: .83rem; }
+}
+@media (max-width: 760px) {
+  .showcase-hero { display: flex; flex-direction: column-reverse; }
+  .showcase-copy { width: 100%; padding: 2.5rem 0 0; text-align: center; }
+  .showcase-eyebrow, .showcase-actions, .showcase-seasons { justify-content: center; }
+  .showcase-eyebrow { font-size: .64rem; }
+  .showcase-eyebrow::after { content: ""; width: 2.75rem; height: 1px; background: #b1945f; }
+  .showcase-copy h1 { font-size: clamp(2.9rem, 13vw, 4.5rem); margin: .9rem 0 1rem; }
+  .showcase-description { margin: auto; font-size: 1rem; max-width: 23rem; }
+  .showcase-actions { margin-top: 1.25rem; gap: 1.25rem; }
+  .showcase-actions a { min-height: 3rem; padding-inline: 1.2rem; font-size: .91rem; gap: .6rem; }
+  .showcase-demo { font-size: .91rem; gap: .45rem; }
+  .showcase-demo span { width: 2rem; }
+  .showcase-seasons { margin: 1rem auto 0; width: min(100%, 25rem); justify-content: space-between; gap: 0; }
+  .showcase-seasons button { gap: .28rem; }
+  .showcase-scene { position: relative; height: clamp(21rem, 101vw, 30rem); width: 100%; }
+  .showcase-photo { mask-image: linear-gradient(transparent, #000 24%); object-position: 48% center; }
+  .showcase-phone { height: 79%; top: 51%; left: 47%; }
+}
+@media (max-width: 360px) {
+  .showcase-actions { gap: .8rem; }
+  .showcase-actions a { padding-inline: .95rem; }
+  .showcase-seasons button { font-size: .76rem; }
+  .showcase-seasons button svg { width: 14px; }
+}

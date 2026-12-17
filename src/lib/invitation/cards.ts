@@ -36,6 +36,7 @@ export function defaultCardLayout(data: Pick<InvitationData, "theme" | "heroPhot
   if (data.theme.ritual === "lamp") return "lamp";
   const byHero: Record<HeroLayout, CardLayoutId> = {
     classic: "frame",
+    watercolour: "frame",
     arch: "arch",
     photo: data.heroPhoto ? "photo" : "band",
     monogram: "seal",

@@ -43,7 +43,7 @@ export function ButtonLink({
 }
 
 export const fieldClass =
-  "w-full min-h-11 rounded-xl border border-fg/55 bg-page-2 px-3.5 py-2.5 text-[0.95rem] text-fg placeholder:text-fg/65 outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/30";
+  "w-full min-h-11 rounded-xl border border-fg/25 bg-page-2 px-3.5 py-2.5 text-[0.95rem] text-fg placeholder:text-fg/65 outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/30";
 
 export function Input({ className = "", ...props }: ComponentProps<"input">) {
   return <input {...props} className={`${fieldClass} ${className}`} />;
@@ -99,12 +99,14 @@ export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "flam
   );
 }
 
-/** The season's mark (ice crystal, blossom, sun or leaf) and wordmark. */
-export function Logo({ className = "", size = 24 }: { className?: string; size?: number }) {
+export function Logo({ className = "", size = 28 }: { className?: string; size?: number }) {
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
-      <i className="season-mark text-brand" style={{ width: size, height: size }} aria-hidden="true" />
-      <span className="font-serif text-[1.6rem] leading-none">Invitely</span>
+    <span className={`inline-flex items-center gap-2 align-middle text-brand ${className}`}>
+      <svg width={size} height={size} viewBox="0 0 38 38" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 16 19 27 35 16v18H3ZM3 16l5-4m22 0 5 4M3 34l12-10m8 0 12 10"/>
+        <path d="M15 23Q16 13 24 6M18 15Q10 14 11 6q7 2 7 9ZM20 11Q20 4 27 2q-1 7-7 9ZM17 18q3-7 11-5-5 6-11 5Z"/>
+      </svg>
+      <span className="text-[1.95rem] font-semibold leading-none tracking-[-.05em] [font-family:var(--font-cormorant)]">Invitely</span>
     </span>
   );
 }

@@ -288,3 +288,49 @@
   .inv-3d .inv-reveal { transform: none; }
   .inv-3d .inv-count-digit { animation: none; }
 }
+
+/* Leave room for the landscape even when the names wrap. */
+.inv-watercolour {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--inv-screen);
+  text-align: center;
+}
+.inv-watercolour-copy {
+  margin: auto;
+  padding: clamp(4rem, 19cqw, 6rem) 1.5rem 0;
+  width: min(100%, 34rem);
+  z-index: 1;
+}
+.inv-watercolour-copy .inv-names { margin: 1.6rem 0 1rem; }
+.inv-watercolour-copy .inv-amp { line-height: 1; }
+.inv-watercolour-copy .inv-kicker { font-size: .875rem; }
+.inv-landscape {
+  flex: 1;
+  min-height: clamp(14rem, 84cqw, 28rem);
+  margin-top: -1rem;
+  background-position: center 78%;
+  background-size: cover;
+  mask-image: linear-gradient(transparent, black 25%);
+}
+
+.inv-gilded .inv-envelope::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid #b29558;
+  outline: 1px solid #b2955877;
+  outline-offset: 4px;
+}
+.inv-gilded .inv-kicker { font-size: .83rem; opacity: 1; }
+.inv-gilded .animate-pulse { animation: none; }
+.inv-gilded .inv-envelope .inv-names { font-size: min(19cqw, 9cqh); }
+.inv-gilded .inv-envelope .inv-names-long { font-size: min(13cqw, 6cqh); }
+
+@container inv (min-width: 720px) {
+  .inv-watercolour { flex-direction: row; align-items: stretch; }
+  .inv-watercolour-copy { width: 50%; padding-block: 4rem; }
+  .inv-watercolour-copy .inv-names { font-size: min(9cqw, 7rem); }
+  .inv-watercolour-copy .inv-names-long { font-size: min(6cqw, 5rem); }
+  .inv-landscape { margin-top: 0; mask-image: linear-gradient(to right, transparent, black 30%); }
+}

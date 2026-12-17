@@ -1,3 +1,4 @@
+import { seasonIds } from "@/lib/season";
 import "server-only";
 import { cleanCardDesign, cleanCardDesigns, type CardKind } from "@/lib/invitation/cardDesign";
 import { allSections, occasions } from "@/lib/invitation/occasions";
@@ -92,7 +93,7 @@ function cleanImage(value: unknown): string | undefined {
 }
 
 const ritualIds = ["lamp", "seal", "curtain", "lotus", "scratch", "balloon", "betel", "doors", "clapper", "gift", "play", "none"] as const;
-const heroIds = ["classic", "arch", "photo", "monogram", "frame", "poster", "ticket", "gazette", "polaroid", ...sceneHeroes] as const;
+const heroIds = ["classic", "watercolour", "arch", "photo", "monogram", "frame", "poster", "ticket", "gazette", "polaroid", ...sceneHeroes] as const;
 const musicIds = ["none", "serene", "warm", "joyful", "custom"] as const;
 const effectIds = ["none", "petals", "sparkles", "confetti", "snow"] as const;
 const langIds = ["en", "si", "ta"] as const;
@@ -151,6 +152,7 @@ export async function sanitizeInvitation(raw: unknown): Promise<InvitationData> 
       custom: customEntries.length ? (Object.fromEntries(customEntries) as InvitationData["theme"]["custom"]) : undefined,
       fontPair: oneOf(d.theme.fontPair, fontPairs.map((f) => f.id), "classic"),
       ornament: oneOf(d.theme.ornament, ornamentIds, "minimal"),
+      landscape: d.theme.landscape ? oneOf(d.theme.landscape, seasonIds, "spring") : undefined,
       hero: oneOf(d.theme.hero, heroIds, "classic"),
       ritual: oneOf(d.theme.ritual, ritualIds, "none"),
       music: oneOf(d.theme.music, musicIds, "none"),

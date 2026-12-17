@@ -2,18 +2,18 @@
 @import "./invitation.css" layer(components);
 @import "../components/site/season/seasons.css";
 
-/* Winter, the default season: ice-light pages, navy text, royal blue actions. seasons.css has
+/* Winter uses ice-light pages and navy actions. seasons.css has
    the other three. Not inline, so a season or a section can swap these roles (see .on-deep).
    Text pairs are kept at 4.5:1 or better. */
 @theme {
-  --color-page: #eef7ff;
+  --color-page: #f5f8fb;
   --color-page-2: #ffffff;
   --color-page-3: #e3f1ff;
   --color-page-4: #cfe6ff;
-  --color-fg: #0f1c5c;
-  --color-fg-2: #24337a;
-  --color-brand: #2740c9;
-  --color-brand-hot: #1b2f9e;
+  --color-fg: #152945;
+  --color-fg-2: #44566e;
+  --color-brand: #24476c;
+  --color-brand-hot: #173452;
   --color-on-brand: #ffffff;
   --color-violet: #4f38c8;
   --color-aqua: #085a6c;
@@ -70,6 +70,8 @@
   0%, 60% { background-position: 200% 0; }
   100% { background-position: -100% 0; }
 }
+
+button:enabled, select { cursor: pointer; }
 
 html {
   scroll-behavior: smooth;

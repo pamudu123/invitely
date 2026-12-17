@@ -9,6 +9,9 @@ import { compressImage } from "@/lib/client/image";
 import { COVER_WASH, hasOwnPhotoSpace, takesPhotoBehind } from "@/lib/invitation/cover";
 import { allSections, getOccasion, occasions, sectionLabels } from "@/lib/invitation/occasions";
 import { sceneIds, sceneInfo, themeScene, usesScene } from "@/lib/invitation/scenes";
+import { addDays, createFromTemplate, watercolours } from "@/lib/invitation/templates";
+import { todayPlus } from "@/lib/invitation/time";
+import { seasons } from "@/lib/season";
 import { fontPairs, getPalette, palettes } from "@/lib/invitation/theme";
 import type {
   EffectId,
@@ -32,6 +35,7 @@ export interface PanelProps {
   replay: () => void;
   /** Whether the card has the Signature features */
   signature?: boolean;
+  saved?: boolean;
 }
 
 const newId = () => Math.random().toString(36).slice(2, 9);
@@ -39,6 +43,7 @@ const newId = () => Math.random().toString(36).slice(2, 9);
 /* ------------------------------ Design ------------------------------ */
 
 const heroOptions: { id: HeroLayout; label: string; hint: string }[] = [
+  { id: "watercolour", label: "Watercolour", hint: "Painted landscape" },
   { id: "classic", label: "Classic", hint: "Ornament frame" },
   { id: "arch", label: "Arch", hint: "Photo in an arch" },
   { id: "photo", label: "Full photo", hint: "Photo fills the cover" },
@@ -106,6 +111,23 @@ export function DesignPanel({ data, setTheme, set, replay }: PanelProps) {
 
   return (
     <>
+      {theme.hero === "watercolour" && (
+        <Group title="Landscape">
+          <div className="grid grid-cols-4 gap-2">
+            {watercolours.map(({ id, season }) => (
+              <Tile
+                key={id}
+                active={season === (theme.landscape ?? "spring")}
+                onClick={() => setTheme({ landscape: season })}
+                label={seasons[season].label}
+              >
+                <span className="block h-16 bg-cover bg-bottom" style={{ backgroundImage: "url(/collection/" + id + ".webp)" }} />
+                <span className="block py-1.5 text-center text-xs">{seasons[season].label}</span>
+              </Tile>
+            ))}
+          </div>
+        </Group>
+      )}
       <Fold title="Colours" value={theme.custom ? "Your colours" : palettes.find((p) => p.id === theme.paletteId)?.label} {...fold("colours")}>
         <div className="grid grid-cols-4 gap-2">
           {colours.list.map((p) => (
@@ -212,7 +234,7 @@ export function DesignPanel({ data, setTheme, set, replay }: PanelProps) {
             ) : null}
           </>
         ) : (
-          <p className="text-[0.8rem] text-fg/85">This cover has a live 3D scene. To show your own photo, choose another layout.</p>
+          <p className="text-[0.8rem] text-fg/85">{theme.hero === "watercolour" ? "This cover uses a painted landscape." : "This cover has a live 3D scene."} To show your own photo, choose another layout.</p>
         )}
       </Fold>
 
@@ -304,19 +326,30 @@ export function DesignPanel({ data, setTheme, set, replay }: PanelProps) {
 const timezones = [
   "Asia/Colombo", "Asia/Kolkata", "Asia/Dubai", "Asia/Singapore", "Asia/Kuala_Lumpur", "Asia/Tokyo",
   "Australia/Sydney", "Australia/Melbourne", "Pacific/Auckland", "Europe/London", "Europe/Paris",
-  "Europe/Berlin", "Europe/Rome", "America/New_York", "America/Chicago", "America/Los_Angeles", "America/Toronto",
+  "Europe/Berlin", "Europe/Rome", "Europe/Zurich", "America/New_York", "America/Chicago", "America/Los_Angeles", "America/Toronto",
 ];
 
-export function DetailsPanel({ data, set }: PanelProps) {
+export function DetailsPanel({ data, set, saved }: PanelProps) {
   const occ = getOccasion(data.occasion);
+  const sample = createFromTemplate(data.templateId, data.occasion);
+  const clearSampleMap = data.mapQuery === sample.mapQuery ? { mapQuery: "" } : {};
+  const changeDate = (date: string) => {
+    if (!date) return;
+    const patch: Partial<InvitationData> = { date };
+    if (!saved && data.rsvp.deadline === addDays(data.date, -21)) {
+      const deadline = addDays(date, -21);
+      patch.rsvp = { ...data.rsvp, deadline: deadline >= todayPlus(0) ? deadline : undefined };
+    }
+    set(patch);
+  };
 
   const changeOccasion = (id: OccasionId) => {
     const next = getOccasion(id);
     // Swap the stock wording only where the host has not written their own.
     const patch: Partial<InvitationData> = { occasion: id };
-    if (data.kicker === occ.kicker) patch.kicker = next.kicker;
-    if (data.subline === occ.subline) patch.subline = next.subline;
-    if (data.message === occ.message) patch.message = next.message;
+    if (data.kicker === occ.kicker || data.kicker === sample.kicker) patch.kicker = next.kicker;
+    if (data.subline === occ.subline || data.subline === sample.subline) patch.subline = next.subline;
+    if (data.message === occ.message || data.message === sample.message) patch.message = next.message;
     if (next.hosts === "single" && occ.hosts === "couple") patch.name2 = "";
     set(patch);
   };
@@ -340,6 +373,39 @@ export function DetailsPanel({ data, set }: PanelProps) {
         </Field>
       </Group>
 
+      <Group title="When">
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Date">
+            <Input type="date" value={data.date} onChange={(e) => changeDate(e.target.value)} />
+          </Field>
+          <Field label="Main time">
+            <Input type="time" value={data.time} onChange={(e) => e.target.value && set({ time: e.target.value })} />
+          </Field>
+        </div>
+        <Field label="Time zone" hint="Countdowns stay correct for guests abroad.">
+          <Select value={data.timezone} onChange={(e) => set({ timezone: e.target.value })}>
+            {(timezones.includes(data.timezone) ? timezones : [data.timezone, ...timezones]).map((z) => (
+              <option key={z} value={z}>{z.replace(/_/g, " ")}</option>
+            ))}
+          </Select>
+        </Field>
+        {data.rsvp.enabled && data.sections.includes("rsvp") && data.rsvp.deadline && data.rsvp.deadline > data.date && (
+          <p role="alert" className="text-sm text-red-700">The reply deadline is after your event. Update it in RSVP.</p>
+        )}
+      </Group>
+
+      <Group title="Where">
+        <Field label="Venue name">
+          <Input value={data.venueName} maxLength={120} onChange={(e) => set({ venueName: e.target.value, ...clearSampleMap })} />
+        </Field>
+        <Field label="Address">
+          <Input value={data.venueAddress} maxLength={200} onChange={(e) => set({ venueAddress: e.target.value, ...clearSampleMap })} />
+        </Field>
+        <Field label="Map search or Google Maps link" hint="Leave blank to use the venue name and address.">
+          <Input value={data.mapQuery} placeholder="Use venue and address" maxLength={400} onChange={(e) => set({ mapQuery: e.target.value })} />
+        </Field>
+      </Group>
+
       <Group title="Wording">
         <Field label="Line above the names">
           <Input value={data.kicker} maxLength={160} onChange={(e) => set({ kicker: e.target.value })} />
@@ -355,36 +421,6 @@ export function DetailsPanel({ data, set }: PanelProps) {
         </Field>
         <Field label="Hashtag (optional)">
           <Input value={data.hashtag} maxLength={60} onChange={(e) => set({ hashtag: e.target.value })} />
-        </Field>
-      </Group>
-
-      <Group title="When">
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Date">
-            <Input type="date" value={data.date} onChange={(e) => e.target.value && set({ date: e.target.value })} />
-          </Field>
-          <Field label="Main time">
-            <Input type="time" value={data.time} onChange={(e) => e.target.value && set({ time: e.target.value })} />
-          </Field>
-        </div>
-        <Field label="Time zone" hint="Countdowns stay correct for guests abroad.">
-          <Select value={data.timezone} onChange={(e) => set({ timezone: e.target.value })}>
-            {(timezones.includes(data.timezone) ? timezones : [data.timezone, ...timezones]).map((z) => (
-              <option key={z} value={z}>{z.replace(/_/g, " ")}</option>
-            ))}
-          </Select>
-        </Field>
-      </Group>
-
-      <Group title="Where">
-        <Field label="Venue name">
-          <Input value={data.venueName} maxLength={120} onChange={(e) => set({ venueName: e.target.value })} />
-        </Field>
-        <Field label="Address">
-          <Input value={data.venueAddress} maxLength={200} onChange={(e) => set({ venueAddress: e.target.value })} />
-        </Field>
-        <Field label="Map search or Google Maps link" hint="What guests should see when they tap Open in Maps.">
-          <Input value={data.mapQuery} maxLength={400} onChange={(e) => set({ mapQuery: e.target.value })} />
         </Field>
       </Group>
     </>
@@ -677,12 +713,15 @@ export function RsvpPanel({ data, set }: PanelProps) {
           <>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Reply by">
-                <Input type="date" value={rsvp.deadline ?? ""} onChange={(e) => patch({ deadline: e.target.value || undefined })} />
+                <Input type="date" max={data.date} value={rsvp.deadline ?? ""} onChange={(e) => patch({ deadline: e.target.value || undefined })} />
               </Field>
               <Field label="Largest party">
                 <Input type="number" min={1} max={20} value={rsvp.maxPartySize} onChange={(e) => patch({ maxPartySize: Math.min(20, Math.max(1, Number(e.target.value) || 1)) })} />
               </Field>
             </div>
+            {rsvp.deadline && rsvp.deadline > data.date && (
+              <p role="alert" className="text-sm text-red-700">Choose a reply deadline on or before the event.</p>
+            )}
             <p className="text-[0.76rem] leading-snug text-fg/85">
               Guests with a personal link can only bring the seats you reserved for them.
             </p>
