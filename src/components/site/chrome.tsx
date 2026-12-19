@@ -1,11 +1,10 @@
-import { Mail } from "lucide-react";
 import Link from "next/link";
-import { ButtonLink, Logo } from "@/components/ui/kit";
+import { Logo } from "@/components/ui/kit";
 import { occasions } from "@/lib/invitation/occasions";
 import { SiteNav } from "./SiteNav";
 
 export function SiteHeader() {
-  return <SiteNav account={<ButtonLink href="/my" variant="ghost" size="md"><Mail size={17} strokeWidth={1.6} />My cards</ButtonLink>} />;
+  return <SiteNav />;
 }
 
 const product = [
@@ -16,8 +15,8 @@ const product = [
   { href: "/pricing", label: "Pricing" },
 ];
 const yours = [
-  { href: "/my", label: "My cards" },
-  { href: "/my", label: "Find a card with a PIN" },
+  { href: "/my", label: "My invitations" },
+  { href: "/my?find=1", label: "Find a card with a PIN" },
   { href: "/templates", label: "Create a card" },
 ];
 

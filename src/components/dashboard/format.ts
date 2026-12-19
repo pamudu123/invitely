@@ -1,5 +1,3 @@
-import { zonedToUtc } from "@/lib/invitation/time";
-
 /** "16 April 2027" from a yyyy-mm-dd date. */
 export function formatEventDate(date: string): string {
   const [y, m, d] = date.split("-").map(Number);
@@ -24,10 +22,17 @@ export function formatWhen(ms: number, timeZone: string): string {
 
 /** Whole days from now until the start of the event day in its own time zone. Negative once the day has passed. */
 export function daysUntil(date: string, timeZone: string, now: number): number | null {
-  const start = zonedToUtc(date, "00:00", timeZone);
-  if (Number.isNaN(start)) return null;
-  if (now < start) return Math.ceil((start - now) / 86400_000);
-  return -Math.floor((now - start) / 86400_000);
+  const event = Date.parse(`${date}T00:00:00Z`);
+  if (Number.isNaN(event)) return null;
+  // Compare calendar dates, including on 23- and 25-hour days.
+  const options = { year: "numeric", month: "2-digit", day: "2-digit" } as const;
+  let today: string;
+  try {
+    today = new Intl.DateTimeFormat("sv-SE", { ...options, timeZone }).format(now);
+  } catch {
+    today = new Date(now).toISOString().slice(0, 10);
+  }
+  return (event - Date.parse(`${today}T00:00:00Z`)) / 86400_000;
 }
 
 export const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link, { useLinkStatus } from "next/link";
-import { useEffect, useRef } from "react";
+import { ChevronDown } from "lucide-react";
 
 export interface TabItem {
   id: string;
@@ -20,54 +20,51 @@ function Pending() {
   );
 }
 
-/** Tabs are plain links, so they work without JavaScript and can be bookmarked. */
-export function TabBar({ tabs, active }: { tabs: TabItem[]; active: string }) {
-  const navRef = useRef<HTMLElement>(null);
-  const currentRef = useRef<HTMLLIElement>(null);
-
-  // On a phone the bar scrolls sideways, so bring the open tab into view.
-  useEffect(() => {
-    const nav = navRef.current;
-    const item = currentRef.current;
-    if (!nav || !item || nav.scrollWidth <= nav.clientWidth) return;
-    nav.scrollTo({ left: item.offsetLeft - (nav.clientWidth - item.offsetWidth) / 2 });
-  }, [active]);
+/** Keep the current section visible even when opened from More or a bookmark. */
+export function TabBar({ tabs, active, primary }: { tabs: TabItem[]; active: string; primary: string[] }) {
+  const visible = primary.includes(active) ? primary : [...primary.slice(0, 2), active];
+  const more = tabs.filter((tab) => !visible.includes(tab.id));
 
   return (
-    <nav ref={navRef} aria-label="Invitation sections" className="no-scrollbar relative -mx-4 overflow-x-auto border-b border-fg/10 px-4 sm:mx-0 sm:px-0">
-      <ul className="flex w-max min-w-full gap-1 sm:gap-2">
-        {tabs.map((tab) => {
-          const current = tab.id === active;
-          return (
-            <li key={tab.id} ref={current ? currentRef : undefined}>
-              <Link
-                href={tab.href}
-                scroll={false}
-                aria-current={current ? "page" : undefined}
-                className={`relative flex min-h-12 items-center gap-2 whitespace-nowrap px-3.5 text-[0.92rem] outline-none transition-colors focus-visible:bg-fg/5 ${
-                  current ? "text-fg" : "text-fg/85 hover:text-fg"
-                }`}
-              >
-                {tab.label}
-                {typeof tab.count === "number" ? (
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 font-mono text-[0.75rem] leading-none ${
-                      current ? "bg-brand/15 text-brand" : "bg-fg/8 text-fg/85"
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
-                ) : null}
-                <Pending />
-                <span
-                  aria-hidden
-                  className={`absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-brand transition-opacity ${current ? "opacity-100" : "opacity-0"}`}
-                />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+    <nav aria-label="Invitation sections" className="flex items-center gap-1 border-b border-fg/15 sm:gap-3">
+      {visible.map((id) => {
+        const tab = tabs.find((item) => item.id === id);
+        if (!tab) return null;
+        return (
+          <Link
+            key={id}
+            href={tab.href}
+            scroll={tab.href.includes("?tab=") ? false : undefined}
+            aria-current={active === id ? "page" : undefined}
+            className="relative flex min-h-12 items-center gap-2 border-b-2 border-transparent px-1.5 text-sm text-fg/85 hover:text-brand aria-[current=page]:border-brand aria-[current=page]:font-semibold aria-[current=page]:text-brand sm:px-3.5 sm:text-base"
+          >
+            {tab.label}
+            {typeof tab.count === "number" && (
+              <span className="hidden rounded-full bg-fg/8 px-2 py-1 font-mono text-xs leading-none sm:block">{tab.count}</span>
+            )}
+            <Pending />
+          </Link>
+        );
+      })}
+      <details key={active} className="group relative ml-auto" onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+      }} onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector("summary")?.focus();
+        }
+      }}>
+        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-1 text-sm font-medium hover:text-brand sm:px-3 [&::-webkit-details-marker]:hidden">
+          More <ChevronDown size={15} aria-hidden className="group-open:rotate-180" />
+        </summary>
+        <div className="absolute right-0 z-20 mt-2 grid w-52 rounded-2xl border border-fg/15 bg-page-2 p-2 shadow-lg">
+          {more.map((tab) => (
+            <Link key={tab.id} href={tab.href} className="flex min-h-11 items-center rounded-xl px-3 text-sm hover:bg-brand/10 focus-visible:bg-brand/10">
+              {tab.label}
+            </Link>
+          ))}
+        </div>
+      </details>
     </nav>
   );
 }

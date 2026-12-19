@@ -36,6 +36,7 @@ async function Checkin({ params }: { params: Props["params"] }) {
       {!hasSignature(inv.plan) ? (
         <div className="mt-6">
           <SignatureLock
+            published={inv.status === "published"}
             token={inv.manageToken}
             title="Check guests in at the door"
             text="Hand an usher a phone, search a name and tap once to check a party in. Door check-in works from your guest list, which comes with the Signature plan."

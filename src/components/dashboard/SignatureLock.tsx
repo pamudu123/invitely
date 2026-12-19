@@ -2,7 +2,7 @@ import { Lock } from "lucide-react";
 import { ButtonLink, Card } from "@/components/ui/kit";
 
 /** Shown in place of a Signature feature on a card that is on the free plan. */
-export function SignatureLock({ token, title, text }: { token: string; title: string; text: string }) {
+export function SignatureLock({ token, title, text, published }: { token: string; title: string; text: string; published: boolean }) {
   return (
     <Card className="flex flex-col gap-4 border-brand/25 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
       <div className="flex items-start gap-3">
@@ -15,7 +15,7 @@ export function SignatureLock({ token, title, text }: { token: string; title: st
           <p className="mt-2 text-sm leading-relaxed text-fg/85">{text}</p>
         </div>
       </div>
-      <ButtonLink href={`/m/${token}?tab=overview#plan`} className="shrink-0">
+      <ButtonLink href={`/m/${token}?tab=${published ? "settings" : "overview"}#plan`} className="shrink-0">
         Unlock with a coupon
       </ButtonLink>
     </Card>

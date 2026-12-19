@@ -20,7 +20,7 @@ async function NewStudio({ searchParams }: { searchParams: PageProps<"/studio/ne
   const print = printDesigns.find((p) => p.id === sp.print);
   const gallery = typeof sp.gallery === "string" ? new URLSearchParams(sp.gallery) : undefined;
   gallery?.delete("preview");
-  const backTo = sp.from === "my" ? "/my" : gallery ? `/templates${gallery.size ? "?" + gallery : ""}` : undefined;
+  const backTo = sp.from === "my" ? "/my?list=1" : gallery ? `/templates${gallery.size ? "?" + gallery : ""}` : undefined;
   return (
     <Studio
       templateId={template}

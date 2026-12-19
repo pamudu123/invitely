@@ -1,18 +1,18 @@
 "use client";
 
 import { ArrowRight, CalendarDays, ExternalLink, KeyRound, MailOpen, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { findCardAction, myCardsAction } from "@/app/actions/invitations";
+import { findCardAction } from "@/app/actions/invitations";
 import { formatEventDate } from "@/components/dashboard/format";
 import { Badge, Button, ButtonLink, Card, Field, Input, buttonClass } from "@/components/ui/kit";
-import { getCardTokens, rememberCard } from "@/lib/client/cards";
-import { localDrafts } from "@/lib/client/drafts";
+import { rememberCard } from "@/lib/client/cards";
+import { draftHref, invitationDestination, useDeviceInvitations } from "@/lib/client/useDeviceInvitations";
 import { TemplateCover } from "@/components/site/TemplateCover";
 import { getOccasion } from "@/lib/invitation/occasions";
 import { displayNames, getTemplate } from "@/lib/invitation/templates";
 import { getPalette } from "@/lib/invitation/theme";
-import type { InvitationData, OccasionId } from "@/lib/invitation/types";
+import type { OccasionId } from "@/lib/invitation/types";
 import type { InvitationSummary } from "@/lib/server/invitations";
 
 function monogram(title: string): string {
@@ -132,32 +132,24 @@ function FindCard() {
 }
 
 export function MyCards() {
-  const [cards, setCards] = useState<InvitationSummary[] | null>(null);
-  const [drafts, setDrafts] = useState<InvitationData[]>([]);
-  const [failed, setFailed] = useState(false);
+  const router = useRouter();
+  const params = useSearchParams();
+  const find = params.has("find");
+  const items = useDeviceInvitations();
+  const { cards, drafts, failed } = items;
+  const single = !find && !params.has("list") && cards && cards.length + drafts.length === 1
+    ? invitationDestination(items).href : null;
 
   useEffect(() => {
-    let alive = true;
-    const refreshDrafts = () => setDrafts(localDrafts());
-    window.addEventListener("storage", refreshDrafts);
-    const tokens = getCardTokens();
-    const load = tokens.length ? myCardsAction(tokens) : Promise.resolve([]);
-    load.then((list) => {
-      if (!alive) return;
-      setFailed(false);
-      setCards(list);
-    }).catch(() => {
-      if (alive) setFailed(true);
-    });
-    refreshDrafts();
-    return () => {
-      alive = false;
-      window.removeEventListener("storage", refreshDrafts);
-    };
-  }, []);
+    if (single) router.replace(single);
+  }, [router, single]);
+
+  if (single || (!cards && !failed && !find)) return <p role="status">Opening your invitations…</p>;
 
   return (
     <div className="grid gap-6">
+      <h1 className="display text-5xl sm:text-6xl">Your invitations</h1>
+      {find && <FindCard />}
       {drafts.map((data) => (
         <Card key={data.occasion} className="flex items-center gap-5 p-4 sm:gap-7 sm:p-6">
           <div className="shrink-0 overflow-hidden rounded-lg shadow-md">
@@ -167,7 +159,7 @@ export function MyCards() {
             <p className="label text-brand">Draft on this device</p>
             <h2 className="display mt-2 break-words text-3xl sm:text-4xl">{displayNames(data) || "Untitled invitation"}</h2>
             <p className="mt-2 text-sm text-fg-2">{getOccasion(data.occasion).label} · {formatEventDate(data.date)}</p>
-            <ButtonLink className="mt-4 !px-3" href={`/studio/new?from=my&template=${data.templateId}&occasion=${data.occasion}${data.cards?.print?.base ? "&print=" + encodeURIComponent(data.cards.print.base) : ""}`}>
+            <ButtonLink className="mt-4 !px-3" href={draftHref(data, true)}>
               Resume draft <ArrowRight size={16} />
             </ButtonLink>
           </div>
@@ -203,7 +195,7 @@ export function MyCards() {
           </ButtonLink>
         </Card>
       )}
-      <FindCard />
+      {!find && <FindCard />}
     </div>
   );
 }
