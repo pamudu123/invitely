@@ -168,11 +168,13 @@ export function Slider({ label, value, min, max, unit = "%", onChange }: { label
 }
 
 export function RowActions({
+  name,
   index,
   count,
   onMove,
   onRemove,
 }: {
+  name: string;
   index: number;
   count: number;
   onMove: (from: number, to: number) => void;
@@ -180,9 +182,9 @@ export function RowActions({
 }) {
   return (
     <div className="flex gap-1.5">
-      <IconButton label="Move up" disabled={index === 0} onClick={() => onMove(index, index - 1)}><ArrowUp size={15} /></IconButton>
-      <IconButton label="Move down" disabled={index === count - 1} onClick={() => onMove(index, index + 1)}><ArrowDown size={15} /></IconButton>
-      <IconButton label="Remove" tone="danger" onClick={onRemove}><Trash2 size={15} /></IconButton>
+      <IconButton label={`Move ${name} up`} disabled={index === 0} onClick={() => onMove(index, index - 1)}><ArrowUp size={15} /></IconButton>
+      <IconButton label={`Move ${name} down`} disabled={index === count - 1} onClick={() => onMove(index, index + 1)}><ArrowDown size={15} /></IconButton>
+      <IconButton label={`Remove ${name}`} tone="danger" onClick={onRemove}><Trash2 size={15} /></IconButton>
     </div>
   );
 }
@@ -192,11 +194,13 @@ export function PhotoPicker({
   onChange,
   label,
   aspect = "3 / 4",
+  processing,
 }: {
   value?: string;
   onChange: (v: string | undefined) => void;
   label: string;
   aspect?: string;
+  processing: (busy: boolean) => void;
 }) {
   const input = useRef<HTMLInputElement | null>(null);
   const [busy, setBusy] = useState(false);
@@ -204,6 +208,7 @@ export function PhotoPicker({
 
   const pick = async (file?: File) => {
     if (!file) return;
+    processing(true);
     setBusy(true);
     setError("");
     try {
@@ -211,6 +216,7 @@ export function PhotoPicker({
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not add that photo.");
     } finally {
+      processing(false);
       setBusy(false);
       if (input.current) input.current.value = "";
     }
@@ -218,10 +224,10 @@ export function PhotoPicker({
 
   return (
     <div>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          onClick={() => input.current?.click()}
+          disabled={busy} onClick={() => input.current?.click()}
           className="relative flex w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-fg/25 bg-page-3/60 text-fg/85 transition-colors hover:border-brand/60 hover:text-brand"
           style={{ aspectRatio: aspect }}
           aria-label={label}
@@ -233,10 +239,10 @@ export function PhotoPicker({
             <ImagePlus size={22} strokeWidth={1.4} />
           )}
         </button>
-        <div className="grid gap-2">
+        <div className="grid min-w-0 gap-2">
           <p className="text-[0.9rem] text-fg">{label}</p>
-          <div className="flex gap-2">
-            <button type="button" onClick={() => input.current?.click()} className="rounded-full border border-fg/20 px-3.5 py-1.5 text-[0.8rem] text-fg/90 hover:border-fg/50">
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={busy} onClick={() => input.current?.click()} className="rounded-full border border-fg/20 px-3.5 py-1.5 text-[0.8rem] text-fg/90 hover:border-fg/50">
               {busy ? "Adding…" : value ? "Replace" : "Choose photo"}
             </button>
             {value ? (

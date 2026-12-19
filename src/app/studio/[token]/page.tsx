@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Studio } from "@/components/studio/Studio";
 import { hasSignature } from "@/lib/plans";
-import { getInvitationByToken } from "@/lib/server/invitations";
+import { getInvitationByToken, listWishes } from "@/lib/server/invitations";
 
 export const metadata: Metadata = {
   title: "Design studio",
@@ -18,7 +18,9 @@ async function SavedStudio({ params }: { params: PageProps<"/studio/[token]">["p
   const { token } = await params;
   const inv = await getInvitationByToken(token);
   if (!inv) notFound();
-  return <Studio saved={{ id: inv.manageToken, slug: inv.slug, status: inv.status, data: inv.data }} signature={hasSignature(inv.plan)} />;
+  const signature = hasSignature(inv.plan);
+  return <Studio saved={{ id: inv.manageToken, updatedAt: inv.updatedAt, status: inv.status, data: inv.data }}
+    signature={signature} wishes={signature ? await listWishes(inv.id) : []} />;
 }
 
 export default function Page({ params }: PageProps<"/studio/[token]">) {
