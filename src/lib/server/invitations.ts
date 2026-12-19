@@ -3,7 +3,8 @@ import "server-only";
 import { cleanCardDesign, cleanCardDesigns, type CardKind } from "@/lib/invitation/cardDesign";
 import { allSections, occasions } from "@/lib/invitation/occasions";
 import { ornamentIds } from "@/lib/invitation/ornamentIds";
-import { sceneHeroes, themeScene, usesScene } from "@/lib/invitation/scenes";
+import { heroIds } from "@/lib/invitation/cover";
+import { themeScene, usesScene } from "@/lib/invitation/scenes";
 import { displayNames, normalizeInvitation, templates } from "@/lib/invitation/templates";
 import { fontPairs, palettes } from "@/lib/invitation/theme";
 import type { InvitationData, LanguageId, WishItem } from "@/lib/invitation/types";
@@ -92,8 +93,7 @@ function cleanImage(value: unknown): string | undefined {
   return /^https:\/\/[^\s"'<>]{4,500}$/.test(value) ? value : undefined;
 }
 
-const ritualIds = ["lamp", "seal", "curtain", "lotus", "scratch", "balloon", "betel", "doors", "clapper", "gift", "play", "none"] as const;
-const heroIds = ["classic", "watercolour", "arch", "photo", "monogram", "frame", "poster", "ticket", "gazette", "polaroid", ...sceneHeroes] as const;
+const ritualIds = ["lamp", "seal", "curtain", "lotus", "scratch", "balloon", "betel", "doors", "clapper", "gift", "play", "storybook", "none"] as const;
 const musicIds = ["none", "serene", "warm", "joyful", "custom"] as const;
 const effectIds = ["none", "petals", "sparkles", "confetti", "snow"] as const;
 const langIds = ["en", "si", "ta"] as const;

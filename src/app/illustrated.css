@@ -1,0 +1,153 @@
+.inv-illustrated-stage {
+  background: radial-gradient(ellipse, var(--inv-accent-soft), var(--inv-bg));
+}
+.inv-illustrated-page {
+  container-type: inline-size;
+  width: min(100%, clamp(22rem, var(--inv-screen) * .56, 44rem));
+  margin: auto;
+  box-shadow: 0 0 70px #38231026;
+}
+
+/* A fluid page on the web and a bounded canvas for image and print exports. */
+.iv-sheet {
+  --unit: min(1cqw, .59cqh);
+  --type: calc(var(--unit) * var(--card-text, 1));
+  --edge: calc(var(--bleed, 0px) + 3 * var(--unit));
+  --foil: color-mix(in srgb, var(--inv-accent) 67%, transparent);
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-align: center;
+  text-wrap: balance;
+  background: var(--card-paper, var(--inv-bg));
+  font-size: calc(3.9 * var(--type));
+  line-height: 1.28;
+  font-variant-numeric: lining-nums;
+}
+.iv-sheet[data-format="web"] {
+  --unit: 1cqw;
+  height: auto;
+  min-height: var(--inv-screen);
+}
+.iv-sheet:not(.iv-scene)::before {
+  content: "";
+  position: absolute;
+  display: var(--card-border, block);
+  inset: var(--edge);
+  border: 1px solid var(--foil);
+}
+.iv-letter, .iv-location {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(1.5 * var(--unit));
+}
+.iv-letter {
+  flex: 1;
+  justify-content: space-evenly;
+  padding: calc(var(--edge) + 5 * var(--unit)) 10%;
+}
+.iv-letter > *, .iv-location > * { max-width: 100%; }
+.iv-letter .inv-kicker { font-size: calc(2.9 * var(--type)); line-height: 1.45; }
+.iv-letter .inv-names {
+  color: var(--inv-deep);
+  font-size: calc(min(var(--name-fit), 14 * var(--unit) * var(--inv-names-scale)) * var(--card-names, 1));
+}
+.iv-letter .inv-amp { font-size: .4em; line-height: 1.2; }
+.iv-parents { white-space: pre-line; font-size: 1.08em; }
+.iv-invite { font-style: italic; }
+.iv-rule { display: var(--card-divider, block); width: calc(31 * var(--unit)); color: var(--inv-accent); }
+.iv-date, .iv-venue { font-size: 1.25em; font-weight: 600; }
+.iv-hour { margin-block: .35em; letter-spacing: .06em; }
+.iv-address { font-size: .92em; }
+.iv-location svg[role="img"] { width: 10cqh; height: 10cqh; background: white; padding: .5cqh; }
+
+.iv-sheet[data-design="poruwa"]::before {
+  border-radius: 50cqw 50cqw 0 0;
+  outline: 1px solid var(--foil);
+  outline-offset: calc(1.2 * var(--unit));
+}
+.iv-couple { width: calc(68 * var(--unit)); }
+.iv-sheet[data-design="poruwa"]:has(.iv-location svg) .iv-couple { width: calc(52 * var(--unit)); }
+.iv-sheet[data-design="poruwa"] .iv-when {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  text-align: left;
+}
+.iv-column {
+  border-right: 1px solid var(--foil);
+  padding-right: 1em;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+.iv-column b { display: block; font-size: 2.1em; font-weight: 400; line-height: 1; }
+.iv-initials {
+  display: var(--card-crest, block);
+  color: var(--inv-deep);
+  font: italic 1.9em/1 var(--inv-font-names);
+  padding: .68em .35em;
+  border: 1px solid var(--foil);
+  border-radius: 50%;
+  outline: 1px solid var(--foil);
+  outline-offset: .09em;
+}
+.iv-sheet[data-design="siyapatha"] .iv-letter { padding-bottom: 0; }
+.iv-sheet[data-design="siyapatha"] .inv-names { font-style: italic; }
+.iv-pond { height: calc(50 * var(--unit)); width: 100%; object-fit: contain; object-position: bottom; }
+.iv-sheet[data-design="siyapatha"]:has(.iv-location svg) .iv-pond { height: calc(32 * var(--unit)); }
+.iv-spray { position: absolute; top: 0; left: 0; width: calc(58 * var(--unit)); }
+.iv-spray-end { inset: auto 0 0 auto; transform: rotate(180deg); }
+.iv-sheet[data-design="nilmal"] .iv-letter { padding: calc(var(--edge) + 19 * var(--unit)) 16%; }
+.iv-sheet[data-design="nilmal"] .iv-date {
+  display: block;
+  border-block: 1px solid var(--foil);
+  padding: .32em;
+  margin: .3em 0;
+}
+
+/* A scene fills the phone, with text in the sky and below the couple. */
+.iv-landscape {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+.iv-scene[data-format="web"] { min-height: max(171cqw, var(--inv-screen)); }
+.iv-scene:not([data-format="card"]) .iv-letter {
+  justify-content: flex-start;
+  padding: calc(var(--edge) + 7 * var(--unit)) 7% calc(var(--edge) + 4 * var(--unit));
+  gap: calc(3 * var(--unit));
+  color: #351b19;
+  text-shadow: 0 1px 6px #fff5e0a8;
+  background: linear-gradient(#fff3df66, transparent 45%, transparent 63%, #130d0de8);
+}
+.iv-scene[data-design="hanami"]:not([data-format="card"]) .iv-letter {
+  color: #fffbf5;
+  text-shadow: 0 1px 6px #111747;
+  background: linear-gradient(#17143a77, transparent 45%, transparent 63%, #10102be8);
+}
+.iv-scene:not([data-format="card"]) :is(.inv-names, .inv-amp) { color: inherit; }
+.iv-scene .inv-amp { line-height: 1.5; }
+.iv-scene[data-format="web"] .iv-letter { padding-top: calc(var(--inv-screen) * .08); }
+.iv-scene:not([data-format="card"]) .iv-location {
+  margin-top: auto;
+  color: #fffaf3;
+  text-shadow: 0 1px 5px #110907;
+  line-height: 1.15;
+}
+.iv-scene:not([data-format="card"]) .iv-venue { font-size: 1.55em; }
+
+/* Shorter print and square cards put the invitation beside the portrait. */
+.iv-scene[data-format="card"] { --unit: min(.72cqw, .67cqh); }
+.iv-scene[data-format="card"] .iv-landscape { width: 44%; }
+.iv-scene[data-format="card"] .iv-letter {
+  margin-left: 44%;
+  padding: calc(var(--edge) + 3 * var(--unit)) calc(var(--edge) + 1 * var(--unit));
+}

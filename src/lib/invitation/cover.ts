@@ -1,4 +1,11 @@
 import type { HeroLayout, InvitationData } from "./types";
+import { sceneHeroes } from "./scenes";
+import { stationeryIds } from "./stationery";
+
+export const heroIds = [
+  "classic", "watercolour", "palace", "arch", "photo", "monogram", "frame",
+  "poster", "ticket", "gazette", "polaroid", ...stationeryIds, ...sceneHeroes,
+] as const satisfies readonly HeroLayout[];
 
 /** Paper colour over a photo behind the cover, in percent, until the host changes it. */
 export const COVER_WASH = 70;

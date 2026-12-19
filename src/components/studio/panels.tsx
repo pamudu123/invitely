@@ -8,7 +8,8 @@ import { Field, Input, Select, Textarea } from "@/components/ui/kit";
 import { compressImage } from "@/lib/client/image";
 import { COVER_WASH, hasOwnPhotoSpace, takesPhotoBehind } from "@/lib/invitation/cover";
 import { allSections, getOccasion, occasions, sectionLabels } from "@/lib/invitation/occasions";
-import { sceneIds, sceneInfo, themeScene, usesScene } from "@/lib/invitation/scenes";
+import { isSceneHero, sceneIds, sceneInfo, themeScene, usesScene } from "@/lib/invitation/scenes";
+import { stationery } from "@/lib/invitation/stationery";
 import { addDays, createFromTemplate, watercolours } from "@/lib/invitation/templates";
 import { todayPlus } from "@/lib/invitation/time";
 import { seasons } from "@/lib/season";
@@ -44,6 +45,8 @@ const newId = () => Math.random().toString(36).slice(2, 9);
 
 const heroOptions: { id: HeroLayout; label: string; hint: string }[] = [
   { id: "watercolour", label: "Watercolour", hint: "Painted landscape" },
+  { id: "palace", label: "Palace", hint: "Gold arch and lanterns" },
+  ...stationery.map(({ id, name, hint }) => ({ id, label: name, hint })),
   { id: "classic", label: "Classic", hint: "Ornament frame" },
   { id: "arch", label: "Arch", hint: "Photo in an arch" },
   { id: "photo", label: "Full photo", hint: "Photo fills the cover" },
@@ -234,7 +237,7 @@ export function DesignPanel({ data, setTheme, set, replay }: PanelProps) {
             ) : null}
           </>
         ) : (
-          <p className="text-[0.8rem] text-fg/85">{theme.hero === "watercolour" ? "This cover uses a painted landscape." : "This cover has a live 3D scene."} To show your own photo, choose another layout.</p>
+          <p className="text-[0.8rem] text-fg/85">{isSceneHero(theme.hero) ? "This cover has a live 3D scene." : "This cover uses built-in artwork."} To show your own photo, choose another layout.</p>
         )}
       </Fold>
 

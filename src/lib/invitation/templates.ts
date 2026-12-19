@@ -1,6 +1,7 @@
 import type { SeasonId } from "@/lib/season";
 import { getOccasion } from "./occasions";
 import { sceneTemplates } from "./templates-scenes";
+import { illustratedTemplates } from "./templates-illustrated";
 import type { InvitationData, OccasionId, ThemeConfig } from "./types";
 
 export interface TemplateDef {
@@ -122,6 +123,7 @@ export const templates: TemplateDef[] = [
     },
   },
   ...watercolours,
+  ...illustratedTemplates,
   {
     id: "atelier",
     name: "Atelier",
@@ -193,6 +195,32 @@ export const templates: TemplateDef[] = [
           message: "எங்கள் திருமண விழாவிற்கு தங்கள் வருகையை அன்புடன் எதிர்பார்க்கிறோம்.",
         },
       },
+    },
+  },
+  {
+    id: "mehfil",
+    name: "Mehfil",
+    meaning: "A gathering",
+    description: "Velvet curtains reveal your names in gold script beneath a lantern-lit arch. Navy roses frame a palace by the water.",
+    occasion: "wedding",
+    alsoFor: ["engagement", "homecoming", "anniversary"],
+    tags: ["Walima", "Nikah", "Islamic", "Floral", "Regal"],
+    theme: t("palace", "heirloom", "geometric", "palace", "curtain", "warm", "none"),
+    sample: {
+      name1: "Ayesha", name2: "Usman",
+      kicker: "You are cordially invited to the Walima of",
+      subline: "A celebration of love, faith and togetherness",
+      message: "Together with our families, we would be honoured to have you join us for dinner as we begin our married life.",
+      venueName: "The Royal Palace", venueAddress: "Garden Avenue, Lahore",
+      mapQuery: "The Royal Palace, Garden Avenue, Lahore, Pakistan", timezone: "Asia/Karachi",
+      time: "19:00", ritualHint: "Draw the curtains",
+      sections: ["message", "countdown", "schedule", "venue", "gallery", "details", "rsvp", "wishes"],
+      events: [
+        { id: "welcome", title: "Welcome drinks", time: "19:00" },
+        { id: "entrance", title: "Arrival of the couple", time: "19:30" },
+        { id: "dinner", title: "Walima dinner", time: "20:00" },
+      ],
+      nekath: [], contacts: [], story: [],
     },
   },
   {
@@ -701,7 +729,8 @@ export const templates: TemplateDef[] = [
 
 /** Order used in the gallery, so signature and new designs are mixed through the page. */
 const galleryOrder = [
-  "como", "pahana", "bulath", "gambit", "mahanuwara", "amalfi", "dorakada", "yorker", "nelum", "alpine", "gazette", "heartbeat", "ambleside", "atelier", "first-class", "baseline",
+  "como", "poruwa", "senkadagala", "mehfil", "pahana", "nilmal", "gambit", "pichola", "siyapatha", "bellavista", "bulath",
+  "hanami", "mahanuwara", "adire", "amalfi", "dorakada", "yorker", "nelum", "alpine", "gazette", "heartbeat", "ambleside", "atelier", "first-class", "baseline",
   "kolam", "udarata", "noor", "cathedral", "tharu", "pihatu", "monara", "ran",
   "maruthani", "verala", "promise", "mathaka", "premiere", "pop", "golden-year", "manel",
   "little-star", "suriya", "deepam", "hilal", "nattal", "new-nest", "piyum", "pin", "laurel", "keynote",

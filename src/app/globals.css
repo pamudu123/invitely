@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./invitation.css" layer(components);
+@import "./illustrated.css" layer(components);
 @import "../components/site/season/seasons.css";
 
 /* Winter uses ice-light pages and navy actions. seasons.css has

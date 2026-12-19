@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Labels } from "@/lib/invitation/labels";
 import { isSceneHero } from "@/lib/invitation/scenes";
+import { isStationery } from "@/lib/invitation/stationery";
 import { displayNames, initials, watercolours } from "@/lib/invitation/templates";
 import {
   formatLongDate,
@@ -24,6 +25,8 @@ import { splitCountdown, useNow } from "./hooks";
 import { DateLockup, Names, PhotoOrPlaceholder, ScrollHint } from "./hero-parts";
 import { ExtraHero, isExtraHero } from "./heroes-extra";
 import { SceneHeroView } from "./heroes-scene";
+import { Palace } from "./Palace";
+import { IllustratedCard } from "./IllustratedCard";
 import { CornerFrame, Crest, Divider } from "./ornaments";
 import { Reveal } from "./Reveal";
 
@@ -46,6 +49,26 @@ export function Hero({ data, labels, lang }: SectionProps) {
   if (isExtraHero(layout)) return <ExtraHero data={data} labels={labels} lang={lang} kicker={kicker} />;
 
   if (isSceneHero(layout)) return <SceneHeroView layout={layout} data={data} labels={labels} lang={lang} kicker={kicker} />;
+
+  if (isStationery(layout)) {
+    return (
+      <header className="inv-illustrated-stage">
+        <div className="inv-illustrated-page">
+          <IllustratedCard data={data} layout={layout} lang={lang} kicker={kicker} />
+        </div>
+      </header>
+    );
+  }
+
+  if (layout === "palace") {
+    return (
+      <header className="inv-palace-stage">
+        <div className="inv-palace-mount">
+          <Palace data={data} lang={lang} kicker={kicker} />
+        </div>
+      </header>
+    );
+  }
 
   if (layout === "watercolour") {
     const painting = watercolours.find((item) => item.season === data.theme.landscape) ?? watercolours[0];

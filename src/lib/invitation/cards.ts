@@ -1,8 +1,9 @@
 import type { ShapeId } from "./shapes";
+import { isStationery, stationery, type StationeryId } from "./stationery";
 import type { HeroLayout, InvitationData } from "./types";
 
 /** Layouts for the image card and the printed card. Each takes the web card's colours, lettering and ornament. */
-export type CardLayoutId = "frame" | "arch" | "band" | "seal" | "lamp" | "margin" | "poster" | "photo" | "ola" | "shaped" | "ticket";
+export type CardLayoutId = StationeryId | "frame" | "arch" | "palace" | "band" | "seal" | "lamp" | "margin" | "poster" | "photo" | "ola" | "shaped" | "ticket";
 
 export interface CardLayoutDef {
   id: CardLayoutId;
@@ -17,6 +18,8 @@ export interface CardLayoutDef {
 export const cardLayouts: CardLayoutDef[] = [
   { id: "frame", name: "Heirloom", description: "Double rule, corner ornaments and a crest. The formal classic.", orientation: "portrait", darkBack: false },
   { id: "arch", name: "Archway", description: "Your words inside a tall arch, set on the deep tone.", orientation: "portrait", darkBack: true },
+  { id: "palace", name: "Palace", description: "Gold lettering under a lantern-lit arch with navy and ivory roses.", orientation: "portrait", darkBack: true },
+  ...stationery.map((item): CardLayoutDef => ({ ...item, orientation: "portrait", darkBack: false })),
   { id: "band", name: "Twilight", description: "Names on a deep band above, the details on paper below.", orientation: "portrait", darkBack: false },
   { id: "seal", name: "Monogram", description: "A large monogram medallion and plenty of white space.", orientation: "portrait", darkBack: false },
   { id: "lamp", name: "Pahana", description: "The brass lamp, lit, with your names in its glow.", orientation: "portrait", darkBack: true },
@@ -33,10 +36,12 @@ export function getCardLayout(id: CardLayoutId): CardLayoutDef {
 
 /** The card that matches a web design out of the box. */
 export function defaultCardLayout(data: Pick<InvitationData, "theme" | "heroPhoto">): CardLayoutId {
+  if (isStationery(data.theme.hero)) return data.theme.hero;
   if (data.theme.ritual === "lamp") return "lamp";
-  const byHero: Record<HeroLayout, CardLayoutId> = {
+  const byHero: Record<Exclude<HeroLayout, StationeryId>, CardLayoutId> = {
     classic: "frame",
     watercolour: "frame",
+    palace: "palace",
     arch: "arch",
     photo: data.heroPhoto ? "photo" : "band",
     monogram: "seal",
@@ -120,6 +125,9 @@ const std: PrintSize[] = [
 export const printDesigns: PrintDesign[] = [
   { id: "thorana", name: "Thorana", meaning: "The ceremonial arch", description: "Cut to the pointed arch of a temple doorway, in your deep colour with gold lettering.", shape: "ogee", face: "shaped", tone: "deep", density: "full", scale: 0.86, sizes: [{ id: "5x7", label: "5 x 7 in", w: 5, h: 7 }, { id: "4x6", label: "4.25 x 6 in", w: 4.25, h: 6 }] },
   { id: "bulath-kole", name: "Bulath Kole", meaning: "The betel leaf", description: "A card cut in the shape of a betel leaf, the way an invitation has always been handed over.", shape: "leaf", face: "shaped", tone: "deep", density: "compact", scale: 0.8, sizes: [{ id: "5x6", label: "5 x 6.2 in", w: 5, h: 6.2 }] },
+  ...stationery.map((item): PrintDesign => ({
+    ...item, face: item.id, tone: "paper", density: "full", scale: 1, sizes: std,
+  })),
   { id: "archway", name: "Archway", meaning: "A rounded arch", description: "A soft arch top with a fine inner line. Modern, calm and easy to frame.", shape: "arch", face: "shaped", tone: "paper", density: "full", scale: 0.9, sizes: [{ id: "5x7", label: "5 x 7 in", w: 5, h: 7 }, { id: "4x6", label: "4.25 x 6 in", w: 4.25, h: 6 }] },
   { id: "sanda", name: "Sanda", meaning: "The full moon", description: "A round card with your names at its centre. Lovely as a keepsake or a coaster.", shape: "circle", face: "shaped", tone: "paper", density: "medium", scale: 0.8, sizes: [{ id: "5.5", label: "5.5 in round", w: 5.5, h: 5.5 }, { id: "4", label: "4 in round", w: 4, h: 4 }] },
   { id: "sandakada", name: "Sandakada", meaning: "The moonstone", description: "A half circle like the carved moonstone at a temple step, with its rings drawn in fine line.", shape: "moonstone", face: "shaped", tone: "paper", density: "compact", scale: 1.45, sizes: [{ id: "7x3.6", label: "7 x 3.6 in", w: 7, h: 3.6 }] },

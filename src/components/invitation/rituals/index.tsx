@@ -13,9 +13,11 @@ import { PlayRitual } from "./Play";
 import { LotusRitual } from "./Lotus";
 import { ScratchRitual } from "./Scratch";
 import { SealRitual } from "./Seal";
+import { Storybook } from "./Storybook";
 import type { RitualProps } from "./shared";
 
 const map: Record<Exclude<RitualId, "none">, (p: RitualProps) => React.ReactElement> = {
+  storybook: Storybook,
   lamp: LampRitual,
   seal: SealRitual,
   curtain: CurtainRitual,

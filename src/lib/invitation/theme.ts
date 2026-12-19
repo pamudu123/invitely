@@ -31,6 +31,7 @@ export const palettes: PaletteDef[] = [
   { id: "kandyan", label: "Kandyan Maroon", bg: "#F8EFE1", surface: "#FFFAF0", ink: "#3B1416", accent: "#B4832B", deep: "#571A1F", onDeep: "#F6E2B8" },
   { id: "sage", label: "Sage Linen", bg: "#F0EFE5", surface: "#FAF9F2", ink: "#2C382E", accent: "#71855F", deep: "#2B3A2F", onDeep: "#E9EBD9" },
   { id: "midnight", label: "Midnight", bg: "#0F1724", surface: "#172131", ink: "#EFE7D6", accent: "#D7B26B", deep: "#080E18", onDeep: "#EFE7D6", dark: true },
+  { id: "palace", label: "Navy & Champagne", bg: "#061323", surface: "#0E2136", ink: "#FFF1DA", accent: "#F1C88F", deep: "#030C17", onDeep: "#FFF1DA", dark: true },
   { id: "clay", label: "Blush Clay", bg: "#F8EDE6", surface: "#FFF8F3", ink: "#44302B", accent: "#B9674F", deep: "#57302A", onDeep: "#F8E4D8" },
   { id: "nelum", label: "Nelum Pink", bg: "#FAEFF0", surface: "#FFF9F9", ink: "#3D2030", accent: "#BC5377", deep: "#48203A", onDeep: "#F9E1E6" },
   { id: "kumkum", label: "Kumkum & Turmeric", bg: "#FFF5E1", surface: "#FFFBF0", ink: "#55120F", accent: "#C23A1E", deep: "#6A1410", onDeep: "#FCE3A8" },

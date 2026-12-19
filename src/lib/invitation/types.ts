@@ -1,4 +1,5 @@
 import type { CardDesigns } from "./cardDesign";
+import type { StationeryId } from "./stationery";
 
 export type OccasionId =
   | "wedding"
@@ -20,6 +21,7 @@ export type OccasionId =
   | "celebration";
 
 export type RitualId =
+  | "storybook"
   | "lamp"
   | "seal"
   | "curtain"
@@ -78,7 +80,9 @@ export type OrnamentId =
   | "minimal";
 
 export type HeroLayout =
+  | StationeryId
   | "watercolour"
+  | "palace"
   | "classic"
   | "arch"
   | "photo"

@@ -9,6 +9,7 @@ import { ButtonLink } from "@/components/ui/kit";
 import { printDesigns } from "@/lib/invitation/cards";
 import { printLikeId } from "@/lib/invitation/likes";
 import { getShape } from "@/lib/invitation/shapes";
+import { isStationery } from "@/lib/invitation/stationery";
 import { createFromTemplate } from "@/lib/invitation/templates";
 
 export const metadata: Metadata = {
@@ -52,7 +53,7 @@ export default function PrintCardsPage() {
           </header>
           <ul className="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
             {printDesigns.map((design) => {
-              const data = createFromTemplate(pairing[design.id] ?? "pahana");
+              const data = createFromTemplate(isStationery(design.id) ? design.id : pairing[design.id] ?? "pahana");
               const wide = design.sizes[0].w > design.sizes[0].h * 1.3;
               return (
                 <li key={design.id} className="flex flex-col">

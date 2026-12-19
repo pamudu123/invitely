@@ -1,5 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Corner, Crest, Divider } from "@/components/invitation/ornaments";
+import { Palace } from "@/components/invitation/Palace";
+import { IllustratedCard } from "@/components/invitation/IllustratedCard";
+import { isStationery, type StationeryId } from "@/lib/invitation/stationery";
 import { applyCardDesign, canFlip, hasEmblem, type CardDesign, type CardPicture, type CardSticker } from "@/lib/invitation/cardDesign";
 import type { CardLayoutId } from "@/lib/invitation/cards";
 import { getShape, shapeSegments, toSvgPath, type ShapeId } from "@/lib/invitation/shapes";
@@ -236,6 +239,18 @@ function Frame(p: FaceProps) {
         <Foot props={p} />
       </div>
     </div>
+  );
+}
+
+function PalaceCard(p: FaceProps) {
+  return (
+    <Palace
+      data={p.data}
+      format={p.height / p.width > 1.6 ? "story" : "portrait"}
+      wash={p.picture?.placement === "background" ? p.picture.wash : undefined}
+      greeting={p.guest && <Greeting guest={p.guest} color="currentColor" />}
+      footer={p.footer && p.footer !== "none" && <Foot props={p} color="currentColor" qrColor="currentColor" />}
+    />
   );
 }
 
@@ -813,9 +828,10 @@ function Ticket(p: FaceProps) {
   );
 }
 
-const fronts: Record<CardLayoutId, (p: FaceProps) => ReactNode> = {
+const fronts: Record<Exclude<CardLayoutId, StationeryId>, (p: FaceProps) => ReactNode> = {
   frame: Frame,
   arch: Arch,
+  palace: PalaceCard,
   band: Band,
   seal: Seal,
   lamp: Lamp,
@@ -940,7 +956,7 @@ export function CardFace(props: CardFaceProps) {
     ["--u" as string]: "min(1cqw, 0.74cqh)",
     ["--v" as string]: "1cqh",
   } as CSSProperties;
-  const Front = fronts[layout] ?? Frame;
+  const Front = isStationery(layout) ? null : fronts[layout] ?? Frame;
   const face: FaceProps = { ...props, data, tone, picture };
   // Cards cut to a narrow silhouette get the short back. Straight and long cards have room for the full one.
   const short = props.shape && !["rect", "plaque", "pill", "ticket"].includes(props.shape);
@@ -952,9 +968,15 @@ export function CardFace(props: CardFaceProps) {
           <OwnArtwork p={face} picture={picture} qrHidden={off.has("qr")} />
         ) : side === "back" ? (
           short ? <ShapedBack {...face} /> : <Back {...face} />
-        ) : (
-          <Front {...face} />
-        )}
+        ) : isStationery(layout) ? (
+          <IllustratedCard
+            data={data}
+            layout={layout}
+            format={height > width * 1.6 ? "story" : "card"}
+            greeting={props.guest && <Greeting guest={props.guest} color="currentColor" />}
+            footer={<Foot props={face} color="currentColor" qrColor="#191714" />}
+          />
+        ) : Front && <Front {...face} />}
       </div>
       {design?.stickers.filter((s) => s.side === side).map((s) => <Sticker key={s.id} s={s} />)}
     </div>
