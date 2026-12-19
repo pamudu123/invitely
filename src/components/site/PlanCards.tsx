@@ -1,6 +1,5 @@
-import { Check, Plus } from "lucide-react";
-import { formatPrice, paymentsMode, plans, type PlanDef } from "@/lib/plans";
-import "./frost/frost.css";
+import { Check } from "lucide-react";
+import { formatPrice, getPlan, type PlanDef } from "@/lib/plans";
 
 export function planSummary(plan: PlanDef) {
   switch (plan.id) {
@@ -12,27 +11,39 @@ export function planSummary(plan: PlanDef) {
   }
 }
 
-export function PlanCards() {
-  const free = paymentsMode() === "off";
+export const publishingPlans = [getPlan("essential"), getPlan("signature"), getPlan("duo")];
+const signaturePrice = getPlan("signature").usd;
+const duoPrice = getPlan("duo").usd;
+const saving = signaturePrice !== null && duoPrice !== null ? 2 * signaturePrice - duoPrice : 0;
+
+export function PlanFeatures({ plan }: { plan: PlanDef }) {
   return (
-    <div className="frost-plans">
-      {plans.map((plan) => (
-        <details key={plan.id} className="frost-plan">
-          <summary>
-            <span>
-              <strong>{plan.name}</strong>
-              <span>{plan.id === "free" && free ? "Design, preview and publish a digital invitation" : planSummary(plan)}</span>
-            </span>
-            <span className="frost-price">{formatPrice(plan)}</span>
-            <Plus size={20} strokeWidth={1.5} />
-          </summary>
-          <ul>
-            {plan.features.map((f) => (
-              <li key={f}><Check size={16} />{f}</li>
-            ))}
-          </ul>
-        </details>
+    <ul>
+      {plan.features.map((feature) => (
+        <li key={feature}><Check aria-hidden="true" size={17} />{feature}</li>
       ))}
-    </div>
+    </ul>
+  );
+}
+
+export function PlanCards() {
+  return (
+    <section className="pricing-plans" aria-label="Publishing plans">
+      {publishingPlans.map((plan) => (
+        <article key={plan.id} data-plan={plan.id} className={plan.highlight ? "featured" : undefined}>
+          {plan.highlight && (
+            <span className="pricing-pick"><span aria-hidden="true" className="season-mark size-4" />Recommended</span>
+          )}
+          <header>
+            <h2>{plan.name}</h2>
+            <p><strong>{formatPrice(plan)}</strong> USD {plan.id === "duo" ? "for 2 events" : "per event"}</p>
+          </header>
+          <PlanFeatures plan={plan} />
+          {plan.id === "duo" && saving > 0 && (
+            <p className="pricing-saving">Save ${saving} compared with two separate Signature invitations.</p>
+          )}
+        </article>
+      ))}
+    </section>
   );
 }

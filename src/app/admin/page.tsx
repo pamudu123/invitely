@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { adminLogoutAction } from "@/app/actions/reviews";
 import { Badge, Button, buttonClass } from "@/components/ui/kit";
@@ -9,6 +10,7 @@ const tone = { requested: "flame", ready: "teal", confirmed: "teal", none: "neut
 const label = { requested: "Needs changes", ready: "With the host", confirmed: "Confirmed", none: "No review" } as const;
 
 async function Cards() {
+  await connection();
   await requireAdmin();
   const cards = await listAdminCards();
   const waiting = cards.filter((c) => c.reviewStatus === "requested").length;
@@ -19,6 +21,7 @@ async function Cards() {
           <p className="label text-brand">Review queue</p>
           <h1 className="display mt-3 text-5xl sm:text-6xl">{waiting ? `${waiting} waiting for you` : "Nothing waiting"}</h1>
         </div>
+        <Link href="/admin/design-requests" className={buttonClass("secondary")}>Design requests</Link>
         <form action={adminLogoutAction}>
           <Button type="submit" variant="ghost" size="sm">Sign out</Button>
         </form>

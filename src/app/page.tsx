@@ -2,7 +2,7 @@ import { ArrowRight, ArrowUpRight, BriefcaseBusiness, CalendarHeart, GraduationC
 import Image from "next/image";
 import Link from "next/link";
 import { Faq } from "@/components/site/Faq";
-import { planSummary } from "@/components/site/PlanCards";
+import { planSummary, publishingPlans } from "@/components/site/PlanCards";
 import { MoreOccasions } from "@/components/site/MoreOccasions";
 import { SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { FrostHero } from "@/components/site/frost/Hero";
@@ -10,7 +10,7 @@ import { FrostOpenings } from "@/components/site/frost/Openings";
 import { PrintedRow, ShowcaseRail } from "@/components/site/season/Showcase";
 import { getOccasion, occasions } from "@/lib/invitation/occasions";
 import { templates } from "@/lib/invitation/templates";
-import { formatPrice, getPlan, paymentsMode } from "@/lib/plans";
+import { formatPrice, paymentsMode } from "@/lib/plans";
 import "@/components/site/frost/frost.css";
 import "@/components/site/home.css";
 
@@ -143,18 +143,15 @@ export default function Home() {
               <Link href="/pricing" className="home-link">Compare all plans <ArrowRight /></Link>
             </div>
             <ul>
-              {["essential", "signature", "duo"].map((id) => {
-                const plan = getPlan(id);
-                return (
-                  <li key={id}>
-                    <div>
-                      <h3>{plan.name}</h3>
-                      <p>{planSummary(plan)}</p>
-                    </div>
-                    <span>{formatPrice(plan)}</span>
-                  </li>
-                );
-              })}
+              {publishingPlans.map((plan) => (
+                <li key={plan.id}>
+                  <div>
+                    <h3>{plan.name}</h3>
+                    <p>{planSummary(plan)}</p>
+                  </div>
+                  <span>{formatPrice(plan)}</span>
+                </li>
+              ))}
             </ul>
           </div>
         </section>

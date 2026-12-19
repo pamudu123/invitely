@@ -77,19 +77,29 @@ export const plans: PlanDef[] = [
   },
   {
     id: "atelier",
-    name: "Atelier",
-    tagline: "Our designers build it for you, with custom artwork.",
-    usd: 99,
-    from: true,
+    name: "Custom design",
+    tagline: "Start with a sketch, a mood board or just an idea. Our designers create the artwork, lettering and layout from scratch.",
+    usd: 150,
     features: [
       "Everything in Signature",
       "Designed for you in 3 working days",
       "Custom monogram and colour story",
       "Three rounds of changes",
     ],
-    cta: "Talk to us",
+    cta: "Request a custom design",
   },
 ];
+
+// Design requests are reviewed by the team, separately from publishing checkout.
+export const designServices = {
+  personalisation: {
+    name: "AI photo personalisation",
+    usd: 150,
+    tagline: "We use AI to recreate your original photos as invitation artwork. Choose a design below or bring your own, then tell us how to personalise the outfits, setting and colours.",
+  },
+  custom: getPlan("atelier"),
+};
+export type DesignService = keyof typeof designServices;
 
 export interface AddOnDef {
   id: string;

@@ -92,55 +92,6 @@ html { scrollbar-color: var(--color-rule-2) var(--color-paper); }
 .frost-section-tall { padding-block: var(--section-gap); }
 .frost-band { background: var(--color-paper-2); }
 
-/* Plan comparison */
-.frost-pricing {
-  display: grid;
-  align-items: start;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: clamp(32px, 6vw, 100px);
-}
-.frost-pricing header { padding-block: 18px; }
-.frost-pricing header p { font-size: 1.08rem; line-height: 1.6; }
-.frost-pricing .frost-btn { margin-top: 26px; }
-.frost-pricing em { color: var(--color-brand); }
-.frost-plans { border-block: 1px solid var(--color-rule-2); }
-.frost-plan + .frost-plan { border-top: 1px solid var(--color-rule); }
-.frost-plan summary {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 22px;
-  align-items: center;
-  padding-block: 20px;
-  cursor: pointer;
-  list-style: none;
-}
-.frost-plan summary::-webkit-details-marker { display: none; }
-.frost-plan summary strong, .frost-price { font: 600 clamp(1.65rem, 2.3vw, 2.35rem)/1.1 var(--font-display); letter-spacing: -.03em; }
-.frost-price { font-weight: 500; white-space: nowrap; color: var(--color-brand); }
-.frost-plan summary > span > span { display: block; margin-top: 5px; color: var(--color-fg-2); }
-.frost-plan summary svg { transition: transform .25s; color: var(--color-brand); }
-.frost-plan[open] summary svg { transform: rotate(45deg); }
-.frost-plan summary:hover strong { color: var(--color-brand); }
-.frost-plan ul {
-  display: grid;
-  gap: 8px;
-  padding: 18px;
-  margin-bottom: 20px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--color-brand) 5%, var(--color-page));
-}
-.frost-plan li { display: flex; gap: 10px; align-items: baseline; line-height: 1.5; }
-.frost-plan li svg { flex: none; color: var(--color-brand); transform: translateY(2px); }
-@media (max-width: 900px) {
-  .frost-pricing { grid-template-columns: 1fr; gap: 28px; }
-  .frost-pricing header { padding: 0; }
-  .frost-pricing header p { font-size: 1rem; }
-  .frost-pricing .frost-btn { margin-top: 16px; min-height: 46px; font-size: .96rem; }
-  .frost-plan summary { padding-block: 16px; gap: 10px; }
-  .frost-plan summary > span > span, .frost-plan ul { font-size: .94rem; }
-  .frost-price { font-size: 1.55rem; }
-}
-
 /* Questions: the head beside the rows */
 .frost-faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-xl) var(--gap-columns); }
 @media (max-width: 60rem) { .frost-faq { grid-template-columns: minmax(0, 1fr); } }
@@ -157,17 +108,4 @@ html { scrollbar-color: var(--color-rule-2) var(--color-paper); }
 .frost-page-head h1 { max-width: 24ch; font-family: var(--font-display); font-weight: 500; font-size: var(--text-display); line-height: 1.02; letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
 .frost-page-head .frost-lede { max-width: 64ch; }
 .frost-page-note { margin-top: var(--space-sm); max-width: 52ch; font-size: var(--text-body); line-height: 1.55; color: var(--color-ink-2); }
-.frost-extra { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-lg) var(--gap-columns); align-items: end; padding-block: var(--space-xl); border-top: 1px solid var(--color-rule); }
-.frost-extra h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-title); line-height: 1.1; }
-.frost-extra p { margin-top: var(--space-xs); max-width: 56ch; font-size: var(--text-body); line-height: 1.55; color: var(--color-ink-2); }
-.frost-extra-price { display: grid; justify-items: end; gap: var(--space-xs); text-align: right; }
-.frost-extra-price b { font-family: var(--font-display); font-weight: 400; font-size: var(--text-display-s); line-height: 1; font-variant-numeric: tabular-nums; }
-.frost-extra-price small { font-size: var(--text-small); color: var(--color-ink-2); }
-@media (max-width: 40rem) { .frost-extra { grid-template-columns: minmax(0, 1fr); } .frost-extra-price { justify-items: start; text-align: left; } }
 @media (max-width: 40rem) { .frost-page-head h1 { font-size: clamp(2.5rem, 10vw, 4rem); } }
-
-/* Close: one statement and the action */
-.frost-close { padding-block: var(--section-gap); background: var(--color-paper-2); color: var(--color-ink); }
-.frost-close h2 { max-width: 14ch; font-size: var(--text-display); line-height: 1.02; }
-.frost-close .frost-lede { max-width: 40ch; }
-.frost-close .frost-btn { margin-top: var(--space-xl); }

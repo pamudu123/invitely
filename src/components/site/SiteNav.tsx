@@ -10,6 +10,7 @@ import { invitationDestination, useDeviceInvitations } from "@/lib/client/useDev
 const links = [
   { href: "/templates", label: "Designs" },
   { href: "/print-cards", label: "Printed cards" },
+  { href: "/pricing", label: "Pricing" },
 ];
 
 export function SiteNav() {
@@ -35,7 +36,7 @@ export function SiteNav() {
           <Link href="/" aria-label="Invitely home" className="text-fg" onClick={() => setOpen(false)}>
             <Logo size={36} className="max-[350px]:[&>svg]:hidden" />
           </Link>
-          <nav className="hidden items-center gap-1 whitespace-nowrap lg:flex xl:absolute xl:left-1/2 xl:-translate-x-1/2" aria-label="Main">
+          <nav className="hidden items-center gap-1 whitespace-nowrap lg:flex min-[1340px]:absolute min-[1340px]:left-1/2 min-[1340px]:-translate-x-1/2" aria-label="Main">
             {links.map(({ href, label }, i) => (
               <Fragment key={href}>
                 {i > 0 && (
@@ -48,7 +49,7 @@ export function SiteNav() {
                 <Link
                   href={href}
                   aria-current={pathname === href ? "page" : undefined}
-                  className="flex h-11 items-center rounded-full px-4 font-semibold text-fg transition-colors hover:bg-brand/7 hover:text-brand focus-visible:outline-2 focus-visible:outline-brand aria-[current=page]:bg-brand/10 aria-[current=page]:text-brand"
+                  className="flex h-11 items-center rounded-full px-2.5 xl:px-4 font-semibold text-fg transition-colors hover:bg-brand/7 hover:text-brand focus-visible:outline-2 focus-visible:outline-brand aria-[current=page]:bg-brand/10 aria-[current=page]:text-brand"
                 >
                   {label}
                 </Link>
