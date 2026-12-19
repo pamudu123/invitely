@@ -3,11 +3,10 @@
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { useReducedMotion } from "@/components/invitation/hooks";
 import { LikeButton } from "@/components/site/LikeButton";
 import { ButtonLink, PhoneFrame } from "@/components/ui/kit";
 import { demoWishesFor } from "@/lib/invitation/demo";
-import { createFromTemplate } from "@/lib/invitation/templates";
+import { createDesignSample } from "@/lib/invitation/templates";
 import type { InvitationData, OccasionId } from "@/lib/invitation/types";
 
 function Spinner() {
@@ -125,13 +124,11 @@ export interface DesignPreviewProps {
   onNext: () => void;
 }
 
-/** A design in a popup. It scrolls by itself, and visitors can scroll it and move between designs. */
+/** A preview stays still until the visitor chooses automatic scrolling. */
 export function DesignPreview(props: DesignPreviewProps) {
   const { onClose, onPrevious, onNext } = props;
   const dialog = useRef<HTMLDialogElement | null>(null);
-  const reduced = useReducedMotion();
-  // Null until the visitor chooses. Carried from one design to the next.
-  const [choice, setChoice] = useState<boolean | null>(null);
+  const [auto, setAuto] = useState(false);
 
   useEffect(() => {
     const el = dialog.current;
@@ -161,7 +158,7 @@ export function DesignPreview(props: DesignPreviewProps) {
       }}
       className="m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-fg/10 bg-page p-0 text-fg backdrop:bg-black/70 backdrop:backdrop-blur-sm sm:m-auto sm:h-[95dvh] sm:max-w-xl sm:rounded-3xl sm:border"
     >
-      <Stage key={props.id} {...props} auto={choice ?? !reduced} setAuto={setChoice} />
+      <Stage key={props.id} {...props} auto={auto} setAuto={setAuto} />
     </dialog>
   );
 }
@@ -182,7 +179,7 @@ function Stage({
   auto,
   setAuto,
 }: DesignPreviewProps & { auto: boolean; setAuto: (v: boolean) => void }) {
-  const [data] = useState(() => sample ?? createFromTemplate(id, occasion));
+  const data = sample ?? createDesignSample(id, occasion);
   const [wishes] = useState(() => demoWishesFor(occasion));
   const [run, setRun] = useState(0);
   const [opening, setOpening] = useState(startWithOpening ?? false);
@@ -248,7 +245,7 @@ function Stage({
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-serif text-[1.5rem] leading-tight">{name}</h2>
           <p className="truncate text-[0.8rem] text-fg/85">
-            {meaning}
+            {data.heroPhoto?.startsWith("/collection/") ? "Add your own photo" : meaning}
             {place ? ` · ${place}` : ""}
           </p>
         </div>

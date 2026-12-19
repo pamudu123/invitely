@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { initials } from "@/lib/invitation/templates";
-import { CoverTitle, Hint, SkipButton, type RitualProps } from "./shared";
+import { CoverTitle, Hint, type RitualProps } from "./shared";
 
 /** Draw the curtains. Two velvet drapes part to reveal the invitation behind them. */
 export function CurtainRitual({ data, guestName, onOpen, onDone }: RitualProps) {
@@ -91,8 +91,6 @@ export function CurtainRitual({ data, guestName, onOpen, onDone }: RitualProps) 
         </button>
         <Hint text={data.ritualHint || "Draw the curtains"} className="mt-7 opacity-90" />
       </div>
-
-      {!open ? <SkipButton onSkip={draw} /> : null}
     </div>
   );
 }

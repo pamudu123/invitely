@@ -6,6 +6,17 @@
 .gallery-head h1 { font: 500 clamp(2.5rem, 4.7vw, 4.4rem)/1.04 var(--font-display); letter-spacing: -.045em; text-wrap: balance; }
 .gallery-head em { color: var(--color-brand); }
 .gallery-head p { margin-top: 10px; font-size: 1.075rem; color: var(--color-fg-2); }
+.gallery-names {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: var(--color-brand);
+  font-size: .95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .gallery-search {
   flex: none;
   width: min(29vw, 340px);
@@ -95,7 +106,8 @@
   .gallery-grid h2 { margin-top: 12px; font-size: 1.22rem; }
   .gallery-grid li > p { font-size: .86rem; margin-bottom: 10px; }
   .gallery-actions a { font-size: .85rem; gap: 3px; }
-  .gallery-grid li > p span, .gallery-actions svg { display: none; }
+  .gallery-grid li > p span { font-size: .8rem; color: var(--color-brand); }
+  .gallery-actions svg { display: none; }
 }
 @media (max-width: 360px) {
   .gallery-tools select:last-child { width: 108px; }

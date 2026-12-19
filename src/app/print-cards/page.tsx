@@ -2,6 +2,7 @@ import "@/components/site/frost/frost.css";
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PrintDetail } from "@/components/cards/PrintDetail";
 import { PrintPreview } from "@/components/cards/PrintPreview";
 import { SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { LikeButton, UnlikeButton } from "@/components/site/LikeButton";
@@ -57,12 +58,13 @@ export default function PrintCardsPage() {
               const wide = design.sizes[0].w > design.sizes[0].h * 1.3;
               return (
                 <li key={design.id} className="flex flex-col">
-                  <div className="@container rounded-2xl bg-[url('/collection/linen.webp')] bg-cover bg-center p-4 sm:p-6">
+                  <div className="@container relative rounded-2xl bg-[url('/collection/linen.webp')] bg-cover bg-center p-4 sm:p-6">
                     {/* The previews have a fixed width, so narrow columns zoom them down to fit. */}
                     <div className={`flex min-h-[20rem] items-center justify-center gap-4 [zoom:0.62] @min-[17rem]:[zoom:0.74] @min-[20rem]:[zoom:0.9] @min-[22rem]:[zoom:1] ${wide ? "flex-col" : ""}`}>
                       <PrintPreview design={design} data={data} width={wide ? 300 : 168} />
                       <PrintPreview design={design} data={data} side="back" width={wide ? 300 : 168} />
                     </div>
+                    <PrintDetail card={design} data={data} />
                   </div>
                   <div className="mt-5 flex items-start justify-between gap-3">
                     <div>

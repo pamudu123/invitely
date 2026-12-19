@@ -152,6 +152,7 @@ export interface AmbientControls {
   available: boolean;
   playing: boolean;
   start: () => void;
+  stop: () => void;
   toggle: () => void;
 }
 
@@ -218,5 +219,5 @@ export function useAmbient(music: MusicId, url?: string): AmbientControls {
 
   const toggle = useCallback(() => (playing ? stop() : start()), [playing, start, stop]);
 
-  return { available, playing, start, toggle };
+  return { available, playing, start, stop, toggle };
 }

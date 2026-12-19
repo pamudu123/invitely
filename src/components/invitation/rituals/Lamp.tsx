@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CoverTitle, Hint, SkipButton, type RitualProps } from "./shared";
+import { CoverTitle, Hint, type RitualProps } from "./shared";
 
 /**
  * Light the lamp. Every Sri Lankan celebration starts by lighting the oil lamp,
@@ -31,10 +31,10 @@ export function LampRitual({ data, guestName, onOpen, onDone }: RitualProps) {
         }}
       />
 
-      <div className="relative z-10 flex h-full flex-col items-center justify-between px-6 pb-[min(14%,8cqh)] pt-[min(13%,7cqh)]">
+      <div className="relative z-10 flex h-full flex-col items-center justify-center gap-[4cqh] px-6 pb-14 pt-6">
         <div
           className="transition-opacity duration-[1400ms]"
-          style={{ opacity: lit ? 1 : 0.42 }}
+          style={{ opacity: lit ? 1 : 0.9 }}
         >
           <CoverTitle data={data} guestName={guestName} />
         </div>
@@ -52,12 +52,12 @@ export function LampRitual({ data, guestName, onOpen, onDone }: RitualProps) {
             style={{
               background:
                 "radial-gradient(circle, rgba(255,214,150,0.5) 0%, rgba(255,180,90,0.16) 38%, transparent 68%)",
-              opacity: lit ? 1 : 0,
-              transform: `translate(-50%, -50%) scale(${lit ? 1.4 : 0.3})`,
+              opacity: lit ? 1 : 0.46,
+              transform: `translate(-50%, -50%) scale(${lit ? 1.4 : 0.85})`,
               transition: "transform 1.2s ease-out, opacity 0.8s ease-out",
             }}
           />
-          <svg viewBox="0 0 200 250" className="relative w-auto" style={{ height: "min(42cqh, 20rem, 87cqh - 21rem)" }} aria-hidden="true">
+          <svg viewBox="0 0 200 250" className="relative w-auto" style={{ height: "min(40cqh, 20rem, 66cqw)" }} aria-hidden="true">
             <defs>
               <linearGradient id="lamp-brass" x1="0" x2="1" y1="0" y2="0">
                 <stop offset="0" stopColor="#6f5220" />
@@ -98,6 +98,11 @@ export function LampRitual({ data, guestName, onOpen, onDone }: RitualProps) {
             <ellipse cx="100" cy="99" rx="61" ry="5.5" fill="#1c140c" opacity="0.78" />
             <path d="M38 109c16 10 38 15 62 15s46-5 62-15" fill="none" stroke="#fff" strokeOpacity="0.3" strokeWidth="1.2" strokeDasharray="1 5" strokeLinecap="round" />
 
+            <path d="M38 106Q100 128 162 106M52 121Q100 138 148 121" fill="none" stroke="#825116" strokeWidth=".8" />
+            {[-2, -1, 0, 1, 2].map((n) => (
+              <path key={n} d="M0 0q-7 4 0 8q7-4 0-8z" transform={`translate(${100 + n * 16} ${117 - n * n * 1.5}) rotate(${n * -6})`} fill="#f6dc96" stroke="#6e451b" strokeWidth=".65" />
+            ))}
+
             {/* Stem with turned knobs */}
             <path d="M93 131h14l2 14h-18z" fill="url(#lamp-brass)" />
             <ellipse cx="100" cy="150" rx="17" ry="7" fill="url(#lamp-brass)" />
@@ -127,8 +132,6 @@ export function LampRitual({ data, guestName, onOpen, onDone }: RitualProps) {
           transition: "transform 1.7s cubic-bezier(0.6, 0, 0.3, 1) 0.75s",
         }}
       />
-
-      {!lit ? <SkipButton onSkip={light} /> : null}
     </div>
   );
 }

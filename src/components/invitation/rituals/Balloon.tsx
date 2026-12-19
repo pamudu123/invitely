@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { burstConfetti } from "../Effects";
-import { CoverTitle, Hint, SkipButton, type RitualProps } from "./shared";
+import { CoverTitle, Hint, type RitualProps } from "./shared";
 
 function BalloonShape({ color, className = "", style }: { color: string; className?: string; style?: React.CSSProperties }) {
   return (
@@ -49,7 +49,7 @@ export function BalloonRitual({ data, guestName, onOpen, onDone }: RitualProps) 
           backgroundPosition: "12px 20px, 50px 70px",
         }}
       />
-      <div className="relative z-10 flex h-full flex-col items-center justify-between px-6 pb-[min(10%,8cqh)] pt-[min(12%,7cqh)]">
+      <div className="relative z-10 flex h-full flex-col items-center justify-between px-6 pb-16 pt-[min(12%,7cqh)]">
         <CoverTitle data={data} guestName={guestName} />
 
         <div className="relative flex items-end justify-center" style={{ height: "min(42cqh, 20rem)" }}>
@@ -82,7 +82,6 @@ export function BalloonRitual({ data, guestName, onOpen, onDone }: RitualProps) 
         <Hint text={data.ritualHint || "Pop the balloon"} className={`transition-opacity ${popped ? "opacity-0" : "opacity-80"}`} />
       </div>
       <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 z-20 h-full w-full" />
-      {!popped ? <SkipButton onSkip={pop} /> : null}
     </div>
   );
 }

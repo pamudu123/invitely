@@ -108,10 +108,10 @@ export function Hero({ data, labels, lang }: SectionProps) {
 
   if (layout === "arch") {
     return (
-      <header className="inv-paper relative flex flex-col items-center justify-center overflow-hidden px-7 py-14 text-center" style={{ minHeight: "var(--inv-screen)" }}>
+      <header className="inv-paper relative flex flex-col items-center justify-center overflow-hidden px-7 py-10 text-center" style={{ minHeight: "var(--inv-screen)" }}>
         <p className="inv-kicker inv-rise" style={rise(0)}>{kicker}</p>
         <div className="inv-rise relative mt-7" style={rise(1)}>
-          <div className="inv-arch relative mx-auto" style={{ width: "min(62cqw, 17rem)", aspectRatio: "3 / 4" }}>
+          <div className="inv-arch inv-arch-portrait relative mx-auto">
             <PhotoOrPlaceholder data={data} />
           </div>
           <div

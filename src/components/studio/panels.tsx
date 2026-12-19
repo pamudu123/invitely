@@ -132,6 +132,9 @@ export function SectionPanel({ id, ...props }: PanelProps & { id: Editor }) {
             <Field label={occ.name2Label ?? "Second name (optional)"}>
               <Input value={data.name2} maxLength={60} onChange={(e) => set({ name2: e.target.value })} />
             </Field>
+            {occ.hosts === "couple" && Math.max(data.name1.length, data.name2.length) > 14 && (
+              <p className="text-sm text-fg/80">For larger lettering, try first names here and put full names in your invitation message.</p>
+            )}
             <Field label="Line above the names">
               <Input value={data.kicker} maxLength={160} onChange={(e) => set({ kicker: e.target.value })} />
             </Field>
@@ -144,6 +147,9 @@ export function SectionPanel({ id, ...props }: PanelProps & { id: Editor }) {
 
           {(hasOwnPhotoSpace(theme.hero) || takesPhotoBehind(theme.hero)) && (
             <Group title="Cover photo">
+              {hasOwnPhotoSpace(theme.hero) && !data.heroPhoto && (
+                <p className="text-sm text-fg/80">Add your own picture here. Gallery samples stay out of your invitation.</p>
+              )}
               <PhotoPicker
                 label="Cover photo"
                 value={data.heroPhoto}

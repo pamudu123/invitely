@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { dateParts } from "@/lib/invitation/time";
-import { CoverTitle, Hint, SkipButton, type RitualProps } from "./shared";
+import { CoverTitle, Hint, type RitualProps } from "./shared";
 
 /** Scratch away the foil to reveal the date. */
 export function ScratchRitual({ data, guestName, onOpen, onDone }: RitualProps) {
@@ -153,7 +153,6 @@ export function ScratchRitual({ data, guestName, onOpen, onDone }: RitualProps) 
 
         <Hint text={data.ritualHint || "Scratch to reveal the date"} className={`transition-opacity duration-500 ${revealed ? "opacity-0" : "opacity-80"}`} />
       </div>
-      {!revealed ? <SkipButton onSkip={finish} /> : null}
     </div>
   );
 }

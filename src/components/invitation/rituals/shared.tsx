@@ -28,11 +28,11 @@ export function CoverTitle({
   const occ = getOccasion(data.occasion);
   const long = (data.name1 + data.name2).length > 22;
   return (
-    <div className={`text-center ${className}`}>
+    <div className={`inv-cover-title text-center ${className}`}>
       <p className="inv-kicker opacity-80">
         {guestName ? `For ${guestName}` : ["festive", "sports", "career"].includes(data.occasion) && data.kicker ? data.kicker : `${occ.label} invitation`}
       </p>
-      <h1 className={`inv-names mt-4 ${long ? "inv-names-long" : ""}`} style={{ fontSize: undefined }}>
+      <h1 className={`inv-names mt-4 ${long ? "inv-names-long" : ""}`}>
         <span className="block" style={{ fontSize: "0.72em" }}>{data.name1}</span>
         {data.name2 ? (
           <>
@@ -50,21 +50,8 @@ export function Hint({ text, className = "" }: { text: string; className?: strin
   return (
     <p className={`inv-kicker flex items-center justify-center gap-3 ${className}`}>
       <span className="h-px w-6 bg-current opacity-40" />
-      <span className="animate-pulse">{text}</span>
+      <span className="inv-hint">{text}</span>
       <span className="h-px w-6 bg-current opacity-40" />
     </p>
-  );
-}
-
-export function SkipButton({ onSkip, className = "" }: { onSkip: () => void; className?: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onSkip}
-      className={`absolute bottom-3 right-4 z-30 px-2 py-2 text-[0.62rem] uppercase tracking-[0.2em] opacity-40 transition-opacity hover:opacity-80 ${className}`}
-      style={{ fontFamily: "var(--inv-font-heading)" }}
-    >
-      Skip
-    </button>
   );
 }

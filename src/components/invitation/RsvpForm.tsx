@@ -132,8 +132,8 @@ export function RsvpSection({
       aria-pressed={attending === value}
       className="flex min-h-[3.4rem] flex-1 items-center justify-center gap-2 border px-3 text-center transition-colors"
       style={{
-        borderColor: attending === value ? "var(--inv-accent)" : "var(--inv-line)",
-        background: attending === value ? "var(--inv-accent)" : "transparent",
+        borderColor: attending === value ? "var(--inv-action)" : "var(--inv-line)",
+        background: attending === value ? "var(--inv-action)" : "transparent",
         color: attending === value ? "var(--inv-bg)" : "var(--inv-ink)",
         fontFamily: "var(--inv-font-heading)",
         fontSize: "1.02rem",
@@ -146,14 +146,14 @@ export function RsvpSection({
   );
 
   return (
-    <section className="inv-section" id="rsvp">
+    <section className="inv-section" id="rsvp" tabIndex={-1} aria-label="RSVP">
       <div className="inv-inner">
         <Reveal className="mb-8 text-center">
-          <p className="inv-eyebrow mb-3">RSVP</p>
+          <p className="inv-eyebrow mb-3" style={{ color: "var(--inv-action)" }}>RSVP</p>
           <h2 className="inv-heading">{labels.rsvp}</h2>
           <Divider kind={data.theme.ornament} className="mx-auto mt-5 w-40" style={{ color: "var(--inv-accent)" }} />
           {cfg.deadline ? (
-            <p className="inv-kicker mt-5" style={{ color: "var(--inv-muted)" }} suppressHydrationWarning>
+            <p className="inv-field-label mt-5" suppressHydrationWarning>
               {labels.replyBy} {formatLongDate(cfg.deadline, lang)}
             </p>
           ) : null}
@@ -162,7 +162,7 @@ export function RsvpSection({
         <Reveal delay={100}>
           {state === "done" ? (
             <div className="inv-card px-6 py-10 text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full" style={{ background: "var(--inv-accent)", color: "var(--inv-bg)" }}>
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full" style={{ background: "var(--inv-action)", color: "var(--inv-bg)" }}>
                 <Check size={22} />
               </span>
               <p className="inv-heading mt-5" style={{ fontSize: "2rem" }}>{labels.thanks}</p>
@@ -179,7 +179,7 @@ export function RsvpSection({
           ) : (
             <form onSubmit={submit} className="inv-card grid gap-4 px-5 py-6" noValidate>
               <label className="grid gap-1.5">
-                <span className="inv-kicker" style={{ fontSize: "0.62rem", color: "var(--inv-muted)" }}>{labels.yourName}</span>
+                <span className="inv-field-label">{labels.yourName}</span>
                 <input className="inv-input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} required />
               </label>
 
@@ -191,8 +191,8 @@ export function RsvpSection({
               {attending ? (
                 <>
                   {maxSeats > 1 ? (
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="inv-kicker" style={{ fontSize: "0.62rem", color: "var(--inv-muted)" }}>{labels.partySize}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span className="inv-field-label">{labels.partySize}</span>
                       <div className="flex items-center gap-1">
                         <button type="button" aria-label="Fewer" className="flex h-11 w-11 items-center justify-center border" style={{ borderColor: "var(--inv-line)" }} onClick={() => setPartySize((n) => Math.max(1, n - 1))}><Minus size={15} /></button>
                         <span className="inv-serif w-10 text-center text-2xl tabular-nums">{partySize}</span>
@@ -202,7 +202,7 @@ export function RsvpSection({
                   ) : null}
                   {cfg.askMeal && cfg.mealOptions.length ? (
                     <label className="grid gap-1.5">
-                      <span className="inv-kicker" style={{ fontSize: "0.62rem", color: "var(--inv-muted)" }}>{labels.meal}</span>
+                      <span className="inv-field-label">{labels.meal}</span>
                       <select className="inv-input" value={meal} onChange={(e) => setMeal(e.target.value)}>
                         {cfg.mealOptions.map((m) => <option key={m} value={m}>{m}</option>)}
                       </select>
@@ -210,7 +210,7 @@ export function RsvpSection({
                   ) : null}
                   {cfg.customQuestion ? (
                     <label className="grid gap-1.5">
-                      <span className="inv-kicker" style={{ fontSize: "0.62rem", color: "var(--inv-muted)" }}>{cfg.customQuestion}</span>
+                      <span className="inv-field-label">{cfg.customQuestion}</span>
                       <input className="inv-input" value={answer} onChange={(e) => setAnswer(e.target.value)} maxLength={200} />
                     </label>
                   ) : null}
@@ -218,13 +218,13 @@ export function RsvpSection({
               ) : null}
 
               <label className="grid gap-1.5">
-                <span className="inv-kicker" style={{ fontSize: "0.62rem", color: "var(--inv-muted)" }}>{labels.phone}</span>
+                <span className="inv-field-label">{labels.phone}</span>
                 <input className="inv-input" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" maxLength={30} />
               </label>
 
               {cfg.askMessage ? (
                 <label className="grid gap-1.5">
-                  <span className="inv-kicker" style={{ fontSize: "0.62rem", color: "var(--inv-muted)" }}>{labels.wishLabel}</span>
+                  <span className="inv-field-label">{labels.wishLabel}</span>
                   <textarea className="inv-input" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={400} style={{ resize: "vertical" }} />
                 </label>
               ) : null}

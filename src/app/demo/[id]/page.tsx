@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { InvitationView } from "@/components/invitation/InvitationView";
 import { demoWishesFor } from "@/lib/invitation/demo";
-import { createFromTemplate, getTemplate, templates } from "@/lib/invitation/templates";
+import { createDesignSample, getTemplate, templates } from "@/lib/invitation/templates";
 
 export function generateStaticParams() {
   return templates.map((t) => ({ id: t.id }));
@@ -19,7 +19,7 @@ async function Demo({ params }: { params: PageProps<"/demo/[id]">["params"] }) {
   const { id } = await params;
   const tpl = getTemplate(id);
   if (!tpl) notFound();
-  const data = createFromTemplate(tpl.id);
+  const data = createDesignSample(tpl.id);
   return <InvitationView data={data} wishes={demoWishesFor(data.occasion)} />;
 }
 

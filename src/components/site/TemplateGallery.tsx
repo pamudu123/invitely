@@ -1,18 +1,19 @@
 "use client";
 
-import { ArrowDown, ArrowRight, Heart, Search, X } from "lucide-react";
+import { ArrowDown, ArrowRight, Heart, PenLine, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type MouseEvent } from "react";
 import { DesignPreview } from "@/components/site/DesignPreview";
 import { LikeButton, UnlikeButton } from "@/components/site/LikeButton";
 import { FluidCover } from "@/components/site/TemplateCover";
-import { Button, Select } from "@/components/ui/kit";
+import { Button, Input, Select } from "@/components/ui/kit";
 import { useLikes } from "@/lib/client/likes";
+import { readPreviewNames, rememberPreviewNames, type PreviewNames } from "@/lib/client/previewNames";
 import { useSeason } from "@/lib/client/season";
 import { getOccasion, occasions } from "@/lib/invitation/occasions";
 import { ritualInfo } from "@/lib/invitation/rituals";
-import { createFromTemplate, galleryTemplates, watercolours, type TemplateDef } from "@/lib/invitation/templates";
+import { createDesignSample, galleryTemplates, watercolours, type TemplateDef } from "@/lib/invitation/templates";
 import type { OccasionId } from "@/lib/invitation/types";
 
 const items = galleryTemplates();
@@ -79,6 +80,18 @@ function GalleryView({ filter, mostLiked, preview, query, limit }: Selection) {
   const myPrinted = mine.filter((id) => id.startsWith("print-")).length;
   const [search, setSearch] = useState(query);
   const searchBox = useRef<HTMLInputElement>(null);
+  const namesDialog = useRef<HTMLDialogElement>(null);
+  const [names, setNames] = useState<PreviewNames | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- session storage is only available after hydration
+    setNames(readPreviewNames());
+  }, []);
+
+  function changeNames(value: PreviewNames | null) {
+    rememberPreviewNames(value);
+    setNames(value);
+    namesDialog.current?.close();
+  }
 
   function update(changes: Record<string, string | null>) {
     window.history.replaceState(null, "", address({ limit: null, ...changes }));
@@ -119,6 +132,10 @@ function GalleryView({ filter, mostLiked, preview, query, limit }: Selection) {
     window.history.replaceState(null, "", address({ preview: next.id }));
   };
   const occasionFor = (item: TemplateDef) => occasion && item.alsoFor.includes(occasion) ? occasion : item.occasion;
+  function sampleFor(item: TemplateDef) {
+    const data = createDesignSample(item.id, occasionFor(item));
+    return names && getOccasion(data.occasion).hosts === "couple" ? { ...data, ...names, hashtag: "" } : data;
+  }
   const back = new URLSearchParams();
   if (occasion) back.set("occasion", occasion);
   if (filter === "liked") back.set("show", "liked");
@@ -139,6 +156,11 @@ function GalleryView({ filter, mostLiked, preview, query, limit }: Selection) {
         <div>
           <h1>{occasion ? getOccasion(occasion).label : filter === "liked" ? "Your favourite" : "Invitation"} <em>{occasion ? "invitations" : "designs"}</em></h1>
           <p>Preview a design, then personalise it for free.</p>
+          {shown.some((item) => getOccasion(occasionFor(item)).hosts === "couple") && (
+            <button className="gallery-names" type="button" aria-haspopup="dialog" onClick={() => namesDialog.current?.showModal()}>
+              <PenLine size={16} /> {names ? "Edit preview names" : "Try your names"}
+            </button>
+          )}
         </div>
         <div className="gallery-search">
           <Search aria-hidden="true" size={19} />
@@ -147,6 +169,27 @@ function GalleryView({ filter, mostLiked, preview, query, limit }: Selection) {
           {search && <button type="button" aria-label="Clear search" onClick={() => { find(""); searchBox.current?.focus(); }}><X size={18} /></button>}
         </div>
       </header>
+      <dialog ref={namesDialog} onClose={(e) => e.currentTarget.querySelector("form")?.reset()} aria-labelledby="names-title" className="m-auto w-[min(92vw,26rem)] rounded-3xl bg-page p-6 text-fg backdrop:bg-black/50">
+        <form key={JSON.stringify(names)} className="grid gap-4" onSubmit={(e) => {
+          e.preventDefault();
+          const fields = new FormData(e.currentTarget);
+          changeNames({ name1: String(fields.get("first")).trim(), name2: String(fields.get("second")).trim() });
+        }}>
+          <div className="flex items-center justify-between">
+            <h2 id="names-title" className="font-serif text-3xl">Try your names</h2>
+            <button type="button" aria-label="Close" className="grid size-11 place-items-center" onClick={() => namesDialog.current?.close()}><X size={20} /></button>
+          </div>
+          <p className="text-sm text-fg-2">See your first names on designs for couples. Existing drafts keep their own names.</p>
+          <label className="grid gap-1 text-sm">First name
+            <Input className="text-base" name="first" required pattern=".*\S.*" maxLength={24} defaultValue={names?.name1} />
+          </label>
+          <label className="grid gap-1 text-sm">Partner’s first name
+            <Input className="text-base" name="second" required pattern=".*\S.*" maxLength={24} defaultValue={names?.name2} />
+          </label>
+          <Button type="submit">Preview names</Button>
+          {names && <button type="button" className="min-h-11 text-sm underline" onClick={() => changeNames(null)}>Restore sample names</button>}
+        </form>
+      </dialog>
       <div className="gallery-tools">
         <Select aria-label="Filter by occasion" value={filter} onChange={(e) => choose(e.target.value)}>
           {filter === "liked" && <option value="liked" disabled>Your likes</option>}
@@ -185,7 +228,7 @@ function GalleryView({ filter, mostLiked, preview, query, limit }: Selection) {
             <li key={item.id}>
               <div className="relative">
                 <Link href={previewHref} prefetch={false} onClick={openPreview(item.id)} className="gallery-mount" aria-haspopup="dialog" aria-label={`Preview ${item.name}`}>
-                  <FluidCover data={createFromTemplate(item.id, target)} />
+                  <FluidCover data={sampleFor(item)} />
                 </Link>
                 <LikeButton id={item.id} name={item.name} className="absolute top-2 right-2" />
               </div>
@@ -212,6 +255,7 @@ function GalleryView({ filter, mostLiked, preview, query, limit }: Selection) {
       {current && (
         <DesignPreview
           id={current.id}
+          sample={sampleFor(current)}
           name={current.name}
           meaning={current.meaning}
           occasion={occasionFor(current)}

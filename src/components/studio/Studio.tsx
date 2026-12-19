@@ -7,10 +7,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { saveInvitationAction, type OwnerInput } from "@/app/actions/invitations";
 import { replacePhotos, uploadPhotos } from "@/lib/client/uploads";
 import { Button, Field, Input } from "@/components/ui/kit";
+import { readPreviewNames } from "@/lib/client/previewNames";
 import { rememberCard } from "@/lib/client/cards";
 import { clearDraft, localDraft, storeDraft } from "@/lib/client/drafts";
 import { emptyCardDesign } from "@/lib/invitation/cardDesign";
-import { allSections } from "@/lib/invitation/occasions";
+import { allSections, getOccasion } from "@/lib/invitation/occasions";
 import { limitError, type Editor } from "@/lib/invitation/studio";
 import { applyTemplateDesign, createFromTemplate, displayNames, getTemplate } from "@/lib/invitation/templates";
 import { todayPlus } from "@/lib/invitation/time";
@@ -140,6 +141,10 @@ export function Studio({ saved, templateId, occasion, paletteId, print, backTo, 
     } else {
       // Never carry sample contact numbers or hashtags into a new invitation.
       next = { ...createFromTemplate(tpl?.id ?? "pahana", occasion, todayPlus(0)), hashtag: "", contacts: [] };
+      if (backTo?.startsWith("/templates") && getOccasion(next.occasion).hosts === "couple") {
+        const names = readPreviewNames();
+        if (names) next = { ...next, ...names };
+      }
     }
     if (paletteId) next = { ...next, theme: { ...next.theme, paletteId, custom: undefined } };
     if (print) {
@@ -153,7 +158,7 @@ export function Studio({ saved, templateId, occasion, paletteId, print, backTo, 
     setResumed(Boolean(draft));
     setSaveState(draft ? "local" : "idle");
     setReady(true);
-  }, [saved, templateId, occasion, paletteId, print, sessionKey, clearBackup]);
+  }, [saved, templateId, occasion, paletteId, print, sessionKey, clearBackup, backTo]);
 
   const persist = useCallback(
     async (newOwner?: OwnerInput): Promise<"ok" | "busy" | "error"> => {

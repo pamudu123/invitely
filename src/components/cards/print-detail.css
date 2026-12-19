@@ -1,0 +1,24 @@
+html:has(.print-detail[open]) { overflow: hidden; }
+.print-detail {
+  margin: auto;
+  width: min(96vw, 76rem);
+  max-height: 94dvh;
+  border-radius: 16px;
+  overscroll-behavior: contain;
+  background: var(--color-page);
+  color: var(--color-fg);
+}
+.print-detail::backdrop { background: #101712b8; }
+.print-faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 16px;
+  padding: 2vw;
+  background: var(--home-tint, #efe9df) url("/collection/linen.webp") center / cover;
+}
+.print-faces > div {
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+}
+.print-faces > div > div { zoom: min(1, tan(atan2(100cqw, var(--face-width)))); }
