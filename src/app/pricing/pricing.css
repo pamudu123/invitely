@@ -1,0 +1,203 @@
+.pricing {
+  --gold: #a4834b;
+  position: relative;
+  isolation: isolate;
+  padding-top: var(--nav-h);
+}
+.pricing em, .pricing .frost-link, .pricing li svg { color: var(--color-brand); }
+.pricing .frost-link { gap: 10px; margin-top: 16px; }
+.pricing li { display: flex; gap: 10px; line-height: 1.45; }
+.pricing li svg { flex: none; margin-top: .18em; }
+
+/* The lake and the villa frame the title, fading into the paper behind the plans. */
+.pricing-landscape {
+  --painting: url("/collection/alpine.webp");
+  position: absolute;
+  z-index: -1;
+  inset: var(--nav-h) 0 auto;
+  height: clamp(26rem, 36vw, 39rem);
+  background: #faf6ec;
+  mask-image: linear-gradient(black 50%, transparent);
+}
+html[data-season="spring"] .pricing-landscape { --painting: url("/collection/como.webp"); }
+html[data-season="summer"] .pricing-landscape { --painting: url("/collection/amalfi.webp"); }
+html[data-season="autumn"] .pricing-landscape { --painting: url("/collection/ambleside.webp"); }
+.pricing-landscape::before, .pricing-landscape::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 42%;
+  background: var(--painting) right 87% / cover;
+  mask-image: linear-gradient(90deg, transparent 15%, black 82%);
+}
+.pricing-landscape::before {
+  left: 0;
+  background-position: left 84%;
+  background-size: 155% auto;
+  mask-image: linear-gradient(270deg, transparent 15%, black 82%);
+}
+.pricing-intro { text-align: center; padding-block: clamp(32px, 3.3vw, 56px) 54px; }
+.pricing-ornament { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--gold); }
+.pricing-ornament::before, .pricing-ornament::after {
+  content: "";
+  width: 52px;
+  height: 17px;
+  background: currentColor;
+  mask: url("/collection/sprig.svg") center / contain no-repeat;
+}
+.pricing-ornament::after { transform: scaleX(-1); }
+.pricing-intro h1 {
+  margin-top: 10px;
+  font: 500 clamp(3.1rem, 6.1vw, 5.75rem)/1 var(--font-display);
+  letter-spacing: -.045em;
+}
+.pricing-intro p {
+  max-width: min(50ch, 48vw);
+  margin: 14px auto 24px;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.pricing-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 1.75vw, 28px); }
+.pricing-plans article {
+  position: relative;
+  padding: clamp(20px, 2.1vw, 34px);
+  border: 1px solid color-mix(in srgb, var(--gold) 39%, transparent);
+  border-radius: var(--radius-card);
+  background: var(--color-page-2);
+  box-shadow: 0 10px 32px -14px rgb(63 50 23 / 15%);
+}
+.pricing-plans .featured {
+  border-color: var(--color-brand);
+  background: color-mix(in srgb, var(--color-brand) 5%, var(--color-page-2));
+  box-shadow: 0 14px 34px -18px color-mix(in srgb, var(--color-brand) 36%, transparent);
+}
+.pricing-pick {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 18px;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  border-radius: var(--radius-pill);
+  font-size: .84rem;
+  font-weight: 600;
+}
+.pricing-pick .season-mark { color: #f1d59d; }
+.pricing-plans header {
+  position: relative;
+  padding-block: 4px 22px;
+  border-bottom: 1px solid var(--color-rule);
+  margin-bottom: 22px;
+}
+.pricing-plans header::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -3%;
+  width: 36%;
+  aspect-ratio: 1;
+  background: url("/collection/steps.webp") center / 300% 100%;
+  mix-blend-mode: multiply;
+}
+.pricing-plans [data-plan="signature"] header::after { background-position: right; }
+.pricing-plans [data-plan="duo"] header::after { background-position: left; }
+.pricing-plans h2, .pricing-services h3, #personalise h3, .pricing-print h2 {
+  font: 600 clamp(2rem, 2.75vw, 2.65rem)/1.1 var(--font-display);
+  letter-spacing: -.03em;
+}
+.pricing-plans header p { margin-top: 10px; color: var(--color-fg-2); font-size: .9rem; }
+.pricing-plans strong {
+  margin-right: 4px;
+  font: 450 clamp(2.25rem, 3.3vw, 3.25rem)/1.1 var(--font-title);
+  color: var(--color-brand);
+  letter-spacing: -.04em;
+}
+.pricing-plans ul, .pricing-services ul { display: grid; gap: 11px; }
+.pricing-saving {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-rule);
+  color: var(--color-brand);
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.pricing-design { padding-block: 44px 56px; text-align: center; }
+.pricing-design h2 { font: 500 1.65rem/1.25 var(--font-title); }
+.pricing-design ul { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 28px; margin-top: 16px; }
+.pricing-design li { font-size: .97rem; color: var(--color-fg-2); }
+
+#design-services, #personalise { scroll-margin-top: calc(var(--nav-h) + 16px); }
+#services-title { text-align: center; margin: 0 auto 36px; }
+.pricing-services, .pricing-print { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; }
+.pricing-services article { display: flex; flex-direction: column; }
+.service-art { position: relative; aspect-ratio: 2.9; overflow: hidden; border-radius: var(--radius-cover); margin-bottom: 22px; }
+.service-art img { object-fit: cover; }
+.pricing-services article:first-child img { object-position: center 56%; }
+.pricing-services h3, .pricing-print h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; }
+.pricing-services h3 { justify-content: space-between; }
+.pricing-services p, #personalise p, .pricing-print p { color: var(--color-fg-2); font-size: var(--text-body); line-height: 1.6; }
+.pricing-services p, #personalise p, .pricing-services details, .pricing-services ul { margin-top: 12px; }
+.service-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: auto; padding-top: 24px; }
+.service-actions .frost-link { margin: 0; }
+#personalise { margin-top: 50px; border-top: 1px solid var(--color-rule); padding-top: 42px; }
+.service-gallery { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 16px; margin-top: 25px; }
+.service-gallery [data-art] { display: block; position: relative; aspect-ratio: 4/5; overflow: hidden; border-radius: 12px; background: #fffaf0; }
+.service-gallery img { object-fit: cover; object-position: center 75%; transition: transform .4s var(--ease-arrive); }
+.service-gallery button:hover img { transform: scale(1.04); }
+.service-gallery :is([data-art="poruwa"], [data-art="nilmal"], [data-art="siyapatha"]) img { object-fit: contain; }
+.service-gallery button span:last-child { display: flex; align-items: center; justify-content: space-between; font: 450 clamp(1rem, 1.35vw, 1.27rem) var(--font-title); margin-top: 10px; }
+#personalise > button { display: flex; margin: 28px auto 0; }
+.design-request {
+  margin: auto;
+  width: min(35rem, calc(100% - 24px));
+  max-height: 92dvh;
+  padding: clamp(22px, 4vw, 36px);
+  border-radius: var(--radius-card);
+  background: var(--color-page);
+  color: var(--color-fg);
+  overscroll-behavior: contain;
+}
+.design-request::backdrop { background: rgb(17 24 20 / 55%); }
+.pricing-print { padding-block: 52px; border-bottom: 1px solid var(--color-rule); }
+.pricing-print svg { color: var(--color-brand); stroke-width: 1.5; }
+.pricing-print h2 { margin-top: 12px; }
+.pricing-print small { font: 400 1rem var(--font-body); letter-spacing: 0; }
+.pricing .frost-faq summary span:first-child { font: 420 clamp(1.16rem, 1.6vw, 1.4rem)/1.4 var(--font-title); }
+
+@media (max-width: 70rem) {
+  .pricing-plans header::after { width: 30%; }
+}
+@media (max-width: 60rem) {
+  .service-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pricing-intro p { max-width: 36ch; }
+  .pricing-plans { font-size: .94rem; }
+  .pricing-design ul { display: grid; grid-template-columns: auto auto; text-align: left; }
+}
+@media (max-width: 51rem) {
+  .pricing-landscape { height: 24rem; }
+  .pricing-landscape::before, .pricing-landscape::after { width: 32%; background-size: auto 125%; }
+  .pricing-intro p { max-width: 28ch; }
+  .pricing-intro { padding-bottom: 38px; }
+  .pricing-plans, .pricing-services, .pricing-print { grid-template-columns: 1fr; gap: 32px; }
+  .pricing-plans, .pricing-design, .pricing-services, .pricing-print, #personalise { width: 100%; max-width: 32rem; margin-inline: auto; }
+  .service-art { aspect-ratio: 2.25; }
+  .pricing-services h3, .pricing-print h2 { font-size: 1.85rem; gap: 6px 12px; }
+  .service-actions .frost-btn { font-size: .96rem; padding-inline: 18px; }
+  .pricing-plans article { padding: 24px; }
+  .pricing-plans header::after { width: min(36%, 108px); }
+  .pricing-design ul { grid-template-columns: auto; }
+}
+@media (max-width: 32rem) {
+  .service-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pricing-landscape {
+    mask-image: linear-gradient(black 70%, transparent), radial-gradient(ellipse 64% 46% at 50% 24%, transparent 60%, black 100%);
+    mask-composite: intersect;
+  }
+  .pricing-landscape::before, .pricing-landscape::after { width: 46%; }
+}
