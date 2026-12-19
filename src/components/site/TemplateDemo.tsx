@@ -6,7 +6,7 @@ import { InvitationView } from "@/components/invitation/InvitationView";
 import { ButtonLink, PhoneFrame } from "@/components/ui/kit";
 import { demoWishesFor } from "@/lib/invitation/demo";
 import { getOccasion } from "@/lib/invitation/occasions";
-import { createFromTemplate } from "@/lib/invitation/templates";
+import { createDesignSample } from "@/lib/invitation/templates";
 import type { OccasionId } from "@/lib/invitation/types";
 
 /** Live demo of one design with an occasion switch. */
@@ -14,7 +14,7 @@ export function TemplateDemo({ templateId, occasionIds, initial, header }: { tem
   const [occasion, setOccasion] = useState<OccasionId>(initial);
   const [key, setKey] = useState(0);
   const [width, setWidth] = useState(320);
-  const data = createFromTemplate(templateId, occasion);
+  const data = createDesignSample(templateId, occasion);
 
   useEffect(() => {
     const update = () => setWidth(Math.round(Math.max(250, Math.min(350, window.innerWidth - 64, (window.innerHeight - 170) * (390 / 844)))));

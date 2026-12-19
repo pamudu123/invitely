@@ -4,14 +4,15 @@ import { useRef, useState } from "react";
 import { sceneInfo, themeScene } from "@/lib/invitation/scenes";
 import { SceneBackdrop } from "../scene3d/backdrops";
 import { SceneStill, useScene } from "../scene3d/useScene";
-import { CoverTitle, Hint, SkipButton, type RitualProps } from "./shared";
+import { CoverTitle, Hint, type RitualProps } from "./shared";
 
 /** Plays the scene's own action: the ball hits the stumps, the gavel falls, the laptop opens. */
 export function PlayRitual({ data, guestName, onOpen, onDone }: RitualProps) {
   const scene = themeScene(data.theme);
   const info = sceneInfo[scene];
-  const { layerRef, frameRef, handle, state } = useScene({ scene, live: true, pose: 0 });
   const [started, setStarted] = useState(false);
+  // When the still already shows the first pose, Skip shouldn't have to wait for WebGL.
+  const { layerRef, frameRef, handle, state } = useScene({ scene, live: started || info.rest === 1, pose: 0 });
   const finished = useRef(false);
 
   const finish = () => {
@@ -24,7 +25,8 @@ export function PlayRitual({ data, guestName, onOpen, onDone }: RitualProps) {
     setStarted(true);
     onOpen();
     // On a slow connection, wait a moment for the scene and then go on without it.
-    for (let i = 0; i < 12 && !handle.current && state === "loading"; i++) await new Promise((r) => setTimeout(r, 100));
+    for (let i = 0; i < 15 && !handle.current; i++) await new Promise((r) => setTimeout(r, 100));
+    if (!layerRef.current) return;
     if (!handle.current) {
       window.setTimeout(finish, 350);
       return;
@@ -48,7 +50,7 @@ export function PlayRitual({ data, guestName, onOpen, onDone }: RitualProps) {
         style={{ background: "radial-gradient(85% 48% at 50% 60%, color-mix(in srgb, var(--inv-accent) 42%, var(--inv-deep)), transparent 74%)" }}
       />
       <SceneBackdrop scene={scene} plane="wall" />
-      <div className="flex h-full flex-col items-center px-6 pb-[min(16%,8cqh)] pt-[min(13%,7cqh)]">
+      <div className="flex h-full flex-col items-center px-6 pb-16 pt-[min(13%,7cqh)]">
         <div className={`transition-opacity duration-500 ${started ? "opacity-40" : ""}`}><CoverTitle data={data} guestName={guestName} /></div>
         <div className="flex min-h-0 w-full flex-1 items-center justify-center">
           <div ref={frameRef} className="pointer-events-none shrink-0" style={{ width: "min(112cqw, 58cqh)", aspectRatio: "1", margin: "-6% -20%" }}>
@@ -58,18 +60,9 @@ export function PlayRitual({ data, guestName, onOpen, onDone }: RitualProps) {
       </div>
       <div ref={layerRef} className="pointer-events-none absolute inset-0 z-10" />
       <button type="button" onClick={() => void start()} disabled={started} aria-label={data.ritualHint || info.verb} className="absolute inset-0 z-20 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current" />
-      <div className={`pointer-events-none absolute inset-x-0 bottom-[8%] z-20 transition-opacity ${started ? "opacity-0" : "opacity-95"}`}>
+      <div className={`pointer-events-none absolute inset-x-0 bottom-[max(3.5rem,8%)] z-20 transition-opacity ${started ? "opacity-0" : "opacity-95"}`}>
         <Hint text={data.ritualHint || info.verb} />
       </div>
-      {!started ? (
-        <SkipButton
-          onSkip={() => {
-            setStarted(true);
-            onOpen();
-            finish();
-          }}
-        />
-      ) : null}
     </div>
   );
 }

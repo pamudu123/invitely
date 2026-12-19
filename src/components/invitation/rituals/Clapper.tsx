@@ -4,7 +4,7 @@ import { useState } from "react";
 import { getOccasion } from "@/lib/invitation/occasions";
 import { displayNames } from "@/lib/invitation/templates";
 import { formatLongDate } from "@/lib/invitation/time";
-import { Hint, SkipButton, type RitualProps } from "./shared";
+import { Hint, type RitualProps } from "./shared";
 
 const stripes = "repeating-linear-gradient(115deg, #f4efe4 0 9%, #141414 9% 18%)";
 
@@ -74,7 +74,6 @@ export function ClapperRitual({ data, guestName, onOpen, onDone }: RitualProps) 
 
         <Hint text={data.ritualHint || "Tap for action"} className={`transition-opacity duration-300 ${shut ? "opacity-0" : "opacity-90"}`} />
       </div>
-      {!shut ? <SkipButton onSkip={clap} /> : null}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { initials } from "@/lib/invitation/templates";
-import { CoverTitle, Hint, SkipButton, type RitualProps } from "./shared";
+import { CoverTitle, Hint, type RitualProps } from "./shared";
 
 function Panel({ className = "" }: { className?: string }) {
   return (
@@ -77,7 +77,7 @@ export function DoorsRitual({ data, guestName, onOpen, onDone }: RitualProps) {
       ))}
 
       <div
-        className="relative z-10 flex h-full flex-col items-center justify-between px-8 pb-[min(12%,8cqh)] pt-[min(14%,7cqh)] transition-opacity duration-500"
+        className="relative z-10 flex h-full flex-col items-center justify-between px-8 pb-16 pt-[min(14%,7cqh)] transition-opacity duration-500"
         style={{ opacity: open ? 0 : 1, textShadow: "0 2px 12px rgba(0,0,0,0.6)" }}
       >
         <CoverTitle data={data} guestName={guestName} />
@@ -102,8 +102,6 @@ export function DoorsRitual({ data, guestName, onOpen, onDone }: RitualProps) {
           <Hint text={data.ritualHint || "Open the doors"} className="mt-7 opacity-90" />
         </div>
       </div>
-
-      {!open ? <SkipButton onSkip={push} /> : null}
     </div>
   );
 }

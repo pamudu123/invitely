@@ -23,7 +23,10 @@ export function IllustratedCard({ data, layout, lang = "en", format = "web", kic
   const date = dateParts(data.date, lang);
   const longest = Math.max(1, data.name1.length, data.name2.length);
   const fit = (scene && !tall ? 40 : 72) / (longest * getFontPair(data.theme.fontPair).glyph);
-  const style = { "--name-fit": Math.max(4, fit) + "cqw" } as CSSProperties;
+  // Paper designs can grow vertically on the web. Let full names wrap before
+  // shrinking script to the size of body text. Leave output for print unchanged.
+  const minSize = format === "web" && !scene ? 9 : 4;
+  const style = { "--name-fit": Math.max(minSize, fit) + "cqw" } as CSSProperties;
   const art = "/collection/" + layout + ".webp";
   // The card exporter embeds image elements, including the transparent floral corners.
   const picture = (className: string) => (

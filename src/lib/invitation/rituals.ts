@@ -8,7 +8,7 @@ export const ritualInfo: Record<RitualId, { label: string; verb: string; descrip
   lotus: { label: "Open the lotus", verb: "Touch the lotus to open", description: "A lotus bud opens petal by petal." },
   scratch: { label: "Scratch the foil", verb: "Scratch to reveal the date", description: "Guests scratch gold foil to uncover your date." },
   balloon: { label: "Pop the balloon", verb: "Pop the balloon", description: "A balloon pops into a burst of confetti." },
-  betel: { label: "Accept the betel", verb: "Accept the betel leaves", description: "A sheaf of betel leaves is offered, the way families have always invited each other." },
+  betel: { label: "Betel leaves", verb: "Tap the leaves to open", description: "A sheaf of betel leaves is offered, the way families have always invited each other." },
   doors: { label: "Open the doors", verb: "Open the doors", description: "Carved wooden doors swing open onto your invitation." },
   clapper: { label: "Snap the clapper", verb: "Tap for action", description: "A film clapperboard snaps shut and the show begins." },
   gift: { label: "Open the gift", verb: "Open the gift", description: "The lid lifts off a wrapped box in a burst of sparkle." },

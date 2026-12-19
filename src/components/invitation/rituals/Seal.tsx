@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { initials } from "@/lib/invitation/templates";
-import { CoverTitle, Hint, SkipButton, type RitualProps } from "./shared";
+import { CoverTitle, Hint, type RitualProps } from "./shared";
 
 /** Break the wax seal. The flap lifts and the envelope falls away. */
 export function SealRitual({ data, guestName, onOpen, onDone }: RitualProps) {
@@ -37,9 +37,9 @@ export function SealRitual({ data, guestName, onOpen, onDone }: RitualProps) {
           <path d="M0 100L50 52L100 100" fill="none" style={{ stroke: "var(--inv-line)" }} strokeWidth="0.25" vectorEffect="non-scaling-stroke" />
           <path d="M0 100L50 52L100 100Z" style={{ fill: paperDark }} opacity="0.35" />
         </svg>
-        <div className="absolute inset-x-0 bottom-[9%] px-8">
+        <div className="absolute inset-x-0 bottom-[max(3.5rem,9%)] px-8">
           <CoverTitle data={data} guestName={guestName} />
-          <Hint text={data.ritualHint || "Break the seal"} className={`mt-9 transition-opacity ${open ? "opacity-0" : "opacity-80"}`} />
+          <Hint text={data.ritualHint || "Break the seal"} className={`inv-seal-hint transition-opacity ${open ? "opacity-0" : "opacity-80"}`} />
         </div>
       </div>
 
@@ -68,7 +68,7 @@ export function SealRitual({ data, guestName, onOpen, onDone }: RitualProps) {
         type="button"
         onClick={breakSeal}
         aria-label={data.ritualHint || "Break the seal"}
-        className="absolute left-1/2 top-[45%] z-10 h-28 w-28 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4"
+        className="inv-seal absolute left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4"
       >
         {!open ? <span className="absolute inset-2 rounded-full border animate-pulse-ring" style={{ borderColor: wax }} /> : null}
         <span
@@ -114,8 +114,6 @@ export function SealRitual({ data, guestName, onOpen, onDone }: RitualProps) {
           </span>
         ))}
       </button>
-
-      {!open ? <SkipButton onSkip={breakSeal} className={gilded ? "bottom-5! right-5! opacity-85!" : ""} /> : null}
     </div>
   );
 }

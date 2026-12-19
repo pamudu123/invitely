@@ -258,7 +258,11 @@ export function getFontPair(id: FontPairId): FontPairDef {
 export function themeVars(theme: ThemeConfig): Record<string, string> {
   const p = getPalette(theme);
   const f = getFontPair(theme.fontPair);
+  // Pale metallic accents suit ornament, but can be hard to read on a button.
+  const useAccent = contrast(p.accent, p.bg) >= 4.5;
+  const useDeep = !p.dark && contrast(p.deep, p.bg) >= 4.5;
   return {
+    "--inv-action": useAccent ? p.accent : useDeep ? p.deep : p.ink,
     "--inv-bg": p.bg,
     "--inv-surface": p.surface,
     "--inv-ink": p.ink,

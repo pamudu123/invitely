@@ -1,12 +1,12 @@
 "use client";
 
-import { Music, VolumeX } from "lucide-react";
+import { MailCheck, MapPin, Music, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { getLabels, languageNames } from "@/lib/invitation/labels";
 import { photoBehindCover } from "@/lib/invitation/cover";
 import { getPalette, themeVars } from "@/lib/invitation/theme";
 import { usesScene } from "@/lib/invitation/scenes";
-import { zonedToUtc } from "@/lib/invitation/time";
+import { mapLinkUrl, zonedToUtc } from "@/lib/invitation/time";
 import type { GuestContext, InvitationData, LanguageId, SectionId, WishItem } from "@/lib/invitation/types";
 import { useAmbient } from "./ambient";
 import { AmbientEffect } from "./Effects";
@@ -78,6 +78,7 @@ export function InvitationView({
 }: InvitationViewProps) {
   const hasRitual = data.theme.ritual !== "none" && !skipRitual;
   const [opened, setOpened] = useState(!hasRitual);
+  const [skipped, setSkipped] = useState(false);
   const [coverGone, setCoverGone] = useState(!hasRitual);
   const [lang, setLang] = useState<LanguageId>(initialLanguage ?? data.language);
   const music = useAmbient(data.theme.music, data.theme.musicUrl);
@@ -130,6 +131,7 @@ export function InvitationView({
   const startMusic = music.start;
   const handleOpen = useCallback(() => {
     setOpened(true);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setCoverGone(true);
     startMusic();
   }, [startMusic]);
 
@@ -177,8 +179,13 @@ export function InvitationView({
     behind ? { "--cover-mount": "transparent", "--cover-paper": `color-mix(in srgb, var(--inv-bg) ${data.coverWash}%, transparent)` } : {}
   ) as CSSProperties;
 
+  const mapQuery = (data.mapQuery || [data.venueName, data.venueAddress].join(" ")).trim();
+  const showMap = sections.includes("venue") && mapQuery;
+  const showReply = sections.includes("rsvp") && data.rsvp.enabled &&
+    (!data.rsvp.deadline || now === null || now <= zonedToUtc(data.rsvp.deadline, "23:59", data.timezone) + 60_000);
+
   const content = (
-    <div className={`inv-root ${opened ? "" : "inv-waiting"}`} lang={activeLang}>
+    <div className={`inv-root ${skipped ? "inv-skipped" : opened ? "" : "inv-waiting"}`} lang={activeLang} inert={!coverGone}>
       <div data-section="cover" style={{ position: "relative", isolation: "isolate", ...coverVars }}>
         {behind ? (
           <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
@@ -191,6 +198,25 @@ export function InvitationView({
           <Hero {...common} />
         </SceneLiveContext>)}
       </div>
+      {!editSection && phase !== "after" && (showMap || showReply) && (
+        <div className="inv-quick-actions">
+          {showMap && (
+            <a className="inv-btn" href={mapLinkUrl(mapQuery)} target="_blank" rel="noopener noreferrer">
+              <MapPin size={16} /> {labels.openMaps}
+            </a>
+          )}
+          {showReply && (
+            <button type="button" className="inv-btn inv-btn-solid" onClick={(event) => {
+              // A preview and a full invitation can coexist. Only move this invitation.
+              const target = event.currentTarget.closest(".inv-root")?.querySelector<HTMLElement>('[data-section="rsvp"] section');
+              target?.focus({ preventScroll: true });
+              target?.scrollIntoView({ block: "start", behavior: "instant" });
+            }}>
+              <MailCheck size={16} /> RSVP
+            </button>
+          )}
+        </div>
+      )}
       {sections.map(renderSection)}
       <div data-section="footer" style={{ position: "relative" }}>
         {wrap("footer", <Footer {...common} branding={branding} />)}
@@ -222,6 +248,12 @@ export function InvitationView({
           guestName={guest?.name}
           fixed={!embedded}
           onOpen={handleOpen}
+          onSkip={() => {
+            music.stop();
+            setSkipped(true);
+            setOpened(true);
+            setCoverGone(true);
+          }}
           onFinished={() => setCoverGone(true)}
         />
       ) : null}

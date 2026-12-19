@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { initials } from "@/lib/invitation/templates";
 import { formatLongDate } from "@/lib/invitation/time";
 import { CornerFrame, Crest, Divider } from "../ornaments";
-import { Hint, SkipButton, type RitualProps } from "./shared";
+import { Hint, type RitualProps } from "./shared";
 import "./storybook.css";
 
 export function Storybook({ data, guestName, onOpen, onDone }: RitualProps) {
@@ -21,9 +21,9 @@ export function Storybook({ data, guestName, onOpen, onDone }: RitualProps) {
     onDone();
   }
 
-  function open(skip: boolean) {
+  function open() {
     if (phase === "closed") onOpen();
-    if (skip || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
     setPhase("opening");
     timer.current = window.setTimeout(finish, 3400);
   }
@@ -37,7 +37,7 @@ export function Storybook({ data, guestName, onOpen, onDone }: RitualProps) {
         {guestName && <p className="inv-kicker">For {guestName}</p>}
         <p className="iv-book-names">{data.name1}{data.name2 && <> &amp; {data.name2}</>}</p>
         <p className="inv-kicker">{formatLongDate(data.date, data.language)}</p>
-        <button type="button" aria-label={hint} onClick={() => open(false)} disabled={phase !== "closed"}>
+        <button type="button" aria-label={hint} onClick={open} disabled={phase !== "closed"}>
           <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="2.3" aria-hidden="true">
             <circle cx="39" cy="53" r="20" /><circle cx="61" cy="53" r="20" />
             <path d="M54 25l4-4h7l4 4-8 8zM54 25h15M61 26v6" />
@@ -60,7 +60,6 @@ export function Storybook({ data, guestName, onOpen, onDone }: RitualProps) {
           ))}
         </div>
       )}
-      {phase !== "done" && <SkipButton className="!opacity-100 rounded-full bg-black/70 text-white" onSkip={() => open(true)} />}
     </div>
   );
 }

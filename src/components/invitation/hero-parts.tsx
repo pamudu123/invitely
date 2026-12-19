@@ -53,7 +53,7 @@ export function ScrollHint({ label, compact = false }: { label: string; compact?
 export function PhotoOrPlaceholder({ data, className = "", scene = false }: { data: InvitationData; className?: string; scene?: boolean }) {
   if (data.heroPhoto) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={data.heroPhoto} alt="" className={`h-full w-full object-cover ${className}`} />;
+    return <img src={data.heroPhoto} alt="" className={`h-full w-full object-cover ${className}`} style={data.heroPhoto.startsWith("/collection/") ? { objectPosition: "center 76%" } : undefined} />;
   }
   if (scene) {
     // Abstract dusk scene, shown until the host adds a cover photo.

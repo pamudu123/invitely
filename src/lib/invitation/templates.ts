@@ -383,7 +383,7 @@ export const templates: TemplateDef[] = [
       kicker: "With the blessings of our parents",
       hostsLine: "Mr & Mrs Rathnayake and Mr & Mrs Bandara",
       venueName: "Mount Lavinia Hotel", venueAddress: "100 Hotel Road, Mount Lavinia", mapQuery: "Mount Lavinia Hotel",
-      hashtag: "#SachiniWedsLahiru", ritualHint: "Accept the betel leaves",
+      hashtag: "#SachiniWedsLahiru", ritualHint: "Tap the leaves to open",
       languages: ["en", "si"],
       translations: {
         si: {
@@ -962,6 +962,18 @@ export function createFromTemplate(
 
   // New cards are English only. Older cards keep the languages they were saved with.
   return { ...base, ...sample, theme: { ...tpl.theme }, language: "en", languages: ["en"], translations: {} };
+}
+
+/** Illustrate photo slots in the catalogue only. Never save example portraits to a draft. */
+export function createDesignSample(id: string, occasion?: OccasionId): InvitationData {
+  const data = createFromTemplate(id, occasion);
+  const pictures: Record<string, string> = {
+    nelum: "senkadagala", atelier: "bellavista", promise: "pichola", cathedral: "hanami",
+    gazette: "senkadagala", mathaka: "bellavista", verala: "amalfi",
+  };
+  const artwork = getOccasion(data.occasion).hosts === "couple" ? pictures[id] : undefined;
+  if (artwork) data.heroPhoto = `/collection/${artwork}.webp`;
+  return data;
 }
 
 /** Keep content, switch the design. */
