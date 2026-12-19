@@ -958,6 +958,8 @@ export function normalizeInvitation(input: unknown): InvitationData {
     rsvp: { ...base.rsvp, ...(raw.rsvp ?? {}) },
     version: 1,
   };
+  // An omitted deadline on an existing RSVP config means no deadline.
+  if (raw.rsvp && !raw.rsvp.deadline) merged.rsvp.deadline = undefined;
   merged.gallery = Array.isArray(merged.gallery) ? merged.gallery : [];
   merged.events = Array.isArray(merged.events) ? merged.events : [];
   merged.nekath = Array.isArray(merged.nekath) ? merged.nekath : [];

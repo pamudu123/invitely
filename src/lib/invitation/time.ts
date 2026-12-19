@@ -113,6 +113,12 @@ export function icsContent(opts: {
   ].join("\r\n");
 }
 
+export function isMapPin(query: string): boolean {
+  if (!/^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$/.test(query.trim())) return false;
+  const [lat, lon] = query.split(",").map(Number);
+  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+}
+
 export function mapEmbedUrl(query: string): string {
   return `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
 }

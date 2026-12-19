@@ -1,7 +1,7 @@
 "use client";
 
 import { Music, VolumeX } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState, type CSSProperties, type Ref } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { getLabels, languageNames } from "@/lib/invitation/labels";
 import { photoBehindCover } from "@/lib/invitation/cover";
 import { getPalette, themeVars } from "@/lib/invitation/theme";
@@ -50,6 +50,7 @@ export interface InvitationViewProps {
   initialLanguage?: LanguageId;
   /** The scrolling element, in embedded mode */
   scrollerRef?: Ref<HTMLDivElement>;
+  editSection?: (id: SectionId | "cover" | "footer", content: ReactNode) => ReactNode;
   /** Called once the opening is over and the card can be scrolled */
   onEntered?: () => void;
 }
@@ -72,6 +73,7 @@ export function InvitationView({
   branding = true,
   initialLanguage,
   scrollerRef,
+  editSection,
   onEntered,
 }: InvitationViewProps) {
   const hasRitual = data.theme.ritual !== "none" && !skipRitual;
@@ -157,9 +159,11 @@ export function InvitationView({
   };
 
   // Each part sits in a named wrapper, so a review note can say exactly where it points.
+  const wrap = (id: SectionId | "cover" | "footer", body: ReactNode) =>
+    editSection ? editSection(id, body) : body;
   const renderSection = (id: SectionId) => (
     <div key={id} data-section={id} style={{ position: "relative" }}>
-      {sectionBody(id)}
+      {wrap(id, sectionBody(id))}
     </div>
   );
 
@@ -183,13 +187,13 @@ export function InvitationView({
             {data.theme.hero === "frame" ? null : <div className="absolute inset-0" style={{ background: "var(--cover-paper)" }} />}
           </div>
         ) : null}
-        <SceneLiveContext value={coverGone}>
+        {wrap("cover", <SceneLiveContext value={coverGone && !editSection}>
           <Hero {...common} />
-        </SceneLiveContext>
+        </SceneLiveContext>)}
       </div>
       {sections.map(renderSection)}
       <div data-section="footer" style={{ position: "relative" }}>
-        <Footer {...common} branding={branding} />
+        {wrap("footer", <Footer {...common} branding={branding} />)}
       </div>
     </div>
   );
@@ -222,7 +226,7 @@ export function InvitationView({
         />
       ) : null}
 
-      {coverGone ? (
+      {!editSection && coverGone ? (
         <div className={`${pos} bottom-4 left-4 z-30 flex items-center gap-2`}>
           {data.languages.length > 1 ? (
             <div
@@ -251,7 +255,7 @@ export function InvitationView({
         </div>
       ) : null}
 
-      {coverGone && music.available ? (
+      {!editSection && coverGone && music.available ? (
         <button
           type="button"
           onClick={music.toggle}

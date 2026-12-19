@@ -51,9 +51,16 @@ Copy `.env.example` to `.env.local` and fill in what you need. Everything is opt
 | `DIRECT_URL` | Direct connection, only for `npm run db:migrate`. `POSTGRES_URL_NON_POOLING` works too |
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Photo storage. `SUPABASE_SERVICE_ROLE_KEY` works too. Defaults to local files |
 | `NEXT_PUBLIC_SITE_URL` | Public address of the site, used in share links |
+| `PHOTON_SEARCH_URL` | Full Photon search endpoint, including `/api/`, for live venue suggestions. See below. |
 | `ADMIN_PASSWORD` | Password for `/admin` and `npm run card`. Required in production |
 | `PAYMENTS_MODE` | `off` (default, publishing is free), `manual` (hold until payment is confirmed) or `online` (pay through a gateway). In every mode a coupon moves a card to a paid plan |
 | `PAYMENTS_PROVIDER` | Gateway for `online`. Defaults to `mock`, a test gateway that moves no money. See `docs/PAYMENTS.md` |
+
+### Venue suggestions
+
+In **Venue & map**, searching and choosing a place fills in the invitation. Search terms go to the configured [Photon](https://github.com/komoot/photon) endpoint through the server. Only the search text and a regional preference are used. Hosts can enter private addresses manually without using suggestions.
+
+For production, set `PHOTON_SEARCH_URL` to a hosted or self-managed Photon search endpoint. The public demo is used only for occasional local development searches. Without a production endpoint, or when a search fails, the editor can still suggest a short list of public venues from the collection. These use name and address searches in Google Maps. Live results use coordinates so changing a ballroom name leaves the pin in place.
 
 ## Scripts
 
