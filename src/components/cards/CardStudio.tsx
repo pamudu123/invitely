@@ -21,6 +21,7 @@ import {
 } from "@/lib/invitation/cards";
 import { getShape, shapeSegments, toPdfPath, toSvgPath, type ShapeId } from "@/lib/invitation/shapes";
 import { displayNames } from "@/lib/invitation/templates";
+import { isStationery } from "@/lib/invitation/stationery";
 import type { InvitationData } from "@/lib/invitation/types";
 import { CardDesigner, type DesignTab } from "./CardDesigner";
 import { CardFace } from "./CardFace";
@@ -220,7 +221,7 @@ export function CardStudio({
   const [resetting, setResetting] = useState(false);
 
   // Image card: a layout that follows the web design. Print card: a design from its own collection.
-  const design = getPrintDesign((isPrint && mine.base) || printDesigns[0].id);
+  const design = getPrintDesign((isPrint && mine.base) || (isStationery(data.theme.hero) ? data.theme.hero : printDesigns[0].id));
   const imageLayout = !isPrint && mine.base ? (mine.base as CardLayoutId) : defaultCardLayout(data);
   // A straight edged printed card can take another front, which brings its own tone.
   const ownFront = isPrint && design.shape === "rect" && mine.layout ? getCardLayout(mine.layout) : undefined;

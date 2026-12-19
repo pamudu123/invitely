@@ -1,6 +1,7 @@
 import type { RitualId } from "./types";
 
 export const ritualInfo: Record<RitualId, { label: string; verb: string; description: string }> = {
+  storybook: { label: "Open the storybook", verb: "Tap the rings to open", description: "Two gilded pages open as petals fall and a golden heart draws itself around your initials." },
   lamp: { label: "Light the lamp", verb: "Light the lamp to begin", description: "Guests light a brass oil lamp and its glow fills the screen." },
   seal: { label: "Break the seal", verb: "Break the seal", description: "A wax seal with your initials cracks and the envelope opens." },
   curtain: { label: "Draw the curtains", verb: "Draw the curtains", description: "Velvet drapes part like the start of a ceremony." },

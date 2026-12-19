@@ -2,7 +2,8 @@ import { seasonIds } from "@/lib/season";
 import { allSections, occasions } from "@/lib/invitation/occasions";
 import { ornamentIds } from "@/lib/invitation/ornamentIds";
 import { ritualInfo } from "@/lib/invitation/rituals";
-import { sceneHeroes, sceneIds } from "@/lib/invitation/scenes";
+import { heroIds } from "@/lib/invitation/cover";
+import { sceneIds } from "@/lib/invitation/scenes";
 import { templates } from "@/lib/invitation/templates";
 import { fontPairs, palettes } from "@/lib/invitation/theme";
 import { isAdminRequest } from "@/lib/server/admin";
@@ -41,7 +42,7 @@ export async function GET(req: Request, ctx: Ctx) {
       "theme.fontPair": fontPairs.map((f) => f.id),
       "theme.ornament": ornamentIds,
       "theme.landscape": seasonIds,
-      "theme.hero": ["classic", "watercolour", "arch", "photo", "monogram", "frame", "poster", "ticket", "gazette", "polaroid", ...sceneHeroes],
+      "theme.hero": heroIds,
       "theme.scene": sceneIds,
       "theme.ritual": Object.keys(ritualInfo),
       "theme.music": ["none", "serene", "warm", "joyful", "custom"],

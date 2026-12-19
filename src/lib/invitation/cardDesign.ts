@@ -98,8 +98,8 @@ export function hasEmblem(layout: CardLayoutId, shape?: ShapeId): boolean {
   return ["frame", "arch", "band", "seal"].includes(layout);
 }
 
-/** The lamp only glows on a dark card. */
-export const canFlip = (layout: CardLayoutId) => layout !== "lamp";
+/** The lamp and the palace artwork both need a dark card. */
+export const canFlip = (layout: CardLayoutId) => layout !== "lamp" && layout !== "palace";
 
 /** The card's content and theme with the host's changes on top. */
 export function applyCardDesign(data: InvitationData, design?: CardDesign): InvitationData {
