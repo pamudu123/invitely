@@ -11,7 +11,7 @@ export function PlayRitual({ data, guestName, onOpen, onDone }: RitualProps) {
   const scene = themeScene(data.theme);
   const info = sceneInfo[scene];
   const [started, setStarted] = useState(false);
-  // When the still already shows the first pose, Skip shouldn't have to wait for WebGL.
+  // Defer WebGL until the guest taps if the still already shows the first pose.
   const { layerRef, frameRef, handle, state } = useScene({ scene, live: started || info.rest === 1, pose: 0 });
   const finished = useRef(false);
 

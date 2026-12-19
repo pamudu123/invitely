@@ -38,14 +38,12 @@ export function RitualOverlay({
   fixed,
   onOpen,
   onFinished,
-  onSkip,
 }: {
   data: InvitationData;
   guestName?: string;
   fixed: boolean;
   onOpen: () => void;
   onFinished: () => void;
-  onSkip: () => void;
 }) {
   const [leaving, setLeaving] = useState(false);
   const kind = data.theme.ritual;
@@ -63,7 +61,6 @@ export function RitualOverlay({
       style={{ opacity: leaving ? 0 : 1, pointerEvents: leaving ? "none" : "auto" }}
     >
       <Ritual data={data} guestName={guestName} onOpen={onOpen} onDone={done} />
-      <button type="button" className="inv-skip" onClick={onSkip}>Skip</button>
     </div>
   );
 }
