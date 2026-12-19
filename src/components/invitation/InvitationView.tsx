@@ -78,7 +78,6 @@ export function InvitationView({
 }: InvitationViewProps) {
   const hasRitual = data.theme.ritual !== "none" && !skipRitual;
   const [opened, setOpened] = useState(!hasRitual);
-  const [skipped, setSkipped] = useState(false);
   const [coverGone, setCoverGone] = useState(!hasRitual);
   const [lang, setLang] = useState<LanguageId>(initialLanguage ?? data.language);
   const music = useAmbient(data.theme.music, data.theme.musicUrl);
@@ -185,7 +184,7 @@ export function InvitationView({
     (!data.rsvp.deadline || now === null || now <= zonedToUtc(data.rsvp.deadline, "23:59", data.timezone) + 60_000);
 
   const content = (
-    <div className={`inv-root ${skipped ? "inv-skipped" : opened ? "" : "inv-waiting"}`} lang={activeLang} inert={!coverGone}>
+    <div className={opened ? "inv-root" : "inv-root inv-waiting"} lang={activeLang} inert={!coverGone}>
       <div data-section="cover" style={{ position: "relative", isolation: "isolate", ...coverVars }}>
         {behind ? (
           <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
@@ -248,12 +247,6 @@ export function InvitationView({
           guestName={guest?.name}
           fixed={!embedded}
           onOpen={handleOpen}
-          onSkip={() => {
-            music.stop();
-            setSkipped(true);
-            setOpened(true);
-            setCoverGone(true);
-          }}
           onFinished={() => setCoverGone(true)}
         />
       ) : null}

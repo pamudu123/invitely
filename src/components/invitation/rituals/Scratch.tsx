@@ -143,12 +143,21 @@ export function ScratchRitual({ data, guestName, onOpen, onDone }: RitualProps) 
             <span className="inv-serif leading-none" style={{ fontSize: "clamp(3rem, 20cqw, 4.6rem)" }}>{parts.day}</span>
             <span className="inv-kicker" suppressHydrationWarning>{parts.month} {parts.year}</span>
           </div>
-          <canvas
-            ref={canvasRef}
-            className="absolute inset-0 h-full w-full cursor-grab touch-none transition-opacity duration-700"
-            style={{ opacity: revealed ? 0 : 1, boxShadow: "0 10px 30px rgba(0,0,0,0.18)" }}
+          <button
+            type="button"
+            className="absolute inset-0"
             aria-label="Scratch to reveal the date"
-          />
+            onClick={(event) => {
+              // Keyboard and assistive activation reveal the foil. Pointers scratch it away.
+              if (event.detail === 0) finish();
+            }}
+          >
+            <canvas
+              ref={canvasRef}
+              className="absolute inset-0 h-full w-full cursor-grab touch-none transition-opacity duration-700"
+              style={{ opacity: revealed ? 0 : 1, boxShadow: "0 10px 30px rgba(0,0,0,0.18)" }}
+            />
+          </button>
         </div>
 
         <Hint text={data.ritualHint || "Scratch to reveal the date"} className={`transition-opacity duration-500 ${revealed ? "opacity-0" : "opacity-80"}`} />

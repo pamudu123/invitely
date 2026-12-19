@@ -261,27 +261,11 @@
   touch-action: manipulation;
 }
 
-.inv-skip {
-  position: absolute;
-  bottom: max(6px, env(safe-area-inset-bottom));
-  right: 12px;
-  z-index: 35;
-  min-height: 44px;
-  min-width: 62px;
-  color: white;
-  background: #151008b8;
-  font: 500 .875rem/1 var(--font-dm-sans), sans-serif;
-  border: 1px solid #ffffff52;
-  border-radius: 999px;
-  cursor: pointer;
-}
-.inv-skip:hover { background: #151008e6; }
 .inv-hint {
   font: 500 .94rem/1.35 var(--font-dm-sans), sans-serif;
   text-transform: none;
   letter-spacing: .02em;
 }
-.inv-skipped .inv-rise { animation: none; }
 .inv-cover button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .inv-seal { top: 45%; width: 7rem; height: 7rem; }
 .inv-envelope .inv-seal-hint { margin-top: 2.25rem; }
