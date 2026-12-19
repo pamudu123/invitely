@@ -15,6 +15,7 @@ import { SignatureLock } from "@/components/dashboard/SignatureLock";
 import { TabBar, type TabItem } from "@/components/dashboard/TabBar";
 import { InvitationView } from "@/components/invitation/InvitationView";
 import { Badge, ButtonLink, Card, PhoneFrame, buttonClass } from "@/components/ui/kit";
+import { reviewItems } from "@/lib/invitation/studio";
 import { getOccasion } from "@/lib/invitation/occasions";
 import { formatTime } from "@/lib/invitation/time";
 import { checkoutPlanIds, formatMoney, getPlan, hasSignature, paymentsMode, planCharge } from "@/lib/plans";
@@ -148,6 +149,7 @@ function Overview({ inv, guests, rsvps, now }: { inv: InvitationRecord; guests: 
   const awaiting = guests.filter((g) => !replied.has(g.id)).length;
   const days = daysUntil(inv.data.date, inv.data.timezone, now);
   const published = inv.status === "published";
+  const checks = published ? [] : reviewItems(inv.data, hasSignature(inv.plan));
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
@@ -169,6 +171,22 @@ function Overview({ inv, guests, rsvps, now }: { inv: InvitationRecord; guests: 
           />
         </dl>
 
+        {checks.length > 0 && (
+          <Card className="p-5 sm:p-6">
+            <h2 className="font-serif text-2xl">Before you publish</h2>
+            <p className="mt-1 text-sm text-fg-2">Select an item to review it in the studio.</p>
+            <ul className="mt-3 divide-y divide-fg/10">
+              {checks.map(({ id, message }) => (
+                <li key={message}>
+                  <Link href={`/studio/${inv.manageToken}#${id}`} prefetch={false}
+                    className="flex min-h-11 items-center justify-between gap-2 py-2 text-sm text-brand hover:underline">
+                    {message}<ArrowRight size={15} className="shrink-0" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
         <PublishPanel id={inv.manageToken} slug={inv.slug} published={published} plan={inv.plan} checkout={checkoutOffer(inv)} />
         <MealBreakdown rsvps={rsvps} />
         <LatestReplies inv={inv} rsvps={rsvps} />

@@ -4,6 +4,7 @@ import { cleanCardDesign, cleanCardDesigns, type CardKind } from "@/lib/invitati
 import { allSections, occasions } from "@/lib/invitation/occasions";
 import { ornamentIds } from "@/lib/invitation/ornamentIds";
 import { sceneHeroes, themeScene, usesScene } from "@/lib/invitation/scenes";
+import { limits, limitError } from "@/lib/invitation/studio";
 import { displayNames, normalizeInvitation, templates } from "@/lib/invitation/templates";
 import { fontPairs, palettes } from "@/lib/invitation/theme";
 import type { InvitationData, LanguageId, WishItem } from "@/lib/invitation/types";
@@ -101,6 +102,8 @@ const langIds = ["en", "si", "ta"] as const;
 /** Validate and clamp anything a client sends before it is stored. */
 export async function sanitizeInvitation(raw: unknown): Promise<InvitationData> {
   const d = normalizeInvitation(raw);
+  const error = limitError(d);
+  if (error) throw new Error(error.message);
   const occasion = oneOf(d.occasion, occasions.map((o) => o.id), "wedding");
   const templateId = oneOf(d.templateId, templates.map((t) => t.id), templates[0].id);
   const custom = d.theme.custom ?? {};
@@ -128,12 +131,12 @@ export async function sanitizeInvitation(raw: unknown): Promise<InvitationData> 
   }
 
   const gallery: string[] = [];
-  for (const g of d.gallery.slice(0, 12)) {
+  for (const g of d.gallery.slice(0, limits.photos)) {
     const url = cleanImage(g);
     if (url) gallery.push(url);
   }
   const story = [];
-  for (const s of d.story.slice(0, 6)) {
+  for (const s of d.story.slice(0, limits.story)) {
     story.push({
       id: clip(s.id, 24) || randomId(6),
       title: clip(s.title, 100),
@@ -175,7 +178,7 @@ export async function sanitizeInvitation(raw: unknown): Promise<InvitationData> 
     heroPhoto: cleanImage(d.heroPhoto),
     coverWash: typeof d.coverWash === "number" && Number.isFinite(d.coverWash) ? Math.min(95, Math.max(0, Math.round(d.coverWash))) : undefined,
     gallery,
-    events: d.events.slice(0, 16).map((e) => ({
+    events: d.events.map((e) => ({
       id: clip(e.id, 24) || randomId(6),
       title: clip(e.title, 100),
       date: isDate(e.date) ? e.date : undefined,
@@ -184,7 +187,7 @@ export async function sanitizeInvitation(raw: unknown): Promise<InvitationData> 
       place: clip(e.place, 120),
       note: clip(e.note, 200),
     })),
-    nekath: d.nekath.slice(0, 10).map((n) => ({
+    nekath: d.nekath.map((n) => ({
       id: clip(n.id, 24) || randomId(6),
       title: clip(n.title, 100),
       date: isDate(n.date) ? n.date : undefined,
@@ -192,7 +195,7 @@ export async function sanitizeInvitation(raw: unknown): Promise<InvitationData> 
       note: clip(n.note, 200),
     })),
     story,
-    contacts: d.contacts.slice(0, 6).map((c) => ({
+    contacts: d.contacts.slice(0, limits.contacts).map((c) => ({
       id: clip(c.id, 24) || randomId(6),
       name: clip(c.name, 60),
       role: clip(c.role, 40),
@@ -208,7 +211,7 @@ export async function sanitizeInvitation(raw: unknown): Promise<InvitationData> 
       deadline: isDate(d.rsvp.deadline) ? d.rsvp.deadline : undefined,
       maxPartySize: Math.min(20, Math.max(1, Math.round(Number(d.rsvp.maxPartySize) || 1))),
       askMeal: Boolean(d.rsvp.askMeal),
-      mealOptions: (Array.isArray(d.rsvp.mealOptions) ? d.rsvp.mealOptions : []).slice(0, 8).map((m) => clip(m, 40)).filter(Boolean),
+      mealOptions: (Array.isArray(d.rsvp.mealOptions) ? d.rsvp.mealOptions : []).map((m) => clip(m, limits.mealLength)).filter(Boolean),
       askMessage: Boolean(d.rsvp.askMessage),
       customQuestion: clip(d.rsvp.customQuestion, 120),
     },
@@ -385,11 +388,11 @@ export async function listInvitationsByTokens(tokens: string[]): Promise<Invitat
   });
 }
 
-export async function updateInvitationData(id: string, data: InvitationData): Promise<boolean> {
+export async function updateInvitationData(id: string, data: InvitationData, expected?: number, updatedAt = Date.now()): Promise<boolean> {
   const c = await db();
   const res = await c.execute({
-    sql: "UPDATE invitations SET data = ?, title = ?, occasion = ?, updated_at = ? WHERE id = ?",
-    args: [JSON.stringify(data), displayNames(data), data.occasion, Date.now(), id],
+    sql: "UPDATE invitations SET data = ?, title = ?, occasion = ?, updated_at = ? WHERE id = ?" + (expected === undefined ? "" : " AND updated_at = ?"),
+    args: [JSON.stringify(data), displayNames(data), data.occasion, updatedAt, id, ...(expected === undefined ? [] : [expected])],
   });
   return res.rowsAffected > 0;
 }

@@ -25,14 +25,14 @@ export function DateLockup({ data, lang, tone = "ink" }: { data: InvitationData;
   const p = dateParts(data.date, lang);
   const line = tone === "deep" ? "color-mix(in srgb, currentColor 40%, transparent)" : "var(--inv-accent)";
   return (
-    <div className="flex items-center justify-center gap-4" suppressHydrationWarning>
-      <span className="inv-kicker w-[7.5em] border-y py-2 text-right" style={{ borderColor: line }} suppressHydrationWarning>
+    <div className="flex items-center justify-center gap-[3cqw]" suppressHydrationWarning>
+      <span className="inv-kicker w-[8.75em] whitespace-nowrap border-y py-2 text-right" style={{ borderColor: line, fontSize: "min(0.72rem, 3cqw)" }} suppressHydrationWarning>
         {p.weekday}
       </span>
       <span className="inv-serif leading-none" style={{ fontSize: "clamp(2.6rem, 13cqw, 3.6rem)" }}>
         {p.day}
       </span>
-      <span className="inv-kicker w-[7.5em] border-y py-2 text-left" style={{ borderColor: line }} suppressHydrationWarning>
+      <span className="inv-kicker w-[8.75em] whitespace-nowrap border-y py-2 text-left" style={{ borderColor: line, fontSize: "min(0.72rem, 3cqw)" }} suppressHydrationWarning>
         {p.month}
       </span>
     </div>

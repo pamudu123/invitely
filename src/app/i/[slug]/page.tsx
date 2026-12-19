@@ -7,6 +7,7 @@ import { submitRsvpAction } from "@/app/actions/rsvp";
 import { InvitationView } from "@/components/invitation/InvitationView";
 import { ViewBeacon } from "@/components/invitation/ViewBeacon";
 import { getOccasion } from "@/lib/invitation/occasions";
+import { guestData } from "@/lib/invitation/studio";
 import { hasSignature } from "@/lib/plans";
 import { displayNames } from "@/lib/invitation/templates";
 import { formatLongDate } from "@/lib/invitation/time";
@@ -48,7 +49,7 @@ async function Invitation({ params, searchParams }: Props) {
 
   // Personal links, the wishes wall and the day-of and after views are Signature features.
   const signature = hasSignature(inv.plan);
-  const data = signature ? inv.data : { ...inv.data, sections: inv.data.sections.filter((s) => s !== "wishes") };
+  const data = guestData(inv.data, signature);
   const token = signature && typeof sp.g === "string" ? sp.g : "";
   const guest = token ? await getGuestByToken(inv.id, token) : null;
   const [prior, wishes] = await Promise.all([

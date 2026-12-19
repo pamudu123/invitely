@@ -39,8 +39,8 @@ export interface OwnerInput {
 }
 
 export type SaveResult =
-  | { ok: true; id: string; slug: string; data: InvitationData }
-  | { ok: false; error: "owner" | "not-found" | "invalid" | "busy" };
+  | { ok: true; id: string; slug: string; updatedAt: number; data: InvitationData }
+  | { ok: false; error: "owner" | "not-found" | "conflict" | "invalid" | "busy" };
 
 const CREATE_LIMIT = 20;
 const HOUR = 3600_000;
@@ -55,7 +55,7 @@ async function allowCreate(): Promise<boolean> {
  * A new card needs the owner's details, so the first call without them answers "owner".
  * The returned `id` is the manage token.
  */
-export async function saveInvitationAction(token: string | null, raw: unknown, owner?: OwnerInput): Promise<SaveResult> {
+export async function saveInvitationAction(token: string | null, raw: unknown, owner?: OwnerInput, expected?: number): Promise<SaveResult> {
   if (!token) {
     if (!owner) return { ok: false, error: "owner" };
     if (!(await allowCreate())) return { ok: false, error: "busy" };
@@ -68,14 +68,17 @@ export async function saveInvitationAction(token: string | null, raw: unknown, o
   }
   if (!token) {
     const made = await createInvitation(data, owner!);
-    return { ok: true, id: made.manageToken, slug: made.slug, data };
+    return { ok: true, id: made.manageToken, slug: made.slug, updatedAt: made.updatedAt, data };
   }
   const existing = await getInvitationByToken(token);
   if (!existing) return { ok: false, error: "not-found" };
   // The studio does not edit the image and printed cards, so its copy of them may be old. Keep the stored one.
   data.cards = existing.data.cards;
-  await updateInvitationData(existing.id, data);
-  return { ok: true, id: token, slug: existing.slug, data };
+  const updatedAt = Math.max(Date.now(), existing.updatedAt + 1);
+  if (expected !== existing.updatedAt || !(await updateInvitationData(existing.id, data, expected, updatedAt))) {
+    return { ok: false, error: "conflict" };
+  }
+  return { ok: true, id: token, slug: existing.slug, updatedAt, data };
 }
 
 /** Save the host's changes to the image card or the printed card. */
