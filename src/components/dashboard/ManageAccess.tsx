@@ -1,14 +1,24 @@
 "use client";
 
 import { KeyRound, MessageCircle, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { setPinAction } from "@/app/actions/invitations";
 import { CopyButton } from "@/components/dashboard/CopyButton";
 import { useOrigin, whatsappUrl } from "@/components/dashboard/links";
-import { Button, Card, Input, buttonClass } from "@/components/ui/kit";
+import { Button, ButtonLink, Card, Input, buttonClass } from "@/components/ui/kit";
 import { rememberCard, rememberOwnCard } from "@/lib/client/cards";
+import { useDeviceInvitations } from "@/lib/client/useDeviceInvitations";
 
-/** Remembers this card on the device, so it shows under My cards next time. */
+export function SwitchInvitationLink() {
+  const { token } = useParams<{ token: string }>();
+  const { cards, drafts, failed } = useDeviceInvitations(token);
+  if (!cards?.length && !drafts.length && !failed) return null;
+  return <ButtonLink href="/my?list=1" variant="ghost" size="sm" className="max-sm:px-1">My invitations</ButtonLink>;
+}
+
+/** Remembers this card so the host can return on this device. */
 export function RememberCard({ token, slug }: { token: string; slug: string }) {
   useEffect(() => {
     rememberCard(token);
@@ -93,7 +103,7 @@ export function ManageAccess({
           {hasPin ? "Edit PIN is set" : "No edit PIN yet"}
         </div>
         <p className="mt-1.5 text-sm leading-relaxed text-fg/85">
-          With the PIN you can open this card on any phone from My cards, using your invitation link
+          On another device, use <Link href="/my?find=1" className="underline">Find a card</Link> with your PIN and invitation link
           <span className="whitespace-nowrap font-mono text-[0.78rem] text-fg/90"> /i/{slug}</span>.
         </p>
         {editing ? (

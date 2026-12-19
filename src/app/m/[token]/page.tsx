@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, CalendarDays, ExternalLink, MapPin, PenLine } from "lucide-react";
+import { ArrowRight, CalendarDays, ExternalLink, MapPin, PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { daysUntil, formatEventDate, formatWhen, plural } from "@/components/dashboard/format";
 import { GuestsPanel, type GuestRow } from "@/components/dashboard/GuestsPanel";
+import { LinkField } from "@/components/dashboard/LinkField";
 import { ManageAccess, RememberCard } from "@/components/dashboard/ManageAccess";
 import { PublishPanel, type CheckoutOffer } from "@/components/dashboard/PublishPanel";
 import { RepliesPanel } from "@/components/dashboard/RepliesPanel";
@@ -51,15 +52,12 @@ function checkoutOffer(inv: InvitationRecord): CheckoutOffer | null {
   };
 }
 
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <Card className="min-h-32 p-4 sm:p-5">
-      <dt className="label truncate !text-[0.75rem] !tracking-[0.14em] text-fg/85 sm:!text-[0.75rem] sm:!tracking-[0.2em]">{label}</dt>
-      <dd className="mt-4">
-        <span className="display block text-[2.6rem] sm:text-5xl">{value}</span>
-        {hint ? <span className="mt-2 block text-xs leading-snug text-fg/85">{hint}</span> : null}
-      </dd>
-    </Card>
+    <div className="px-1 text-center">
+      <dt className="text-xs text-fg/85 sm:text-sm">{label}</dt>
+      <dd className="display mt-2 text-3xl sm:text-4xl">{value.toLocaleString("en-GB")}</dd>
+    </div>
   );
 }
 
@@ -141,66 +139,147 @@ function LatestReplies({ inv, rsvps }: { inv: InvitationRecord; rsvps: RsvpRecor
   );
 }
 
-function Overview({ inv, guests, rsvps, now }: { inv: InvitationRecord; guests: GuestRecord[]; rsvps: RsvpRecord[]; now: number }) {
+function eventStage(published: boolean, days: number | null, replies: number) {
+  if (!published) return "draft";
+  if (days === 0) return "today";
+  if (days !== null && days < 0) return "past";
+  if (replies > 0 || (days !== null && days <= 7)) return "upcoming";
+  return "sharing";
+}
+
+type Stage = ReturnType<typeof eventStage>;
+
+const primaryTabs: Record<Stage, string[]> = {
+  draft: ["overview", "review"],
+  sharing: ["overview", "share", "guests"],
+  upcoming: ["overview", "replies", "guests"],
+  today: ["overview", "guests", "replies"],
+  past: ["overview", "replies", "image"],
+};
+
+function Overview({ inv, guests, rsvps, stage, days }: {
+  inv: InvitationRecord;
+  guests: GuestRecord[];
+  rsvps: RsvpRecord[];
+  stage: Stage;
+  days: number | null;
+}) {
+  const base = `/m/${inv.manageToken}`;
+  const signature = hasSignature(inv.plan);
   const attending = rsvps.filter((r) => r.attending);
   const headcount = attending.reduce((sum, r) => sum + r.partySize, 0);
-  const declined = rsvps.length - attending.length;
   const replied = new Set(rsvps.map((r) => r.guestId).filter(Boolean));
   const awaiting = guests.filter((g) => !replied.has(g.id)).length;
-  const days = daysUntil(inv.data.date, inv.data.timezone, now);
-  const published = inv.status === "published";
-  const checks = published ? [] : reviewItems(inv.data, hasSignature(inv.plan));
+  const checks = stage === "draft" ? reviewItems(inv.data, signature) : [];
+  const wishes = rsvps.filter((r) => r.message).length;
+  const checkedIn = guests.filter((g) => g.checkedInAt !== null).length;
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
       <div className="grid min-w-0 grid-cols-1 content-start gap-5">
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-          <Stat label="Attending parties" value={String(attending.length)} hint={plural(rsvps.length, "reply so far", "replies so far")} />
-          <Stat label="Total headcount" value={String(headcount)} hint="Guests in attending parties" />
-          <Stat label="Declined" value={String(declined)} />
-          <Stat
-            label="Awaiting reply"
-            value={String(awaiting)}
-            hint={guests.length ? `Of ${plural(guests.length, "invited guest", "invited guests")}` : "Add guests to track this"}
-          />
-          <Stat label="Views" value={inv.views.toLocaleString("en-GB")} />
-          <Stat
-            label={days !== null && days < 0 ? "Days since" : "Days to go"}
-            value={days === null ? "?" : days === 0 ? "Today" : String(Math.abs(days))}
-            hint={formatEventDate(inv.data.date)}
-          />
-        </dl>
-
-        {checks.length > 0 && (
-          <Card className="p-5 sm:p-6">
-            <h2 className="font-serif text-2xl">Before you publish</h2>
-            <p className="mt-1 text-sm text-fg-2">Select an item to review it in the studio.</p>
-            <ul className="mt-3 divide-y divide-fg/10">
-              {checks.map(({ id, message }) => (
-                <li key={message}>
-                  <Link href={`/studio/${inv.manageToken}#${id}`} prefetch={false}
-                    className="flex min-h-11 items-center justify-between gap-2 py-2 text-sm text-brand hover:underline">
-                    {message}<ArrowRight size={15} className="shrink-0" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+        {(inv.reviewStatus === "ready" || inv.reviewStatus === "requested") && (
+          <Link href={`${base}/review`} className="flex items-center justify-between gap-3 rounded-xl border border-brand/25 bg-brand/5 p-4 font-medium text-brand">
+            {inv.reviewStatus === "ready" ? "Review the changes our team made" : "Your invitation is with our team"}
+            <ArrowRight size={16} aria-hidden />
+          </Link>
+        )}
+        {stage === "draft" && (
+          <>
+            {checks.length > 0 && (
+              <details className="rounded-2xl border border-fg/15 bg-page-2 px-5">
+                <summary className="cursor-pointer py-4 font-medium">
+                  {plural(checks.length, "item", "items")} to review before publishing
+                </summary>
+                <ul className="divide-y divide-fg/10 border-t border-fg/10 pb-2">
+                  {checks.map(({ id, message }) => (
+                    <li key={message}>
+                      <Link href={`/studio/${inv.manageToken}#${id}`} prefetch={false}
+                        className="flex min-h-11 items-center justify-between gap-2 py-2 text-sm text-brand hover:underline">
+                        {message}<ArrowRight size={16} aria-hidden />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            <PublishPanel id={inv.manageToken} slug={inv.slug} published={false} plan={inv.plan} checkout={checkoutOffer(inv)} />
+          </>
+        )}
+        {stage !== "draft" && (
+          <Card className="border-brand/25 bg-gradient-to-br from-brand/5 to-transparent p-5 sm:p-7">
+            {stage === "sharing" && (
+              <>
+                <p className="label text-brand">Your invitation is live</p>
+                <h2 className="display mt-3 text-4xl">Invite your guests</h2>
+                <LinkField slug={inv.slug} className="mt-5" />
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <ButtonLink href={`${base}?tab=share`}>Share invitation <ArrowRight size={16} aria-hidden /></ButtonLink>
+                  {signature && <ButtonLink href={`${base}?tab=guests`} variant="secondary">Manage guests</ButtonLink>}
+                </div>
+              </>
+            )}
+            {stage === "upcoming" && (
+              <>
+                <p className="label text-brand">{days === null ? "RSVPs" : days === 1 ? "Tomorrow" : `${days} days to go`}</p>
+                <h2 className="display mt-3 text-4xl">{headcount ? `${plural(headcount, "guest", "guests")} attending` : "Check your guest count"}</h2>
+                <p className="mt-2 text-sm text-fg/85">
+                  {plural(rsvps.length, "reply", "replies")} so far{awaiting > 0 ? ` · Waiting for ${plural(awaiting, "reply", "replies")} from your guest list` : ""}
+                </p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <ButtonLink href={`${base}?tab=replies`}>Track RSVPs <ArrowRight size={16} aria-hidden /></ButtonLink>
+                  <ButtonLink href={`${base}?tab=share`} variant="secondary">Share invitation</ButtonLink>
+                </div>
+              </>
+            )}
+            {stage === "today" && (
+              <>
+                <p className="label text-brand">Event day</p>
+                <h2 className="display mt-3 text-4xl">{headcount ? `${plural(headcount, "guest", "guests")} expected today` : "Welcome your guests"}</h2>
+                {signature && guests.length > 0 && (
+                  <p className="mt-2 text-sm text-fg/85">Parties checked in · {checkedIn} of {guests.length}</p>
+                )}
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {signature && <ButtonLink href={`${base}/checkin`}>Open door check-in <ArrowRight size={16} aria-hidden /></ButtonLink>}
+                  <ButtonLink href={`${base}?tab=replies`} variant={signature ? "secondary" : "primary"}>View RSVPs</ButtonLink>
+                </div>
+              </>
+            )}
+            {stage === "past" && (
+              <>
+                <p className="label text-brand">After the event</p>
+                <h2 className="display mt-3 text-4xl">Keep a memory of the day</h2>
+                <p className="mt-2 text-sm text-fg/85">Save your invitation as a picture{wishes ? ` and revisit ${plural(wishes, "wish", "wishes")} from your guests` : ""}.</p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {wishes > 0 && <ButtonLink href={`${base}?tab=replies&filter=wishes`}>View wishes</ButtonLink>}
+                  <ButtonLink href={`${base}/image`} variant={wishes ? "secondary" : "primary"}>Save a keepsake <ArrowRight size={16} aria-hidden /></ButtonLink>
+                </div>
+              </>
+            )}
           </Card>
         )}
-        <PublishPanel id={inv.manageToken} slug={inv.slug} published={published} plan={inv.plan} checkout={checkoutOffer(inv)} />
-        <MealBreakdown rsvps={rsvps} />
-        <LatestReplies inv={inv} rsvps={rsvps} />
+        {stage === "sharing" && (
+          <p className="text-sm text-fg/85">{plural(inv.views, "view", "views")} · No replies yet</p>
+        )}
+        {stage !== "draft" && stage !== "sharing" && (
+          <dl className="grid grid-cols-3 divide-x divide-fg/15 rounded-2xl border border-fg/15 bg-page-2 py-5">
+            <Stat label="Accepted" value={attending.length} />
+            <Stat label="Declined" value={rsvps.length - attending.length} />
+            <Stat label="Views" value={inv.views} />
+          </dl>
+        )}
+        {rsvps.length > 0 && stage !== "draft" && (
+          <>
+            <LatestReplies inv={inv} rsvps={rsvps} />
+            <MealBreakdown rsvps={rsvps} />
+          </>
+        )}
       </div>
 
       <aside className="hidden lg:block" aria-label="Preview">
-        <div className="sticky top-24 flex flex-col items-center">
+        <div className="sticky top-24">
           <PhoneFrame width={248}>
             <InvitationView data={inv.data} embedded skipRitual lite />
           </PhoneFrame>
-          <ButtonLink href={`/studio/${inv.manageToken}`} variant="ghost" className="mt-4">
-            <PenLine size={16} strokeWidth={1.5} aria-hidden />
-            Edit design
-          </ButtonLink>
         </div>
       </aside>
     </div>
@@ -226,6 +305,8 @@ async function Manage({ params, searchParams }: Props) {
   const { inv, guests, rsvps, now } = loaded;
 
   const published = inv.status === "published";
+  const days = daysUntil(inv.data.date, inv.data.timezone, now);
+  const stage = eventStage(published, days, rsvps.length);
   const occasion = getOccasion(inv.data.occasion);
   const base = `/m/${inv.manageToken}`;
   const tabs: TabItem[] = [
@@ -233,7 +314,7 @@ async function Manage({ params, searchParams }: Props) {
     { id: "guests", label: "Guests", href: `${base}?tab=guests`, count: guests.length },
     { id: "replies", label: "Replies", href: `${base}?tab=replies`, count: rsvps.length },
     { id: "share", label: "Share", href: `${base}?tab=share` },
-    { id: "review", label: inv.reviewStatus === "ready" ? "Review (ready)" : "Review", href: `${base}/review` },
+    { id: "review", label: "Review", href: `${base}/review` },
     { id: "image", label: "Image card", href: `${base}/image` },
     { id: "print", label: "Print card", href: `${base}/print` },
     { id: "settings", label: "Settings", href: `${base}?tab=settings` },
@@ -261,6 +342,7 @@ async function Manage({ params, searchParams }: Props) {
       <GuestsPanel invitationId={inv.manageToken} slug={inv.slug} published={published} guests={rows} />
     ) : (
       <SignatureLock
+        published={published}
         token={inv.manageToken}
         title="A personal link for every guest"
         text="Each guest or family gets their own link that greets them by name, reserves their seats and matches their reply to your list. It also unlocks door check-in, the wishes wall and the day-of and thank you views. Until then, share your one public link from the Share tab."
@@ -269,6 +351,8 @@ async function Manage({ params, searchParams }: Props) {
   } else if (tab === "replies") {
     panel = (
       <RepliesPanel
+        key={sp.filter === "wishes" ? "wishes" : "all"}
+        showWishes={sp.filter === "wishes"}
         invitationId={inv.manageToken}
         timeZone={inv.data.timezone}
         question={inv.data.rsvp.customQuestion ?? ""}
@@ -291,42 +375,21 @@ async function Manage({ params, searchParams }: Props) {
   } else if (tab === "settings") {
     panel = (
       <div className="grid grid-cols-1 gap-6 [&>*]:min-w-0">
+        {published && <PublishPanel id={inv.manageToken} slug={inv.slug} published plan={inv.plan} checkout={null} />}
         <ManageAccess token={inv.manageToken} slug={inv.slug} title={inv.title} hasPin={inv.hasPin} />
         <SettingsPanel id={inv.manageToken} slug={inv.slug} title={inv.title} />
       </div>
     );
   } else {
-    // Right after creating a card, and until a PIN is set, lead with how to get back in.
-    const nudge = sp.new === "1" || !inv.hasPin;
     panel = (
-      <div className="grid grid-cols-1 gap-6 [&>*]:min-w-0">
-        {nudge ? <ManageAccess token={inv.manageToken} slug={inv.slug} title={inv.title} hasPin={inv.hasPin} highlight /> : null}
-        {inv.reviewStatus !== "confirmed" ? (
-          <div className={`flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between ${inv.reviewStatus === "ready" ? "border-aqua/40 bg-aqua/5" : "border-fg/10 bg-page-2"}`}>
-            <div className="max-w-xl">
-              <p className={`label ${inv.reviewStatus === "ready" ? "text-aqua" : "text-brand"}`}>
-                {inv.reviewStatus === "ready" ? "Ready for you to check" : inv.reviewStatus === "requested" ? "With our team" : "Need a hand?"}
-              </p>
-              <p className="mt-2 font-serif text-2xl leading-tight">
-                {inv.reviewStatus === "ready"
-                  ? "We have made your changes."
-                  : inv.reviewStatus === "requested"
-                    ? "Your notes are with us."
-                    : "Tap what should change and we will fix it."}
-              </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-fg/85">
-                {inv.reviewStatus === "ready"
-                  ? "Look through your card and confirm it, or send more notes."
-                  : "Mark spots on your card and send them to our team. You can do this until you confirm the card."}
-              </p>
-            </div>
-            <ButtonLink href={`${base}/review`} variant={inv.reviewStatus === "ready" ? "primary" : "secondary"} className="shrink-0">
-              {inv.reviewStatus === "ready" ? "Check my card" : "Send for review"}
-            </ButtonLink>
+      <>
+        <Overview inv={inv} guests={guests} rsvps={rsvps} stage={stage} days={days} />
+        {sp.new === "1" && !published && (
+          <div className="mt-6">
+            <ManageAccess token={inv.manageToken} slug={inv.slug} title={inv.title} hasPin={inv.hasPin} highlight />
           </div>
-        ) : null}
-        <Overview inv={inv} guests={guests} rsvps={rsvps} now={now} />
-      </div>
+        )}
+      </>
     );
   }
 
@@ -375,7 +438,7 @@ async function Manage({ params, searchParams }: Props) {
       </div>
 
       <div className="mt-8">
-        <TabBar tabs={tabs} active={tab} />
+        <TabBar tabs={tabs} active={tab} primary={primaryTabs[stage]} />
       </div>
       <div className="mt-6 sm:mt-8">{panel}</div>
     </>
@@ -389,28 +452,15 @@ function ManageFallback() {
       <div className="mt-5 h-12 w-3/4 max-w-md rounded-xl bg-fg/8" />
       <div className="mt-5 h-4 w-48 rounded-full bg-fg/8" />
       <div className="mt-9 h-12 border-b border-fg/10" />
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="h-32 rounded-2xl border border-fg/10 bg-page-2" />
-        ))}
-      </div>
+      <div className="mt-8 h-56 rounded-2xl bg-fg/8" />
     </div>
   );
 }
 
 export default function ManagePage({ params, searchParams }: Props) {
   return (
-    <>
-      <Link
-        href="/my"
-        className="-ml-2 mb-6 inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-sm text-fg/85 outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-brand/60"
-      >
-        <ArrowLeft size={16} strokeWidth={1.5} aria-hidden />
-        My cards
-      </Link>
-      <Suspense fallback={<ManageFallback />}>
-        <Manage params={params} searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense fallback={<ManageFallback />}>
+      <Manage params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }

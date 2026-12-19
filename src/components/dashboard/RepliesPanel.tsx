@@ -20,7 +20,7 @@ export interface ReplyRow {
   updatedAt: number;
 }
 
-type Filter = "all" | "yes" | "no";
+type Filter = "all" | "yes" | "no" | "wishes";
 
 function WishToggle({ invitationId, reply }: { invitationId: string; reply: ReplyRow }) {
   const [pending, startTransition] = useTransition();
@@ -45,14 +45,16 @@ export function RepliesPanel({
   replies,
   timeZone,
   question,
+  showWishes = false,
 }: {
   invitationId: string;
   replies: ReplyRow[];
   timeZone: string;
   /** The host's extra question, shown as the label for each answer */
   question: string;
+  showWishes?: boolean;
 }) {
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>(showWishes ? "wishes" : "all");
   const [removing, setRemoving] = useState<ReplyRow | null>(null);
   const [deleting, startDelete] = useTransition();
 
@@ -61,8 +63,12 @@ export function RepliesPanel({
     { id: "all", label: "All", count: replies.length },
     { id: "yes", label: "Attending", count: yes },
     { id: "no", label: "Declined", count: replies.length - yes },
+    { id: "wishes", label: "Wishes", count: replies.filter((r) => r.message).length },
   ];
-  const shown = replies.filter((r) => (filter === "all" ? true : filter === "yes" ? r.attending : !r.attending));
+  const shown = replies.filter((r) => {
+    if (filter === "wishes") return Boolean(r.message);
+    return filter === "all" || r.attending === (filter === "yes");
+  });
 
   const confirmDelete = () => {
     if (!removing) return;

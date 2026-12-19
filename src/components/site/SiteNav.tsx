@@ -3,17 +3,23 @@
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { ButtonLink, Logo } from "@/components/ui/kit";
+import { invitationDestination, useDeviceInvitations } from "@/lib/client/useDeviceInvitations";
 
 const links = [
   { href: "/templates", label: "Designs" },
   { href: "/print-cards", label: "Printed cards" },
 ];
 
-export function SiteNav({ account }: { account: ReactNode }) {
+export function SiteNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { href, label } = invitationDestination(useDeviceInvitations());
+  const creating = href === "/templates";
+  const secondary = creating
+    ? { href: "/my?find=1", label: "Find invitation" }
+    : { href: "/templates", label: "Create invitation" };
 
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
@@ -27,7 +33,7 @@ export function SiteNav({ account }: { account: ReactNode }) {
       <header className="fixed inset-x-0 top-0 z-50 border-b border-fg/10 bg-page">
         <div className="mx-auto flex h-[4.5rem] max-w-[90rem] items-center justify-between gap-2 px-4 sm:px-6 lg:px-[min(6vw,88px)]">
           <Link href="/" aria-label="Invitely home" className="text-fg" onClick={() => setOpen(false)}>
-            <Logo size={36} />
+            <Logo size={36} className="max-[350px]:[&>svg]:hidden" />
           </Link>
           <nav className="hidden items-center gap-1 whitespace-nowrap lg:flex xl:absolute xl:left-1/2 xl:-translate-x-1/2" aria-label="Main">
             {links.map(({ href, label }, i) => (
@@ -50,10 +56,11 @@ export function SiteNav({ account }: { account: ReactNode }) {
             ))}
           </nav>
           <div className="flex items-center gap-1 sm:gap-2">
-            <div className="hidden sm:block">{account}</div>
-            <ButtonLink href="/templates" onClick={() => setOpen(false)} size="md" className="max-sm:h-10 max-sm:px-4 max-sm:text-[.8rem]">
-              <span className="max-sm:hidden">Create invitation</span><span className="sm:hidden">Create</span>
-              <ArrowUpRight size={16} aria-hidden="true" />
+            <ButtonLink href={secondary.href} variant="ghost" className="max-sm:hidden">{secondary.label}</ButtonLink>
+            <ButtonLink href={href} onClick={() => setOpen(false)} aria-label={label} className="max-sm:h-10 max-sm:px-3 max-sm:text-[.8rem]">
+              <span className="max-sm:hidden">{label}</span>
+              <span className="sm:hidden">{creating ? "Create" : label}</span>
+              <ArrowUpRight size={16} aria-hidden="true" className="max-sm:hidden" />
             </ButtonLink>
             <button
               type="button"
@@ -85,8 +92,9 @@ export function SiteNav({ account }: { account: ReactNode }) {
             ))}
           </nav>
           <div className="mt-auto grid gap-3" onClick={() => setOpen(false)}>
-            <ButtonLink href="/templates" size="lg">Create invitation</ButtonLink>
-            <div className="flex justify-center">{account}</div>
+            <ButtonLink href={href} size="lg">{label}</ButtonLink>
+            <ButtonLink href={secondary.href} variant="ghost">{secondary.label}</ButtonLink>
+            {!creating && <ButtonLink href="/my?find=1" variant="ghost">Find invitation</ButtonLink>}
           </div>
         </div>
       ) : null}

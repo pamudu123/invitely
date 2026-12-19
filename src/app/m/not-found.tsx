@@ -9,7 +9,7 @@ export default function NotFound() {
         The card may have been deleted, or the link was not copied in full. You can find a card again with its
         invitation link and edit PIN.
       </p>
-      <ButtonLink href="/my" size="lg" className="mt-8">Find my card</ButtonLink>
+      <ButtonLink href="/my?find=1" size="lg" className="mt-8">Find my card</ButtonLink>
     </div>
   );
 }

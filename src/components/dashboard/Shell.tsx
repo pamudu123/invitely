@@ -1,10 +1,11 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { SwitchInvitationLink } from "./ManageAccess";
 import { ButtonLink, Logo } from "@/components/ui/kit";
 
 /** Frame for the host pages. There is no sign in: a card is opened with its private link. */
-export function ManageShell({ children }: { children: ReactNode }) {
+export function ManageShell({ children, list = false }: { children: ReactNode; list?: boolean }) {
   return (
     <div className="flex min-h-dvh flex-col bg-page text-fg">
       <header className="sticky top-0 z-40 border-b border-fg/10 bg-page/85 backdrop-blur-xl">
@@ -13,7 +14,7 @@ export function ManageShell({ children }: { children: ReactNode }) {
             <Logo />
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
-            <ButtonLink href="/my" variant="ghost" size="sm">My cards</ButtonLink>
+            {!list && <Suspense fallback={null}><SwitchInvitationLink /></Suspense>}
             <ButtonLink href="/templates" size="sm">
               <Plus size={16} strokeWidth={1.5} aria-hidden /> <span className="max-sm:sr-only">New</span>
             </ButtonLink>
